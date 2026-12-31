@@ -13,6 +13,8 @@ on:
       - README.md
       - README.de.md
       - app/lib/src/zeichenpfade.dart
+      - app/lib/src/beschriftung.dart
+      - app/assets/sprachen/en.json
       - docs/images/**
       - .github/workflows/webseite.yml
   pull_request:
@@ -21,6 +23,8 @@ on:
       - README.md
       - README.de.md
       - app/lib/src/zeichenpfade.dart
+      - app/lib/src/beschriftung.dart
+      - app/assets/sprachen/en.json
       - docs/images/**
       - .github/workflows/webseite.yml
 

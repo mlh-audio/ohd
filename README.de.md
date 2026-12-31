@@ -76,13 +76,13 @@ Liest und schreibt Hornresp-Dateien. Exportiert Pegel (FRD) und Impedanz (ZMA) f
 
 ### Paraflex
 
-Die vier Paraflex-Arten PH1 bis PH4 sind wie in Hornresp eingebaut, mit jedem Abschnitt und jeder Länge. Für eine erste Idee gibt es auch eine vereinfachte Paraflex. Die [Webseite](https://mlh-audio.github.io/open-horn-designer/de/paraflex/) erklärt die Arten und zeigt ein Beispiel mit einem 18-Zöller.
+Die vier Paraflex-Arten PH1 bis PH4 sind wie in Hornresp eingebaut, mit jedem Abschnitt und jeder Länge. Für eine erste Idee gibt es auch eine vereinfachte Paraflex.
 
 Name und Konstruktionen stammen von Matthew Morgan J. und der [High Order Quarterwave Society](https://github.com/High-Order-Quarterwave-Society). Ihre Baupläne sind nicht Teil dieses Projekts.
 
 ## Du suchst Hornresp für den Mac?
 
-Hornresp ist ein Windows-Programm, eine Mac-Version gibt es nicht. Open Horn Designer ist eine unabhängige Alternative, die direkt auf macOS läuft, ohne Windows. Deine Exportdateien aus Hornresp kann die App öffnen und auch schreiben. [Mehr zu Hornresp auf dem Mac](https://mlh-audio.github.io/open-horn-designer/de/hornresp-mac/)
+Hornresp ist ein Windows-Programm, eine Mac-Version gibt es nicht. Open Horn Designer ist eine unabhängige Alternative, die direkt auf macOS läuft, ohne Windows. Deine Exportdateien aus Hornresp kann die App öffnen und auch schreiben.
 
 ## Eine Million Varianten in Sekunden
 

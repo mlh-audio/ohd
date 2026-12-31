@@ -76,13 +76,13 @@ Reads and writes Hornresp files. Exports SPL (FRD) and impedance (ZMA) for Vitui
 
 ### Paraflex
 
-The four Paraflex layouts PH1 to PH4 are built in as in Hornresp, with every segment and length. There is also a simplified Paraflex for a first idea. The [website](https://mlh-audio.github.io/open-horn-designer/paraflex/) explains the layouts and shows an example with one 18-inch driver.
+The four Paraflex layouts PH1 to PH4 are built in as in Hornresp, with every segment and length. There is also a simplified Paraflex for a first idea.
 
 The name and the designs come from Matthew Morgan J. and the [High Order Quarterwave Society](https://github.com/High-Order-Quarterwave-Society). Their building plans are not part of this project.
 
 ## Looking for Hornresp on a Mac?
 
-Hornresp is Windows software, there is no Mac version. Open Horn Designer is an independent alternative that runs directly on macOS, without Windows. It opens your Hornresp export files and writes them too. [More about Hornresp on a Mac](https://mlh-audio.github.io/open-horn-designer/hornresp-mac/)
+Hornresp is Windows software, there is no Mac version. Open Horn Designer is an independent alternative that runs directly on macOS, without Windows. It opens your Hornresp export files and writes them too.
 
 ## A million variants in seconds
 

@@ -2,7 +2,7 @@
 
 Ohne Versionsmarke (z. B. v0.1.0) sagt die Seite, dass der Download noch vorbereitet wird. Braucht nur Python.
 """
-import html, json, math, re, shutil, sys
+import html, json, re, shutil, sys
 from pathlib import Path
 
 from texte import SPRACHEN
@@ -11,159 +11,134 @@ HIER = Path(__file__).resolve().parent
 WURZEL = HIER.parent
 REPO = 'https://github.com/mlh-audio/open-horn-designer'
 ADRESSE = 'https://mlh-audio.github.io/open-horn-designer/'
-SEITEN = ('start', 'paraflex', 'hornresp-mac')
 ziel = Path(sys.argv[1])
 marke = sys.argv[2] if len(sys.argv) > 2 else ''
 
-kurven = json.loads((HIER / 'kurven.json').read_text())['bauformen']
-beispiel = json.loads((HIER / 'entwuerfe/ph.json').read_text())['ph']
 
-# Zeichen der Bauformen, aus app/lib/src/zeichenpfade.dart
-dart = (WURZEL / 'app/lib/src/zeichenpfade.dart').read_text()
-
-
-def zeichen(t):
-    pfad, x, y, w = re.search(rf"^  '{t}': \('([^']+)', \[\(([-\d.]+), ([-\d.]+), ([-\d.]+)\)", dart, re.M).groups()
-    return f'<svg class="zeichen" viewBox="0 0 44 28" aria-hidden="true"><path d="{pfad}"/><path class="t" transform="translate({x} {y}) rotate({w})" d="M0-4V4L-4 2.5V-2.5z"/></svg>'
+# Zeichen und Namen der Bauformen kommen aus der App
+def bauformen(s):
+    pfade = (WURZEL / 'app/lib/src/zeichenpfade.dart').read_text()
+    block = re.search(r'bauformen = <String, String>\{(.+?)\};', (WURZEL / 'app/lib/src/beschriftung.dart').read_text(), re.S)[1]
+    englisch = json.loads((WURZEL / 'app/assets/sprachen/en.json').read_text())
+    aus = ''
+    for t, name in re.findall(r"'(\w+)': '([^']+)'", block):
+        d, x, y, w = re.search(rf"^  '{t}': \('([^']+)', \[\(([-\d.]+), ([-\d.]+), ([-\d.]+)\)", pfade, re.M).groups()
+        aus += (f'<li><svg viewBox="0 0 44 28" aria-hidden="true"><path d="{d}"/><path class="t" transform="translate({x} {y}) rotate({w})" d="M0-4V4L-4 2.5V-2.5z"/></svg>'
+                f'{html.escape(name if s == "de" else englisch[name])}</li>')
+    return f'<ul class="formen">{aus}</ul>'
 
 
 # Treiberzahl und Hersteller stehen in der README, damit sie nur an einer Stelle gepflegt werden
 def treiber(s):
     text = (WURZEL / ('README.md' if s == 'en' else 'README.de.md')).read_text()
-    return re.search(r'\*\*(\d+) (?:drivers|Treiber)\*\* (?:from|von) (.+?), (?:ready|sofort)', text).groups()
+    zahl, wer = re.search(r'\*\*(\d+) (?:drivers|Treiber)\*\* (?:from|von) (.+?), (?:ready|sofort)', text).groups()
+    return zahl, html.escape(wer)
 
 
-F0, F1, P0, P1 = 20, 200, 70, 110
-X = lambda f: 100 * math.log(f / F0) / math.log(F1 / F0)
-Y = lambda p: 100 * (P1 - p) / (P1 - P0)
+# Echte Ausgabe von ohd, gekuerzt wie in docs/images/terminal.png
+TERMINAL = '''<i>$</i> <b>ohd varianten sub18 \\
+    --raster br.vb=100,250 --raster br.d=10,30 \\
+    --raster br.fb=25,50 --zufall 1000000 \\
+    --regeln "welligkeit_db&lt;=3" "v_max_ms&lt;=20" \\
+    --anzahl 1 --no-speichern</b>
+<em>gerechnet: 974984</em>
+nicht_baubar: 25016
+passen: 21583
+beste:
+  treiber: B&amp;C 18DS115ND
+  br.vb: 241.22
+  br.d: 27.11
+  br.fb: 43.945
+  kennzahlen:
+    <em>f3_hz: 35.388</em>
+    max_spl_db: 122.003
+    v_max_ms: 19.977
+<em>dauer_s: 17.05</em>'''
+# ohd varianten, 18 Zoll, br.vb=200 br.np=4 br.d=16 br.fb=30:42:1, f3_hz<=35 welligkeit_db<=3 v_max_ms<=17, lauteste zuerst, umax 60 V
+ANTWORT = (('FaitalPRO 18HP1030', 125.2, 34.7, 16.5), ('FaitalPRO 18HP1060', 125.1, 34.9, 16.8), ('FaitalPRO 18FX800', 124.8, 34.6, 13.0))
 
 
-def probe(T):
-    a, vol, f3, mittel = T['spalten']
-    reihen = ''.join(
-        f'<label class="reihe"><input type="radio" name="form" id="w-{t}"{" checked" if t == "ph" else ""}><span>{zeichen(t)}</span>'
-        f'<b>{T["formen"][t]}</b><span>{k["liter"]} L</span><span>{k["f3"]} Hz</span><span>{k["pegel"]} dB</span></label>'
-        for t, k in kurven.items())
-    # gewaehlte Kurven sollen oben liegen, Paraflex ist vorgewaehlt und kommt zuletzt
-    linien = ''.join('<path class="kurve k-%s" d="M%s"/>' % (t, 'L'.join(f'{X(f):.2f} {min(Y(p), 130):.2f}' for f, p in kurven[t]['kurve'] if f <= 205))
-                     for t in sorted(kurven, key=lambda t: t == 'ph'))
-    gitter = ''.join(f'M{X(f):.2f} 0V100' for f in (20, 30, 40, 50, 60, 80, 100, 150, 200)) + ''.join(f'M0 {Y(p):g}H100' for p in range(P0, P1 + 1, 10))
-    zahlen = ''.join(f'<span class="x" style="left:{X(f):.2f}%">{f}</span>' for f in (20, 30, 40, 60, 100))
-    zahlen += '<span class="x ende">200 Hz</span>'
-    zahlen += ''.join(f'<span class="y" style="top:{Y(p):g}%">{p}</span>' for p in range(P0, P1 + 1, 10))
-    return (f'<div class="probe"><fieldset class="wahl"><legend>{T["wahl"]}</legend>'
-            f'<div class="reihe titel" aria-hidden="true"><span></span><span style="text-align:left">{a}</span><span>{vol}</span><span>{f3}</span><span>{mittel}</span></div>{reihen}</fieldset>'
-            f'<div class="bild"><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="{T["chart"]}"><path class="gitter" d="{gitter}"/>{linien}</svg>'
-            f'<span class="einheit" aria-hidden="true">dB</span>{zahlen}</div></div><p class="unter">{T["probe_unter"]}</p>')
-
-
-# Schemabilder: Horn waagerecht, hinterer Weg darunter. Treiber nach Abschnitt 1 (x=70) oder 3 (x=180), wie in core/lib/src/netzbau.dart
-def schema(art):
-    vorn, ein = (70, 180) if art % 2 else (180, 70)
-    kurz = art > 2  # eigener kurzer Kanal am Treiber
-    y = 90 if kurz else 68
-    wand = lambda x: 37 + (x - 10) * 15 / 220
-    ende = 36 if art % 2 else 214
-    weg = f'M{ende} {y}H{ein}V{wand(ein) - 3:.1f}'
-    oben = wand(vorn)
-    hals = {3: f'M{vorn} {oben - 3:.1f}V63', 4: f'M{vorn} {y}V60'}.get(art, '')
-    ty = {3: 63, 4: oben}.get(art, oben)
-    tu = {3: y - 10, 4: 60}.get(art, y - 10)
-    treiber = f'<path class="t" d="M{vorn - 13} {ty:.1f}H{vorn + 13}L{vorn + 6} {tu:.1f}H{vorn - 6}z"/>'
-    deckel = f'<path class="wand" d="M{ende} {y - 10}V{y + 10}"/>'
-    return (f'<svg viewBox="0 0 244 106" role="img" aria-label="PH{art}"><path class="wand" d="M230 8L10 23V37L230 52"/>'
-            f'<path class="rohr" d="{weg}{hals}"/><path class="innen" d="{weg}{hals}"/>{deckel}{treiber}</svg>')
-
-
-def tabelle(T):
-    b, s = beispiel, [beispiel['a0']] + [x['s'] for x in beispiel['segs']]
-    en = T['ordner'] == ''
-    kopf = ('Segment', 'Start', 'End', 'Length') if en else ('Abschnitt', 'Anfang', 'Ende', 'Länge')
-    s7 = (math.sqrt(b['s6']) + (math.sqrt(b['s8']) - math.sqrt(b['s6'])) * b['l5'] / (b['l5'] + b['l6'])) ** 2
-    zeilen = [(i + 1, s[i], s[i + 1], x['l']) for i, x in enumerate(b['segs'])]
-    zeilen += [(5, b['s6'], round(s7), b['l5']), (6, round(s7), b['s8'], b['l6']), (7, b['s8'], b['s9'], b['l7'])]
-    ort = {1: 'Horn', 5: 'Rear path' if en else 'Hinterer Weg'}
-    return ('<div class="rolle"><table style="max-width:44rem"><tr><th></th>' + ''.join(f'<th class="z">{k}</th>' for k in kopf) + '</tr>'
-            + ''.join(f'<tr><th>{ort.get(n, "")}</th><td class="z">{n}</td><td class="z">{a} cm²</td><td class="z">{e} cm²</td><td class="z">{l} cm</td></tr>' for n, a, e, l in zeilen)
-            + '</table></div>')
+def bild(name, s, w, breite, hoehe, alt, zuerst=False):
+    laden = 'fetchpriority="high"' if zuerst else 'loading="lazy"'
+    return (f'<picture><source media="(max-width: 640px)" srcset="{w}bilder/{name}-klein-{s}.webp">'
+            f'<img src="{w}bilder/{name}-{s}.webp" width="{breite}" height="{hoehe}" {laden} alt="{html.escape(alt)}"></picture>')
 
 
 def fuelle(text, werte):
-    aus = re.sub(r'\{([\w-]+)\}', lambda m: str(werte[m[1]]), text)
-    return re.sub(r'\{([\w-]+)\}', lambda m: str(werte[m[1]]), aus)
+    for _ in range(2):
+        text = re.sub(r'\{(\w+)\}', lambda m: str(werte[m[1]]), text)
+    return text
 
 
-def pfad(s, seite):
-    return SPRACHEN[s]['ordner'] + ('' if seite == 'start' else seite + '/')
-
-
-def baue(s, seite):
-    T, S = SPRACHEN[s], SPRACHEN[s]['seiten'][seite]
-    hier = pfad(s, seite)
-    w = '../' * hier.count('/')
-    link = {p: (w + pfad(s, p)) or './' for p in SEITEN}
-    anleitung = REPO + ('/blob/main/docs/en/manual.md' if s == 'en' else '/blob/main/docs/de/anleitung.md')
+for s, T in SPRACHEN.items():
+    w = '../' * T['ordner'].count('/')
     zahl, hersteller = treiber(s)
-    werte = {
-        'w': w, 'repo': REPO, 'release': f'{REPO}/releases/tag/{marke}', 'version': marke.lstrip('v'), 'anleitung': anleitung, **link,
-        'treiber': zahl, 'hersteller': html.escape(hersteller), 'probe': probe(T), 'ph_tabelle': tabelle(T),
-        'ph_liter': kurven['ph']['liter'], 'ph_f3': kurven['ph']['f3'], 'ph_pegel': kurven['ph']['pegel'],
-        'laden': T['laden_da' if marke else 'laden_fehlt'], **{f'ph{i}': schema(i) for i in (1, 2, 3, 4)},
-        'tun': '<div class="tun"><a class="knopf" href="{}">{}</a><p>{}</p></div>'.format(
-            '#download' if marke else REPO, T['knopf_da' if marke else 'knopf_code'], T['tun_da' if marke else 'tun_fehlt']),
-    }
-    nav = ''.join(f'<a href="{link[p]}"{" aria-current=page" if p == seite else ""}>{T["nav"][p]}</a>' for p in SEITEN) + f'<a href="{anleitung}">{T["nav"]["anleitung"]}</a>'
-    sprachen = ''.join(f'<a class="sprache" hreflang="{o}" lang="{o}" href="{(w + pfad(o, seite)) or "./"}">{SPRACHEN[o]["sprache"]}</a>' for o in SPRACHEN if o != s)
-    andere = ''.join(f'<link rel="alternate" hreflang="{o}" href="{ADRESSE}{pfad(o, seite)}">' for o in SPRACHEN) + f'<link rel="alternate" hreflang="x-default" href="{ADRESSE}{pfad("en", seite)}">'
+    werte = {'repo': REPO, 'anleitung': T['anleitung'], 'automatik': T['automatik'], 'release': f'{REPO}/releases/tag/{marke}', 'version': marke.lstrip('v'), 'treiber': zahl, 'hersteller': hersteller}
+    f = lambda text: fuelle(text, werte)
+    kopf = lambda k: f'<h2>{f(T[k][0])}</h2><p>{f(T[k][1])}</p>'
+    zahlwort = lambda x: str(x).replace('.', ',') if s == 'de' else str(x)
+    da = bool(marke)
     app = {
-        '@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Open Horn Designer', 'url': ADRESSE + pfad(s, 'start'), 'description': S['text'],
+        '@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Open Horn Designer', 'url': ADRESSE + T['ordner'], 'description': T['text'],
         'applicationCategory': 'DesignApplication', 'operatingSystem': 'macOS, Windows', 'inLanguage': list(SPRACHEN), 'isAccessibleForFree': True,
         'license': REPO + '/blob/main/LICENSE', 'sameAs': REPO, 'image': ADRESSE + 'vorschau.png', 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'},
-        **({'softwareVersion': marke.lstrip('v'), 'downloadUrl': f'{REPO}/releases/tag/{marke}'} if marke else {}),
+        **({'softwareVersion': werte['version'], 'downloadUrl': werte['release']} if da else {}),
     }
-    titel, text = html.escape(S['titel']), html.escape(S['text'])
-    fuss = ''.join(f'<li><a href="{fuelle(u, werte)}">{n}</a></li>' for n, u in T['fuss_links'])
-    seite_html = f'''<!doctype html>
+    links = lambda liste: ''.join(f'<li><a href="{f(u)}">{n}</a></li>' for n, u in liste)
+    sprachen = ''.join(f'<li><a hreflang="{o}" lang="{o}" href="{(w + O["ordner"]) or "./"}">{O["sprache"]}</a></li>' for o, O in SPRACHEN.items() if o != s)
+    andere = ''.join(f'<link rel="alternate" hreflang="{o}" href="{ADRESSE}{O["ordner"]}">' for o, O in SPRACHEN.items()) + f'<link rel="alternate" hreflang="x-default" href="{ADRESSE}">'
+    a, b, c, d = T['spalten']
+    antwort = ''.join(f'<tr><td>{n}</td><td>{zahlwort(p)} dB</td><td>{zahlwort(u)} Hz</td><td>{zahlwort(v)} m/s</td></tr>' for n, p, u, v in ANTWORT)
+    seite = f'''<!doctype html>
 <html lang="{s}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{titel}</title>
-<meta name="description" content="{text}">
-<link rel="canonical" href="{ADRESSE}{hier}">
+<title>{T['titel']}</title>
+<meta name="description" content="{T['text']}">
+<link rel="canonical" href="{ADRESSE}{T['ordner']}">
 {andere}
 <meta property="og:type" content="website"><meta property="og:site_name" content="Open Horn Designer">
-<meta property="og:title" content="{titel}"><meta property="og:description" content="{text}">
-<meta property="og:url" content="{ADRESSE}{hier}"><meta property="og:image" content="{ADRESSE}vorschau.png">
+<meta property="og:title" content="{T['titel']}"><meta property="og:description" content="{T['text']}">
+<meta property="og:url" content="{ADRESSE}{T['ordner']}"><meta property="og:image" content="{ADRESSE}vorschau.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#18181a">
+<meta name="theme-color" content="#131315">
 <link rel="icon" href="{w}logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{w}stil.css">
 <script type="application/ld+json">{json.dumps(app, ensure_ascii=False)}</script>
 </head>
 <body>
-<header class="kopf"><div class="breit"><a class="marke" href="{link['start']}"><img src="{w}logo.svg" width="34" height="34" alt="" style="width:34px;border:0;border-radius:0">Open Horn Designer</a>
-<nav aria-label="{T['springe']}">{nav}</nav>{sprachen}</div></header>
-<main>{fuelle(S['inhalt'], werte)}</main>
-<footer><div class="breit"><ul>{fuss}</ul><p>{T['fuss']}</p></div></footer>
+<div class="buehne">
+<header class="breit"><a class="marke" href="./"><img src="{w}logo.svg" width="36" height="36" alt="">Open Horn Designer</a><ul>{links(T['nav'])}{sprachen}</ul></header>
+<div class="breit held"><h1>{T['h1']}</h1><p>{T['vor']}</p>
+<div class="tun"><a class="knopf" href="{'#download' if da else REPO}">{T['knopf_da' if da else 'knopf_fehlt']}</a><span>{f(T['tun_da' if da else 'tun_fehlt'])}</span></div></div>
+</div>
+<main>
+<div class="breit gross">{bild('entwurf', s, w, 2720, 1760, T['bild_entwurf'], True)}<div class="text quer">{kopf('entwurf')}</div></div>
+<section class="breit"><div class="text">{kopf('formen')}</div>{bauformen(s)}</section>
+<section class="breit paar"><div class="text">{kopf('vergleich')}</div>{bild('vergleich', s, w, 2244, 1478, T['bild_vergleich'])}</section>
+<section class="breit paar links"><div class="text">{kopf('treiber')}</div>{bild('treiber', s, w, 2244, 1334, T['bild_treiber'])}</section>
+<div class="tief">
+<section class="breit paar"><div class="text">{kopf('befehl')}<p class="klein">{T['befehl'][2]}</p></div><pre class="terminal" tabindex="0">{TERMINAL}</pre></section>
+<section class="breit paar links"><div class="text">{kopf('mcp')}<p>{T['mcp'][2]}</p><pre tabindex="0">claude mcp add ohd -- {'/path/to' if s == 'en' else '/pfad/zu'}/ohd mcp</pre></div>
+<div class="gespraech"><p class="frage">{T['frage']}</p><div class="antwort"><p>{T['antwort']}</p><table><tr><th>{a}</th><th>{b}</th><th>{c}</th><th>{d}</th></tr>{antwort}</table></div><p class="klein">{T['mcp'][3]}</p></div></section>
+</div>
+<section class="breit spalten"><div><h2>{T['hornresp'][0]}</h2>{f(T['hornresp'][1])}</div><div id="download"><h2>{T['laden']}</h2>{f(T['laden_da' if da else 'laden_fehlt'])}</div></section>
+</main>
+<footer><div class="breit"><ul>{links(T['fuss_links'])}</ul><p>{T['fuss']}</p></div></footer>
 </body>
 </html>
 '''
-    datei = ziel / hier / 'index.html'
+    datei = ziel / T['ordner'] / 'index.html'
     datei.parent.mkdir(parents=True, exist_ok=True)
-    datei.write_text(seite_html)
+    datei.write_text(seite)
 
-
-for s in SPRACHEN:
-    for seite in SEITEN:
-        baue(s, seite)
 for ordner in ('bilder', 'schrift'):
     shutil.copytree(HIER / ordner, ziel / ordner, dirs_exist_ok=True)
-shutil.copy(HIER / 'stil.css', ziel)
-shutil.copy(HIER / 'entwuerfe/ph.json', ziel / 'paraflex-ph1-18.json')
-shutil.copy(WURZEL / 'docs/images/logo.svg', ziel)
+for datei in (HIER / 'stil.css', HIER / 'kurven.svg', WURZEL / 'docs/images/logo.svg'):
+    shutil.copy(datei, ziel)
 shutil.copy(WURZEL / 'docs/images/social-preview.png', ziel / 'vorschau.png')
 shutil.copy(WURZEL / 'app/assets/schrift/Inter-LIZENZ.txt', ziel / 'schrift')
-adressen = ''.join(f'<url><loc>{ADRESSE}{pfad(s, p)}</loc></url>' for s in SPRACHEN for p in SEITEN)
+adressen = ''.join(f'<url><loc>{ADRESSE}{T["ordner"]}</loc></url>' for T in SPRACHEN.values())
 (ziel / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{adressen}</urlset>\n')
-print(f'{len(SPRACHEN) * len(SEITEN)} Seiten in {ziel}')
+print(f'{len(SPRACHEN)} Seiten in {ziel}')
