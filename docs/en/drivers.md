@@ -7,7 +7,7 @@
 **For everyone:** the database is the file [`app/assets/daten/treiberdatenbank.json`](../../app/assets/daten/treiberdatenbank.json). Each driver is one line. Add a line and send it as a pull request, or post the values with their source in an issue. The column names are German and must stay as they are.
 
 ```json
-{"Hersteller": "Beispiel", "Modell": "18XY100", "Unterart": "Subwoofer", "Größe (Zoll)": 18, "Nennimpedanz (Ohm)": 8, "AES-Leistung (W)": 1200, "Re (Ohm)": 5.1, "Le (mH)": 1.6, "Bl (Tm)": 24.5, "Sd (cm²)": 1210, "Mms (g)": 210, "Cms (mm/N)": 0.11, "Rms (kg/s)": 6.2, "fs (Hz)": 33, "Qts": 0.33, "Vas (Liter)": 225, "Xmax (mm)": 9, "Quelle": "Beispiel Katalog 2026, Seite 12"}
+{"Hersteller": "Beispiel", "Modell": "18XY100", "Bereich": "PA", "Unterart": "Subwoofer", "Größe (Zoll)": 18, "Nennimpedanz (Ohm)": 8, "AES-Leistung (W)": 1200, "Re (Ohm)": 5.1, "Le (mH)": 1.6, "Bl (Tm)": 24.5, "Sd (cm²)": 1210, "Mms (g)": 210, "Cms (mm/N)": 0.11, "Rms (kg/s)": 6.2, "fs (Hz)": 33, "Qts": 0.33, "Vas (Liter)": 225, "Xmax (mm)": 9, "Quelle": "Beispiel Katalog 2026, Seite 12"}
 ```
 
 | Column | Meaning |
@@ -25,7 +25,8 @@ The other columns use the usual parameter names.
 - Only technical values from a public datasheet or catalog. No descriptions, no pictures.
 - `Quelle` is required: name and year of the catalog or datasheet, with the page if possible.
 - Do not guess. Leave out what the datasheet does not say.
-- Required: `Hersteller`, `Modell`, `Größe (Zoll)` and `Quelle`.
+- Required: `Hersteller`, `Modell`, `Bereich`, `Größe (Zoll)` and `Quelle`.
+- `Bereich` (use) says what the manufacturer offers the driver for: `HiFi` (also studio and home cinema), `PA` (also public address), `Car-HiFi` (car audio) or `Instrumente` (guitar, bass). If there are several, list them in this order with a comma: `"PA, Instrumente"`. Only enter what the datasheet or product page really says.
 - If a model comes in several impedances, each gets its own line. The 8 ohm version keeps the model name, the others are named like `18LW2600 4 Ohm`.
 - Cone drivers belong under `Konus`, coaxial drivers under `Koax`.
 

@@ -9,6 +9,7 @@ import 'package:crypto/crypto.dart';
 import '../entwurf.dart';
 import '../text.dart';
 import '../treiber.dart';
+import '../treiberauswahl.dart';
 
 String pfad(String a, [String? b, String? c, String? d]) => [a, ?b, ?c, ?d].join(Platform.pathSeparator);
 final _trenner = RegExp(r'[/\\]');
@@ -17,8 +18,24 @@ String _ordnerVon(String p) => File(p).parent.path;
 String get datenOrdner {
   final e = Platform.environment;
   for (final k in ['OHD_DATEN', 'HORNLAB_DATEN']) if ((e[k] ?? '').isNotEmpty) return e[k]!;
-  return pfad(e['HOME'] ?? e['USERPROFILE'] ?? '.', 'OpenHornDesigner');
+  // Die App laeuft auf dem Mac abgeschottet, HOME zeigt dort in ihren Container
+  return pfad((e['HOME'] ?? e['USERPROFILE'] ?? '.').replaceFirst(RegExp(r'/Library/Containers/[^/]+/Data/?$'), ''), 'OpenHornDesigner');
 }
+
+String get _auswahlPfad => pfad(datenOrdner, 'treiberauswahl.json');
+
+/// Was die automatische Suche nimmt. Ohne Datei ist alles an.
+Treiberauswahl ladeTreiberauswahl() {
+  final f = File(_auswahlPfad);
+  if (!f.existsSync()) return const Treiberauswahl();
+  try {
+    return Treiberauswahl.ausJson(jsonDecode(f.readAsStringSync()));
+  } catch (_) {
+    throw Fehler('${f.path} ist nicht lesbar. Datei loeschen, dann sind wieder alle Treiber an.');
+  }
+}
+
+String speichereTreiberauswahl(Treiberauswahl a) => schreibe(_auswahlPfad, js(a.toJson()));
 
 String dateiname(String s) {
   const um = {'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'ß': 'ss', 'Ä': 'Ae', 'Ö': 'Oe', 'Ü': 'Ue'};

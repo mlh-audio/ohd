@@ -5,6 +5,7 @@ import 'dart:math' as m;
 
 import 'entwurf.dart';
 import 'text.dart';
+import 'treiberauswahl.dart';
 
 /// Luftdichte, mit der aus Mms die Masse ohne Luftlast wird.
 const _rho = 1.205;
@@ -20,6 +21,12 @@ final class Datenblatt {
   final Json d;
   late final id = '${pyStr(d['Hersteller'])} ${pyStr(d['Modell'])}', _suche = _nurZeichen(id);
   Datenblatt(this.blatt, this.d);
+
+  String get hersteller => pyStr(d['Hersteller']);
+
+  /// Wofuer der Hersteller den Treiber anbietet, leer ohne Angabe.
+  late final List<String> bereiche = [if (d['Bereich'] case final String b) for (final x in b.split(',')) if (bereichsnamen.contains(x.trim())) x.trim()];
+  bool inSuche(Treiberauswahl a) => a.nimmt(id, hersteller, bereiche);
 
   Json einbau() => {
         for (final e in const {
@@ -59,7 +66,7 @@ final class Datenblatt {
   bool get rechenbar => (blatt == 'Konus' || blatt == 'Koax') && luecken(_lem.werte).isEmpty;
 
   Json kurz() => {
-        'treiber': id, 'blatt': blatt, 'zoll': d['Größe (Zoll)'], 'impedanz_ohm': d['Nennimpedanz (Ohm)'], 'fs_hz': d['fs (Hz)'], 'qts': d['Qts'], 'vas_l': d['Vas (Liter)'], //
+        'treiber': id, 'blatt': blatt, 'bereich': bereiche, 'zoll': d['Größe (Zoll)'], 'impedanz_ohm': d['Nennimpedanz (Ohm)'], 'fs_hz': d['fs (Hz)'], 'qts': d['Qts'], 'vas_l': d['Vas (Liter)'], //
         'bl_tm': d['Bl (Tm)'], 'sd_cm2': d['Sd (cm²)'], 'xmax_mm': d['Xmax (mm)'], 'xmax_vergleich_mm': d['Xmax zum Vergleichen (mm)'], 'aes_w': d['AES-Leistung (W)'],
         'rechenbar': rechenbar,
       };
@@ -109,6 +116,12 @@ final class Treiberdb {
     return [for (final t in alle) if (t._suche.contains(n)) t];
   }
 
+  /// Hersteller mit genau diesem Namen, sonst der einzige, der so anfaengt.
+  String? hersteller(String text) {
+    final n = _nurZeichen(text), da = {for (final t in alle) t.hersteller}, l = [for (final h in da) if (_nurZeichen(h).startsWith(n)) h];
+    return n.isEmpty ? null : l.where((h) => _nurZeichen(h) == n).firstOrNull ?? (l.length == 1 ? l.first : null);
+  }
+
   /// Genau ein Treiber. Exakter Name gewinnt, sonst reicht ein eindeutiger Teil.
   Datenblatt finde(String text) {
     final t = enthaelt(text), n = _nurZeichen(text), exakt = [for (final x in t) if (x._suche == n) x];
@@ -118,10 +131,11 @@ final class Treiberdb {
     throw Fehler(meldung('"{0}" ist nicht eindeutig: {1}', [text, t.take(8).map((x) => x.id).join(', ')]));
   }
 
-  List<Datenblatt> suche({String? text, num? zoll, String? hersteller, String? blatt = 'Konus', bool rechenbar = true, List<bool Function(Map)> regeln = const []}) => [
+  List<Datenblatt> suche({String? text, num? zoll, String? hersteller, String? blatt = 'Konus', String? bereich, bool rechenbar = true, List<bool Function(Map)> regeln = const []}) => [
         for (final t in text == null || text.isEmpty ? alle : enthaelt(text))
           if ((blatt == null || t.blatt == blatt) &&
               (zoll == null || t.d['Größe (Zoll)'] == zoll) &&
+              (bereich == null || t.bereiche.contains(bereich)) &&
               (!rechenbar || t.rechenbar) &&
               (hersteller == null || hersteller.isEmpty || pyStr(t.d['Hersteller']).toLowerCase().contains(hersteller.toLowerCase())) &&
               regeln.every((r) => r(t.kurz())))

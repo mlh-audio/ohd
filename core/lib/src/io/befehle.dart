@@ -15,6 +15,8 @@ import '../kennzahlen.dart';
 import '../loeser.dart';
 import '../tabellen.dart';
 import '../text.dart';
+import '../treiber.dart';
+import '../treiberauswahl.dart';
 import 'ablage.dart';
 import 'befehlstabelle.dart';
 import 'bild.dart';
@@ -77,6 +79,46 @@ Regel _regel(String text, List<String> felder) {
   if (t == null || !felder.contains(t[1])) throw Fehler('Regel "$text" nicht verstanden. Beispiel: "${felder.first}<50". Felder: ${felder.join(', ')}');
   final z = double.tryParse(t[3]!) ?? (throw Fehler('Regel "$text": hinter dem Vergleich muss eine Zahl stehen'));
   return (feld: t[1]!, passt: switch (t[2]) { '<' => (x) => x < z, '<=' => (x) => x <= z, '>' => (x) => x > z, '>=' => (x) => x >= z, _ => (x) => x == z });
+}
+
+/// [bereich] der Angaben: hifi, pa, car oder instrumente gilt statt der Bereichsschalter, alle uebergeht die ganze Auswahl.
+({List<Datenblatt> an, int aus}) _sucheTreiber(Map a, {String? text, String? blatt = 'Konus', bool rechenbar = true, required List<Regel> regeln}) {
+  final b = bereichswoerter[a['bereich']];
+  final l = treiberdb.suche(text: text, zoll: a['zoll'], hersteller: a['hersteller'], blatt: blatt, bereich: b, rechenbar: rechenbar, regeln: [for (final r in regeln) _alsFilter(r)]);
+  if (a['bereich'] == 'alle') return (an: l, aus: 0);
+  final w = ladeTreiberauswahl(), x = b == null ? w : Treiberauswahl(herstellerAus: w.herstellerAus, einzeln: w.einzeln), an = [for (final t in l) if (t.inSuche(x)) t];
+  return (an: an, aus: l.length - an.length);
+}
+
+String _abgeschaltet(int n) => '$n passende Treiber sind abgeschaltet (treiberauswahl). Mit bereich "alle" kommen sie dazu.';
+
+Json _treiberauswahl(Map a) {
+  final db = treiberdb;
+  // Zuruecksetzen geht auch, wenn die Datei kaputt ist
+  var w = a['zuruecksetzen'] == true ? const Treiberauswahl() : ladeTreiberauswahl();
+  if (a['bereich'] case final String b) w = w.nurBereich(bereichswoerter[b]);
+  for (final (l, an) in [(a['aus'], false), (a['an'], true)]) {
+    for (final String x in l ?? const []) {
+      final wort = x.trim().toLowerCase(), b = bereichswoerter[wort] ?? bereichsnamen.where((b) => b.toLowerCase() == wort).firstOrNull;
+      if (b != null) {
+        w = w.mitBereich(b, an);
+      } else if (db.hersteller(x) case final h?) {
+        w = w.mitHersteller(h, an);
+      } else {
+        final t = db.finde(x);
+        w = w.mitTreiber(t.id, t.hersteller, t.bereiche, an);
+      }
+    }
+  }
+  final aendern = a['zuruecksetzen'] == true || const ['bereich', 'aus', 'an'].any((k) => a[k] != null), alle = [for (final t in db.alle) if (t.rechenbar) t], an = [for (final t in alle) if (t.inSuche(w)) t];
+  return {
+    for (final b in bereichswoerter.entries) b.key: w.bereicheAus.contains(b.value) ? 'aus' : 'an', //
+    'hersteller_aus': [...w.herstellerAus]..sort(),
+    'treiber_an': [for (final e in w.einzeln.entries) if (e.value) e.key]..sort(), 'treiber_aus': [for (final e in w.einzeln.entries) if (!e.value) e.key]..sort(),
+    'in_der_suche': an.length, for (final b in bereichswoerter.entries) 'davon_${b.key}': an.where((t) => t.bereiche.contains(b.value)).length, 'rechenbar': alle.length,
+    if (an.isEmpty) 'hinweis': 'Alle Treiber sind abgeschaltet, die Suche findet nichts.',
+    if (aendern) 'datei': speichereTreiberauswahl(w),
+  };
 }
 
 Json _feld(Feld s) => {'name': s.name, 'einheit': s.einheit, 'min': s.min, 'max': s.max, 'standard': s.standard};
@@ -172,10 +214,13 @@ Future<Json> _varianten(Map a) async {
 
   // Treiber: Namen, Filter oder der des Entwurfs
   final ts = [for (final x in a['treiber'] ?? const []) treiberdb.finde(x)], tr = [for (final r in a['treiberregeln'] ?? const []) _regel(r, _treiberfelder)];
-  if (a['zoll'] != null || (a['hersteller'] ?? '') != '' || tr.isNotEmpty) {
+  var aus = 0;
+  if (a['zoll'] != null || (a['hersteller'] ?? '') != '' || tr.isNotEmpty || a['bereich'] != null && ts.isEmpty) {
     final da = {for (final t in ts) t.id};
-    ts.addAll(treiberdb.suche(zoll: a['zoll'], hersteller: a['hersteller'], regeln: [for (final r in tr) _alsFilter(r)]).where((t) => !da.contains(t.id)));
-    if (ts.isEmpty) throw const Fehler('Kein rechenbarer Treiber passt auf den Filter');
+    final x = _sucheTreiber(a, regeln: tr);
+    aus = x.aus;
+    ts.addAll(x.an.where((t) => !da.contains(t.id)));
+    if (ts.isEmpty) throw Fehler('Kein rechenbarer Treiber passt auf den Filter${aus > 0 ? '. ${_abgeschaltet(aus)}' : ''}');
   }
   if (ts.isEmpty && achsen.isEmpty) throw const Fehler('Nichts zu variieren: raster oder Treiber angeben');
   final xmax = (a['xmax'] ?? (ts.length > 1 ? 'vergleich' : 'katalog')) as String;
@@ -208,7 +253,7 @@ Future<Json> _varianten(Map a) async {
   final beste = ok.take(a['anzahl'] as int).toList(), hin = {for (final i in beste) ...((A.treiberVon(i)['quelle']?['hinweise'] ?? const []) as List).cast<String>()}.toList()..sort();
   double? k(int i, int j) => kz[i * K + j].isNaN ? null : kz[i * K + j];
   final r = <String, dynamic>{
-    'gerechnet': A.anzahl - E.nichtBaubar, 'nicht_baubar': E.nichtBaubar, 'passen': ok.length, 'sortiert_nach': sortieren, //
+    'gerechnet': A.anzahl - E.nichtBaubar, 'nicht_baubar': E.nichtBaubar, 'passen': ok.length, if (aus > 0) 'treiber_abgeschaltet': aus, 'sortiert_nach': sortieren, //
     'xmax': ts.isEmpty ? basis['drv']['xmax_art'] ?? 'eigener Wert' : xmax, 'bezug_hz': [bz.$1, bz.$2], 'art': art,
     'beste': [
       for (final (p, i) in beste.indexed)
@@ -406,11 +451,12 @@ Future<Json> ausfuehren(String name, Map? angaben) async {
     case 'typen':
       return _typen(a['typ']);
     case 'treiber_suchen':
-      final ts = treiberdb.suche(text: a['text'], zoll: a['zoll'], hersteller: a['hersteller'], blatt: a['art'] == 'alle' ? null : a['art'], rechenbar: a['nur_rechenbare'],
-          regeln: [for (final r in a['regeln'] ?? const []) _alsFilter(_regel(r, _treiberfelder))]);
-      return {'gefunden': ts.length, 'treiber': [for (final t in ts.take(a['anzahl'])) t.kurz()], 'herkunft': 'Datenblatt'};
+      final (:an, :aus) = _sucheTreiber(a, text: a['text'], blatt: a['art'] == 'alle' ? null : a['art'], rechenbar: a['nur_rechenbare'], regeln: [for (final r in a['regeln'] ?? const []) _regel(r, _treiberfelder)]);
+      return {'gefunden': an.length, 'treiber': [for (final t in an.take(a['anzahl'])) t.kurz()], 'herkunft': 'Datenblatt', if (aus > 0) 'hinweis': _abgeschaltet(aus)};
+    case 'treiberauswahl':
+      return _treiberauswahl(a);
     case 'treiber_zeigen':
-      final t = treiberdb.finde(a['name']), r = <String, dynamic>{...t.kurz(), 'einbau': t.einbau(), 'herkunft': 'Datenblatt'};
+      final t = treiberdb.finde(a['name']), r = <String, dynamic>{...t.kurz(), 'in_der_suche': t.inSuche(ladeTreiberauswahl()), 'einbau': t.einbau(), 'herkunft': 'Datenblatt'};
       try {
         r['drv'] = t.drv();
       } on Fehler catch (e) {

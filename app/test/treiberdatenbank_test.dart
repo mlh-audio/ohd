@@ -3,8 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horn_kern/horn_kern.dart' show Datenblatt;
 
-const texte = {'Hersteller', 'Modell', 'Unterart', 'Quelle'};
+const texte = {'Hersteller', 'Modell', 'Bereich', 'Unterart', 'Quelle'};
 const zahlen = {
   'Größe (Zoll)', 'Nennimpedanz (Ohm)', 'Empfindlichkeit (dB)', 'AES-Leistung (W)', 'Program-Leistung (W)', 'Frequenz von (Hz)', 'Frequenz bis (Hz)', 'Re (Ohm)', 'Le (mH)', 'Bl (Tm)', //
   'Sd (cm²)', 'Mms (g)', 'Mmd (g)', 'Cms (mm/N)', 'Cms gerechnet (mm/N)', 'Rms (kg/s)', 'Rms gerechnet (kg/s)', 'fs (Hz)', 'Qts', 'Qes', 'Qms', 'Vas (Liter)', 'Xmax (mm)', 'Xmax zum Vergleichen (mm)',
@@ -18,6 +19,7 @@ void main() {
     for (final e in db.values.expand((l) => l as List)) {
       final t = e as Map, wer = '${t['Hersteller']} ${t['Modell']}, ${t['Nennimpedanz (Ohm)']} Ohm';
       for (final k in ['Hersteller', 'Modell', 'Quelle']) expect('${t[k] ?? ''}'.trim(), isNotEmpty, reason: '$wer: $k fehlt');
+      expect(Datenblatt('', t.cast()).bereiche.join(', '), allOf(isNotEmpty, t['Bereich']), reason: '$wer: Bereich fehlt oder ist falsch geschrieben');
       expect(t['Größe (Zoll)'], isA<num>(), reason: wer);
       for (final MapEntry(key: k, value: v) in t.entries) {
         expect(texte.contains(k) || zahlen.contains(k), isTrue, reason: '$wer: Spalte "$k" gibt es nicht');

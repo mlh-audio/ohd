@@ -85,7 +85,7 @@ void main() {
     await aus.close();
     final a = {for (final z in datei.readAsLinesSync()) jsonDecode(z)['id']: jsonDecode(z)};
     expect(a[0]['result']['protocolVersion'], '2025-06-18');
-    expect(a[1]['result']['tools'], hasLength(21));
+    expect(a[1]['result']['tools'], hasLength(22));
     expect(a[2]['result']['isError'], isTrue);
     expect(a[3]['error']['code'], -32601);
     expect(a[null]['error']['code'], -32700);

@@ -32,7 +32,7 @@ typedef Meldung = ({String text, VoidCallback? zurueck});
 typedef Geloescht = ({Json entwurf, Verlauf verlauf, int stelle, bool imVergleich});
 
 class App extends ChangeNotifier {
-  App(this.datenbank, {this.sichere}) {
+  App(this.datenbank, {this.sichere, this.sichereAuswahl, this.auswahl = const Treiberauswahl()}) {
     verbindeKern();
     _anfang();
   }
@@ -40,12 +40,19 @@ class App extends ChangeNotifier {
   /// Rechenbare Treiber aus der mitgelieferten Datenbank.
   final List<TreiberEintrag> datenbank;
   final Future<void> Function(String)? sichere;
+  final Future<void> Function(Treiberauswahl)? sichereAuswahl;
+
+  /// Welche Treiber die automatische Suche nimmt. Liegt in einer eigenen Datei, die auch `ohd` und der MCP-Server lesen.
+  Treiberauswahl auswahl;
   final rechner = Rechenspeicher();
 
   List<Json> entwuerfe = [];
   Map<String, Verlauf> verlaeufe = {};
   List<Json> eigeneTreiber = [];
   String aktuell = '', seite = 'design', reiter = 'slider', ansicht = 'spl', vergleichAnsicht = 'spl', suche = '', treiberwahl = '';
+
+  /// Was die Treiberliste zeigt: HiFi, PA oder leer fuer beide.
+  String treiberbereich = '';
   int bereich = 2, glaettung = 0;
   double zoll = 0;
   (String, bool) sortierung = ('zoll', true);
@@ -85,7 +92,7 @@ class App extends ChangeNotifier {
     seite = 'design';
     reiter = 'slider';
     ansicht = vergleichAnsicht = 'spl';
-    suche = '';
+    suche = treiberbereich = '';
     treiberwahl = treiberNach('12NDL88ND').id;
     bereich = 2;
     glaettung = 0;
@@ -101,7 +108,7 @@ class App extends ChangeNotifier {
 
   String alsText() => jsonEncode({
         'v': 1, 'entwuerfe': entwuerfe, 'aktuell': aktuell, 'seite': seite, 'reiter': reiter, 'ansicht': ansicht, 'vergleichAnsicht': vergleichAnsicht, 'bereich': bereich, //
-        'glaettung': glaettung, 'zoll': zoll, 'sortierung': [sortierung.$1, sortierung.$2], 'treiberwahl': treiberwahl, 'festgehalten': festgehalten, 'vergleich': vergleich,
+        'glaettung': glaettung, 'zoll': zoll, 'treiberbereich': treiberbereich, 'sortierung': [sortierung.$1, sortierung.$2], 'treiberwahl': treiberwahl, 'festgehalten': festgehalten, 'vergleich': vergleich,
         'luft': luft, 'offen': offen, 'eigeneTreiber': eigeneTreiber, 'sprache': sprache,
         'verlaeufe': {
           for (final e in verlaeufe.entries)
@@ -134,6 +141,7 @@ class App extends ChangeNotifier {
       bereich = wahl(o['bereich'], [for (var i = 0; i < bereiche.length; i++) i], 2);
       glaettung = wahl(o['glaettung'], const [0, 6, 12], 0);
       zoll = (o['zoll'] as num).toDouble();
+      treiberbereich = wahl(o['treiberbereich'], const ['', ...bereichsnamen], '');
       sortierung = (o['sortierung'][0], o['sortierung'][1]);
       treiberwahl = o['treiberwahl'];
       festgehalten = o['festgehalten'] == null ? null : auffuellen(o['festgehalten']);
@@ -396,6 +404,24 @@ class App extends ChangeNotifier {
     }
     _melde();
     sage(tr('Für alle Entwürfe übernommen'));
+  }
+
+  bool inSuche(TreiberEintrag t) => !t.eigen && auswahl.nimmt(t.id, t.hersteller, t.bereiche);
+
+  Future<void> waehleFuerSuche(Treiberauswahl neu) async {
+    auswahl = neu;
+    notifyListeners();
+    try {
+      await sichereAuswahl?.call(neu);
+    } catch (_) {
+      sage(tr('Die Auswahl für die automatische Suche ließ sich nicht speichern.'));
+    }
+  }
+
+  /// Uebernimmt, was `ohd` oder ein KI-Assistent inzwischen geaendert hat.
+  void auswahlGelesen(Treiberauswahl neu) {
+    auswahl = neu;
+    notifyListeners();
   }
 
   void allesZuruecksetzen() {

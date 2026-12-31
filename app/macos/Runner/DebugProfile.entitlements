@@ -10,5 +10,10 @@
 	<true/>
 	<key>com.apple.security.network.server</key>
 	<true/>
+	<!-- Treiberauswahl, gemeinsam mit ohd und dem MCP-Server -->
+	<key>com.apple.security.temporary-exception.files.home-relative-path.read-write</key>
+	<array>
+		<string>/OpenHornDesigner/</string>
+	</array>
 </dict>
 </plist>

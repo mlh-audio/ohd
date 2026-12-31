@@ -45,6 +45,17 @@ ohd varianten sub18 --raster br.vb=100,250 --raster br.d=10,30 --raster br.fb=25
 ohd varianten sub18 --zoll 18 --raster br.vb=100:250:25 --raster br.fb=28:45:1 --regeln "welligkeit_db<=4" --sortieren=-max_spl_db
 ```
 
+**Nur HiFi, PA, Car-HiFi oder Instrumente:** `--bereich` (`hifi`, `pa`, `car`, `instrumente`) gilt für diese eine Suche, `treiberauswahl` dauerhaft und auch für die App. Abschalten lassen sich diese Bereiche, Hersteller und einzelne Treiber. Ein Treiber mit mehreren Bereichen bleibt dabei, solange einer davon an ist.
+
+```sh
+ohd varianten sub18 --bereich hifi --zoll 12 --raster br.vb=40:120:10
+ohd treiberauswahl --bereich hifi --aus "Dayton Audio" --an "B&C 12NDL88ND"
+ohd treiberauswahl --aus car instrumente
+ohd treiberauswahl --zuruecksetzen
+```
+
+Ohne Angaben zeigt `treiberauswahl` den Stand. Mit `--bereich alle` sucht ein Befehl auch in abgeschalteten Treibern. Treiber, die du bei `varianten` mit `--treiber` nennst, rechnet er immer.
+
 **Exportieren:** Pegel für VituixCAD oder REW und eine Hornresp-Datei.
 
 ```sh
@@ -98,6 +109,7 @@ Andere Programme, die lokale MCP-Server können, brauchen dieselben zwei Angaben
 |---|---|
 | `typen` | Bauformen mit allen Feldern, Einheiten und Grenzen |
 | `treiber-suchen`, `treiber-zeigen` | Treiberdatenbank durchsuchen, einen Treiber zeigen |
+| `treiberauswahl` | Bereiche (HiFi, PA, Car-HiFi, Instrumente), Hersteller oder einzelne Treiber für die Suche an- und abschalten |
 | `entwurf-neu`, `entwurf-aendern`, `entwuerfe` | Entwürfe anlegen, ändern, auflisten |
 | `rechnen` | einen Entwurf rechnen |
 | `vergleichen` | 2 bis 6 Entwürfe nebeneinander |

@@ -27,10 +27,17 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
     'zoll': P({"type": "number"}, "Groesse in Zoll"),
     'hersteller': P({"type": "string"}, "Hersteller"),
     'art': P({"type": "string", "enum": ["Konus", "Koax", "Kompression", "Hochtöner", "Hörner", "alle"]}, "Produktart", standard: "Konus"),
+    'bereich': P({"type": "string", "enum": ["hifi", "pa", "car", "instrumente", "alle"]}, "Nur Treiber fuer HiFi (auch Studio, Heimkino), PA (auch Beschallung), Car-HiFi oder Instrumente (Gitarre, Bass). Manche gehoeren zu mehreren. alle = auch abgeschaltete Treiber. Standard: was in treiberauswahl an ist"),
     'regeln': P({"type": "array", "items": {"type": "string"}}, "Regeln wie \"xmax_vergleich_mm>=7\". Felder: zoll, impedanz_ohm, fs_hz, qts, vas_l, bl_tm, sd_cm2, xmax_mm, xmax_vergleich_mm, aes_w"),
     'nur_rechenbare': P({"type": "boolean"}, "Nur Treiber mit vollstaendigen Werten", standard: true),
     'anzahl': P({"type": "integer"}, "Hoechstens so viele zeigen", standard: 30),
   }, false),
+  'treiberauswahl': ("Einstellen, welche Treiber treiber_suchen und varianten nehmen. Gilt dauerhaft, auch fuer die Treiberseite der App. Ohne Angaben nur zeigen.", {
+    'bereich': P({"type": "string", "enum": ["hifi", "pa", "car", "instrumente", "alle"]}, "Nur diesen Bereich nehmen, alle = jeden"),
+    'aus': P({"type": "array", "items": {"type": "string"}}, "Abschalten: hifi, pa, car, instrumente, Hersteller oder einzelne Treiber. Ein Treiber mit mehreren Bereichen bleibt dabei, solange einer an ist"),
+    'an': P({"type": "array", "items": {"type": "string"}}, "Einschalten: hifi, pa, car, instrumente, Hersteller oder einzelne Treiber. Ein einzelner Treiber geht vor Hersteller und Bereich"),
+    'zuruecksetzen': P({"type": "boolean"}, "Zuerst alles wieder einschalten", standard: false),
+  }, true),
   'treiber_zeigen': ("Einen Treiber mit Simulationswerten, Einbaumassen und Datenluecken zeigen.", {
     'name': P({"type": "string"}, "Hersteller und Modell, z. B. \"B&C 12NDL88\"", pflicht: true),
   }, false),
@@ -73,9 +80,10 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
   'varianten': ("Viele Varianten auf einmal rechnen (bis 1.000.000 auf einmal): Werte rastern oder zufaellig streuen und/oder Treiber durchprobieren, nach Regeln filtern und sortieren.", {
     'entwurf': P({"anyOf": [{"type": "string", "description": "Name eines gespeicherten Entwurfs"}, {"type": "object", "description": "Entwurf als JSON"}]}, "Ausgangsentwurf", pflicht: true),
     'raster': P({"type": "object"}, "Pfad -> Liste oder {\"von\",\"bis\",\"schritt\"}, z. B. {\"br.vb\": [60, 80], \"br.fb\": {\"von\": 35, \"bis\": 55, \"schritt\": 5}}"),
-    'treiber': P({"type": "array", "items": {"type": "string"}}, "Diese Treiber durchprobieren"),
+    'treiber': P({"type": "array", "items": {"type": "string"}}, "Diese Treiber durchprobieren, auch wenn sie abgeschaltet sind"),
     'zoll': P({"type": "number"}, "Alle rechenbaren Treiber dieser Groesse"),
     'hersteller': P({"type": "string"}, "Alle rechenbaren Treiber dieses Herstellers (mit zoll kombinierbar)"),
+    'bereich': P({"type": "string", "enum": ["hifi", "pa", "car", "instrumente", "alle"]}, "Alle rechenbaren Treiber fuer HiFi, PA, Car-HiFi oder Instrumente (mit zoll und hersteller kombinierbar), alle = auch abgeschaltete. Standard: was in treiberauswahl an ist"),
     'treiberregeln': P({"type": "array", "items": {"type": "string"}}, "Treiberfilter wie \"aes_w>=500\""),
     'regeln': P({"type": "array", "items": {"type": "string"}}, "Ergebnisregeln wie \"max_spl_db>=115\". Felder: f3_hz, f6_hz, f10_hz, bezugspegel_db, welligkeit_db, max_spl_db, z_min_ohm, fb_hz, luftvolumen_l, v_max_ms"),
     'sortieren': P({"type": "string"}, "Kennzahl, kleinster Wert zuerst; mit \"-\" davor groesster zuerst", standard: "f3_hz"),
@@ -159,6 +167,7 @@ Der Open Horn Designer simuliert Lautsprechergehaeuse und Bass-Hoerner in 1D (ge
 Ablauf: treiber_suchen -> entwurf_neu -> rechnen, dann entwurf_aendern oder varianten. Felder eines Typs zeigt typen.
 "Welcher 12er spielt in 80 Litern am tiefsten?": entwurf_neu (br, br.vb 80), dann varianten mit zoll 12 und raster br.fb; dazu eine Regel fuer
 max_spl_db, welligkeit_db oder v_max_ms, sonst gewinnt eine unbrauchbare Abstimmung.
+Soll es HiFi, PA, Car-HiFi oder ein Instrumentenverstaerker werden, bei treiber_suchen und varianten bereich angeben. Dauerhaft abschalten (Bereich, Hersteller, einzelne Treiber): treiberauswahl.
 Ergebnisse immer als SIMULIERT nennen, nie als gemessen; Treiberwerte sind Datenblattwerte. Hinweise im Ergebnis weitergeben.
 Projektdatei einer Box: projekt_laden, aendern, dann projekt_eintragen erst ohne schreiben und die Aenderungen zeigen.
 1D ist Vorauswahl: Abstrahlverhalten und gefaltete Hoerner im Detail braucht 3D.

@@ -94,6 +94,10 @@ Tick designs on the “Compare” page to overlay their curves.
 
 The database contains datasheet values with their source. With “Custom driver” you add another one, either with basic parameters or with Thiele-Small parameters. Compare the values with the manufacturer's current datasheet before you build.
 
+Every driver shows what its manufacturer offers it for: hi-fi, PA, car audio or instruments (guitar, bass). Some belong to more than one, for example a PA woofer that is also meant for bass cabinets. The buttons above the list show just one use.
+
+**Automatic search:** the check marks decide which drivers a search with [`ohd` and AI assistants](automation.md) tries. Turn off whole uses, a manufacturer, or single drivers. A driver with more than one use stays in as long as one of them is on. A driver you set individually takes priority. You can still pick any driver by hand. “Optimize” in the app only changes the dimensions, not the driver.
+
 ## Files
 
 - **Open:** designs from this app (`.json`) and Hornresp export files (`.txt`).

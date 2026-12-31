@@ -251,6 +251,29 @@ void main() {
     await t.pump(const Duration(seconds: 5));
   });
 
+  testWidgets('Automatische Suche: Bereich, Hersteller und einzelnen Treiber schalten', (t) async {
+    for (final g in const [Size(1280, 860), Size(860, 700)]) {
+      final a = await starte(t, g), hifi = db.where((x) => x.bereiche.contains('HiFi')).length, ohnePa = db.where((x) => x.bereiche.any((b) => b != 'PA')).length;
+      a.stelle(() => a.seite = 'drv');
+      await t.pump();
+      Finder taste(String name) => find.byWidgetPredicate((w) => w is Taste && w.name == name);
+      await druecke(t, taste('PA für die automatische Suche'));
+      expect(a.datenbank.where(a.inSuche).length, ohnePa);
+      expect(find.text('$ohnePa von ${db.length} an'), findsOneWidget);
+      final wahl = a.treiber.firstWhere((x) => x.id == a.treiberwahl);
+      expect(wahl.bereiche, ['PA']);
+      await druecke(t, taste('${wahl.id} für die automatische Suche'));
+      expect(a.datenbank.where(a.inSuche).length, ohnePa + 1);
+      expect(a.treiberwahl, wahl.id);
+      await druecke(t, taste('${wahl.hersteller} mitsuchen'));
+      expect(a.inSuche(wahl), isFalse);
+      await druecke(t, find.text('Alle einschalten'));
+      expect(a.datenbank.every(a.inSuche), isTrue);
+      await druecke(t, find.text('HiFi').first);
+      expect(find.textContaining('$hifi von ${a.treiber.length} Treibern.'), findsOneWidget);
+    }
+  });
+
   test('Zustand sichern und laden', () {
     final a = App(db)..wechsleTyp('br');
     a.setzeTreiber(db[5]);
