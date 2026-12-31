@@ -23,7 +23,7 @@ Basshörner, Tapped Horns, Paraflex und Subwoofer. Eine kostenlose Hornresp-Alte
 ![Entwurfsseite mit einem Basshorn und seiner Pegelkurve](docs/images/de/design.png)
 
 - **20 Bauformen:** geschlossen, Bassreflex, Passivmembran, Bandpass, Transmission Line, Basshorn, Tapped Horn, Compound Horn, Paraflex und mehr
-- **646 Treiber** von 18 Sound, B&C, Beyma, FaitalPRO und Lavoce, sofort benutzbar
+- **1969 Treiber** von 32 Herstellern wie 18 Sound, B&C, Celestion, Dayton Audio, FaitalPRO, RCF, SB Acoustics und Scan-Speak, sofort benutzbar
 - **Gegen Hornresp geprüft:** 109 gespeicherte Vergleiche laufen bei jedem Test mit
 - **Eine Million Varianten in Sekunden** auf der Befehlszeile
 - **Arbeitet mit KI:** Über den eingebauten MCP-Server rechnen Claude und andere Assistenten Boxen für dich
@@ -66,13 +66,19 @@ Leg deine Entwürfe übereinander oder lade eine Messung aus REW über die Rechn
 
 ![Treiberdatenbank mit Datenblattwerten](docs/images/de/drivers.png)
 
-| Hersteller | Sofort benutzbare Treiber |
-|---|---|
-| 18 Sound | 226 |
-| FaitalPRO | 118 |
-| B&C Speakers | 108 |
-| Beyma | 99 |
-| Lavoce | 95 |
+| Hersteller | Treiber | Hersteller | Treiber | Hersteller | Treiber |
+|---|---|---|---|---|---|
+| 18 Sound | 226 | Visaton | 75 | Morel | 28 |
+| Dayton Audio | 141 | Precision Devices | 68 | BMS | 25 |
+| PRV Audio | 132 | RCF | 64 | Purifi | 25 |
+| FaitalPRO | 118 | Scan-Speak | 64 | Fane | 21 |
+| B&C Speakers | 108 | Eminence | 52 | Monacor | 15 |
+| Beyma | 99 | Peerless | 50 | Mivoc | 13 |
+| Lavoce | 95 | SEAS | 46 | Omnes Audio | 8 |
+| SB Acoustics | 86 | Oberton | 44 | Gradient | 7 |
+| Celestion | 82 | SB Audience | 44 | Accuton | 3 |
+| Wavecor | 82 | Tang Band | 36 | Mark Audio | 2 |
+| Sica | 81 | Fostex | 29 |  |  |
 
 Bei jedem Treiber stehen die Datenblattwerte und ihre Quelle. **Die Datenbank wächst weiter.** Eigene Treiber kannst du in der App anlegen oder [für alle ergänzen](docs/de/treiber.md).
 
