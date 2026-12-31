@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0 (not released yet)
+
+First preview.
+
+- App for Windows and Mac in English and German, with 20 enclosure types
+- Optimize, compare, filters, passive crossover, load measurements
+- Database with 420 ready-to-use drivers from B&C, Beyma, FaitalPRO and Lavoce
+- Read and write Hornresp files, export FRD, ZMA, CSV and AKABAK script
+- Command line tool `ohd` with up to 1,000,000 variants per call, and an MCP server for AI assistants

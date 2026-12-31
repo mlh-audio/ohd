@@ -1,45 +1,156 @@
+<div align="center">
+
+<img src="docs/images/logo.svg" width="96" alt="">
+
 # Open Horn Designer
 
-Rechnet Basshörner und Lautsprechergehäuse, bevor du sie baust. Freie App für Windows und Mac, Teil der Open Speaker Tools.
+**Design bass horns and speaker enclosures before you build them.**
 
-*English: [README.en.md](README.en.md). The app is available in English and German.*
+**English** | [Deutsch](README.de.md)
 
-![Entwurfsseite mit Pegelkurve](docs/bilder/entwurf.png)
+[![Tests](https://github.com/mlh-audio/open-horn-designer/actions/workflows/bauen.yml/badge.svg?branch=main)](https://github.com/mlh-audio/open-horn-designer/actions/workflows/bauen.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-5A93E0)](LICENSE)
+![Windows and Mac](https://img.shields.io/badge/for-Windows%20%7C%20Mac-5A93E0)
 
-## Was die App kann
+[Download](#download) · [Manual](docs/en/manual.md) · [Command line and AI](docs/en/automation.md) · [Contributing](CONTRIBUTING.md)
 
-- 20 Bauformen: geschlossen, Bassreflex, Passivmembran, Bandpässe, Transmission Line, Basshorn, Tapped Horn, Compound Horn, Paraflex
-- Pegel, Maximalpegel, Impedanz, Auslenkung, Luftgeschwindigkeit, Gruppenlaufzeit und mehr
-- Filter, passive Weiche, Dämmstoff, mehrere Treiber und Boxen
-- Maße automatisch optimieren und Entwürfe vergleichen
-- Oberfläche auf Deutsch und Englisch, [weitere Sprachen](docs/SPRACHEN.md) lassen sich ergänzen
-- Treiberdatenbank mit Datenblattwerten und Quelle
-- Hornresp-Dateien lesen und schreiben, Export als FRD, ZMA, CSV und AKABAK-Skript
+</div>
 
-**Stand: Vorschau, Version 0.1.** Alle Ergebnisse sind gerechnet (1D), nicht gemessen. 42 gespeicherte Rechnungen aus Hornresp werden bei jedem Test verglichen.
+![Design page with a bass horn and its SPL curve](docs/images/en/design.png)
 
-## Benutzen
+- **20 enclosure types:** sealed, bass reflex, passive radiator, bandpass, transmission line, bass horn, tapped horn, compound horn, Paraflex and more
+- **420 drivers** from B&C, Beyma, FaitalPRO and Lavoce, ready to use
+- **Checked against Hornresp:** 109 stored comparisons run with every test
+- **A million variants in seconds** on the command line
+- **Works with AI:** a built-in MCP server lets Claude and other assistants calculate boxes for you
+- Free, open source, runs offline, in English and German
 
-Laden und Installieren: [Anleitung](docs/ANLEITUNG.md). Fertige Pakete liegen unter [Releases](https://github.com/mlh-audio/open-horn-designer/releases).
+> **Preview, version 0.1.** All results are calculated (1D), not measured. Measure the finished box before you run it at full power.
 
-## Mitmachen
+## Download
 
-- Sprache ergänzen: [docs/SPRACHEN.md](docs/SPRACHEN.md), ohne Programmieren
-- Treiber ergänzen: [docs/TREIBER.md](docs/TREIBER.md)
-- Fehler und Wünsche: [Issues](https://github.com/mlh-audio/open-horn-designer/issues)
+Packages for Windows (64 bit) and Mac (macOS 12 or later) are on the [Releases](https://github.com/mlh-audio/open-horn-designer/releases) page. If there is none yet, you can [build the app yourself](app/README.md).
 
-## Aufbau
+The app is not registered with Microsoft or Apple yet, so both systems show a warning at the first start. The [manual](docs/en/manual.md#installing) shows what to click.
 
-| Ordner | Inhalt |
+Then: choose an enclosure type, pick a driver, move the sliders. The curve follows right away.
+
+## What it does
+
+### Design
+
+Set the dimensions and see SPL, maximum SPL, impedance, excursion, air velocity, group delay and more. Add filters, a passive crossover, damping material, or several drivers and boxes. Notes tell you when something gets critical, for example when the air in the port gets too fast.
+
+### Optimize
+
+![Optimize dialog with the old and the suggested curve](docs/images/en/optimize.png)
+
+Choose lower, smoother or louder. The app tries out the dimensions and shows its best suggestion next to your design.
+
+### Compare
+
+![Three designs in one chart](docs/images/en/compare.png)
+
+Overlay your designs, or load a measurement from REW on top of the calculation.
+
+### Drivers
+
+![Driver database with datasheet values](docs/images/en/drivers.png)
+
+| Manufacturer | Drivers ready to use |
 |---|---|
-| [`app`](app/README.md) | die Oberfläche (Flutter) |
-| [`kern`](kern/README.md) | Rechenkern, Befehlszeile `ohd` und MCP-Server (Dart) |
-| `docs` | Anleitung (deutsch und englisch), Sprachen und Treiber ergänzen, fremde Bestandteile |
+| FaitalPRO | 118 |
+| B&C Speakers | 108 |
+| Beyma | 99 |
+| Lavoce | 95 |
 
-Selbst bauen: siehe [app/README.md](app/README.md).
+Each driver has its datasheet values and their source. **The database keeps growing.** 18 Sound is in preparation: 68 models are already in the file, but their source lacks some values the calculation needs, so they do not appear in the app yet. You can add your own drivers in the app or [contribute them for everyone](docs/en/drivers.md).
 
-## Lizenz
+### Exchange files
 
-GPL-3.0, siehe [LICENSE](LICENSE). Schriften und Bibliotheken: [docs/FREMDE-BESTANDTEILE.md](docs/FREMDE-BESTANDTEILE.md).
+Reads and writes Hornresp files. Exports SPL (FRD) and impedance (ZMA) for VituixCAD and REW, curves as CSV, and an AKABAK script.
 
-Dieses Projekt ist unabhängig von Hornresp und den genannten Herstellern.
+## A million variants in seconds
+
+The app uses the same engine as the command line tool `ohd`. This search tries a million bass reflex boxes for one 18-inch driver and keeps those with little ripple and quiet ports:
+
+![Terminal with the search and its result after 17 seconds](docs/images/terminal.png)
+
+Time for 1,000,000 random variants with 170 frequencies each, measured on a cloud computer with 4 cores (Intel Xeon, 2.3 GHz):
+
+| Enclosure | Time |
+|---|---|
+| Sealed | about 15 s |
+| Bass reflex | about 25 s |
+| Bass horn | about 25 s |
+
+The time depends on your computer and on the number of dimensions you vary.
+
+## Automate it
+
+### Command line
+
+```sh
+# Find 18-inch drivers with high power handling and long excursion
+ohd treiber-suchen --zoll 18 --regeln "aes_w>=1200" "xmax_mm>=12"
+
+# Create a 180 litre bass reflex box tuned to 35 Hz and calculate it
+ohd entwurf-neu br "B&C 18DS115" sub18 --setze br.vb=180 --setze br.fb=35
+ohd rechnen sub18 --bild
+
+# Try every 18-inch driver in 7 volumes and 18 tunings, loudest first
+ohd varianten sub18 --zoll 18 --raster br.vb=100:250:25 --raster br.fb=28:45:1 --regeln "welligkeit_db<=4" --sortieren=-max_spl_db
+```
+
+Add `--json` for output that scripts can read. Commands and output are in German for now, the [guide](docs/en/automation.md) explains them in English.
+
+### Claude and other AI assistants
+
+`ohd` is also an [MCP](https://modelcontextprotocol.io) server with 21 tools. It runs on your computer and opens no network port. In Claude Code, one line sets it up:
+
+```sh
+claude mcp add ohd -- /path/to/ohd mcp
+```
+
+Then just ask:
+
+> Which 12-inch driver goes lowest in an 80 litre bass reflex box and still reaches 115 dB?
+
+Setup for Claude Desktop and all commands: [Command line and AI](docs/en/automation.md).
+
+## How accurate is it?
+
+The engine was validated against [Hornresp](http://www.hornresp.net/), the well-known horn simulator by David McBean. **This compares one simulation with another, not with measurements.** More comparisons will follow.
+
+| Compared with Hornresp | Largest difference |
+|---|---|
+| Horns, sealed, bass reflex, passive radiator, Paraflex | 0.05 dB |
+| Most bandpasses, damping material in the horn | 0.1 dB |
+| 6th order series and 8th order parallel bandpass | 0.35 dB, at one narrow resonance above 490 Hz |
+
+These are 42 reference cases. Another 67 cover filters, crossover, lossy voice coil and similar extras. Most of those stay within 0.02 dB. The rest stay within 0.45 dB, mainly where Hornresp is known to calculate differently.
+
+What you should know:
+
+- For three rare bandpass types the comparison is limited: two were checked by impedance only, one not at all, because the Hornresp output itself was not plausible there.
+- Traktrix and OS waveguide shapes, multiple ports and the simplified Paraflex have not been compared with Hornresp.
+- Damping in chambers, directivity, air distortion, power compression and room influence are estimates.
+- 1D works well for bass as long as the ducts are narrow compared with the wavelength. Folds and detailed radiation need a 3D calculation.
+
+## Contributing
+
+Bugs, ideas, drivers and translations are welcome, in English or German. Drivers and languages need no programming: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+| Folder | Contents |
+|---|---|
+| [`app`](app/README.md) | the app (Flutter) |
+| [`core`](core/README.md) | calculation engine, command line tool `ohd` and MCP server (Dart) |
+| [`docs`](docs) | manuals in English and German |
+
+What changed: [CHANGELOG.md](CHANGELOG.md)
+
+## License
+
+[GPL-3.0](LICENSE). Fonts and libraries: [third-party components](docs/THIRD-PARTY.md).
+
+Part of the Open Speaker Tools. This project is independent of Hornresp and the manufacturers mentioned.

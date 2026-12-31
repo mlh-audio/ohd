@@ -38,7 +38,7 @@ void main() {
     final einzeln = await ausfuehren('rechnen', {'entwurf': r['bester_entwurf'], 'speichern': false});
     expect(einzeln['kennzahlen'], r['beste'][0]['kennzahlen']);
     await expectLater(ausfuehren('varianten', {'entwurf': d, 'raster': {'br.vv': [1, 2]}}), fehler('br.vv'));
-    await expectLater(ausfuehren('varianten', {'entwurf': d, 'raster': {'br.vb': {'von': 1, 'bis': 3000, 'schritt': .01}}}), fehler('zu viele'));
+    await expectLater(ausfuehren('varianten', {'entwurf': d, 'raster': {'br.vb': {'von': 1, 'bis': 3000, 'schritt': .001}}}), fehler('zu viele'));
   });
 
   test('Zufallsplan: in jedem Fach genau ein Wert', () {
@@ -57,6 +57,13 @@ void main() {
     await expectLater(ausfuehren('rechnen', {'entwurf': d, 'von': double.nan}), fehler('von'));
     await expectLater(ausfuehren('hornresp_lesen', {'datei': '\x00'}), fehler('nicht lesbar'));
   });
+
+  test('varianten: eine Million geht, eine mehr nicht', () async {
+    // wenige Frequenzen, damit der Test kurz bleibt
+    Future viele(int n) => ausfuehren('varianten', {'entwurf': neu('x', 'closed', drv), 'raster': {'closed.vb': [20, 200]}, 'zufall': n, 'punkte': 10, 'speichern': false});
+    expect((await viele(1000000))['gerechnet'], 1000000);
+    await expectLater(viele(1000001), fehler('hoechstens 1000000'));
+  }, timeout: const Timeout(Duration(minutes: 3)));
 
   test('Kommandozeile', () async {
     final o = StringBuffer(), e = StringBuffer(), d = jsonEncode(neu('x', 'br', drv));

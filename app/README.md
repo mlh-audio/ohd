@@ -1,41 +1,40 @@
-# Open Horn Designer, die App
+# Open Horn Designer, the app
 
-Oberfläche für Mac und Windows (Flutter). Gerechnet wird ausschließlich im Dart-Kern unter `../kern`, die App enthält keine eigene Akustikrechnung.
+User interface for Mac and Windows (Flutter). All calculations happen in the Dart engine in `../core`, the app contains no acoustics of its own. File names and comments in the source code are German.
 
-## Starten und bauen
+## Running and building
 
     flutter pub get
-    flutter run -d macos            # oder windows, linux
-    flutter build macos --release   # nur auf einem Mac (Xcode nötig)
-    flutter build windows --release # nur unter Windows (Visual Studio mit C++ nötig)
+    flutter run -d macos            # or windows, linux
+    flutter build macos --release   # only on a Mac (needs Xcode)
+    flutter build windows --release # only on Windows (needs Visual Studio with C++)
 
-Entwickelt mit Flutter 3.50.4 (Dart 3.14.4). Der Ordner `kern` muss neben `app` liegen.
+Developed with Flutter 3.50.4 (Dart 3.14.4). The folder `core` must be next to `app`.
 
-## Prüfen
+## Testing
 
     flutter analyze
     flutter test
 
-`test/modell_test.dart` vergleicht Kennzahlen, Regler und Hinweise aller 20 Bauformen mit gespeicherten Sollwerten.
-`test/treiberdatenbank_test.dart` prüft jeden Eintrag der Treiberdatenbank.
-`test/oberflaeche_test.dart` bedient die Oberfläche in vier Fensterbreiten (840 bis 1700 Punkte), Seiten und Dialoge auf Deutsch und Englisch.
-`test/sprachen_test.dart` prüft die Sprachdateien und findet Texte, die ohne Übersetzung eingebaut sind.
+- `test/modell_test.dart` compares key figures, sliders and notes of all 20 enclosure types with stored values.
+- `test/treiberdatenbank_test.dart` checks every entry of the driver database.
+- `test/oberflaeche_test.dart` operates the interface at four window widths (840 to 1700 points), with pages and dialogs in German and English.
+- `test/sprachen_test.dart` checks the language files and finds texts that were added without translation.
 
-## Aufbau
+## Structure
 
-| Datei in `lib/src` | Aufgabe |
-| --- | --- |
-| `modell.dart` | Entwurf, Regler, Hinweise, Verbindung zum Kern |
-| `sprache.dart` | Übersetzung, Sprachdateien in `assets/sprachen`, siehe [SPRACHEN.md](../docs/SPRACHEN.md) |
-| `ansichten.dart` | Diagramme und Zwischenspeicher der Ergebnisse |
-| `zustand.dart`, `speicher*.dart` | Entwürfe, Rückgängig, automatisches Speichern |
-| `aussehen.dart`, `bausteine.dart` | Farben, Schrift, Tasten, Felder, Dialograhmen |
-| `eingaben.dart`, `seiten.dart`, `dialoge.dart`, `werkzeuge.dart` | Oberfläche |
-| `diagramm.dart`, `bild.dart` | Kurven, Farbkarten, Schaltbild, 3D-Bild (zurzeit nicht im Menü) |
+| File in `lib/src` | Purpose |
+|---|---|
+| `modell.dart` | design, sliders, notes, connection to the engine |
+| `sprache.dart` | translation, language files in `assets/sprachen`, see [Adding a language](../docs/en/languages.md) |
+| `ansichten.dart` | charts and cached results |
+| `zustand.dart`, `speicher*.dart` | designs, undo, automatic saving |
+| `aussehen.dart`, `bausteine.dart` | colors, font, buttons, fields, dialog frame |
+| `eingaben.dart`, `seiten.dart`, `dialoge.dart`, `werkzeuge.dart` | user interface |
+| `diagramm.dart`, `bild.dart` | curves, color maps, schematic, 3D picture (currently not in the menu) |
 
-## Grenzen
+## Limits
 
-- Alle Ergebnisse sind gerechnet (1D), nicht gemessen.
-- Mindestbreite 840 Punkte, ein Handy-Layout fehlt.
-- Unter Linux und auf einem Mac gebaut und gestartet. Windows ist vorbereitet, aber noch nie gebaut.
-- Die Mac-App ist nicht mit einem Apple-Entwicklerkonto signiert, die Windows-App gar nicht.
+- All results are calculated (1D), not measured.
+- Minimum width 840 points, there is no phone layout.
+- The Mac app is not signed with an Apple developer account, the Windows app is not signed at all.

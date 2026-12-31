@@ -1,4 +1,4 @@
-// Prueft jeden Eintrag der Treiberdatenbank, damit Ergaenzungen (docs/TREIBER.md) sofort auffallen, wenn etwas nicht passt.
+// Prueft jeden Eintrag der Treiberdatenbank, damit Ergaenzungen (docs/de/treiber.md) sofort auffallen, wenn etwas nicht passt.
 import 'dart:convert';
 import 'dart:io';
 

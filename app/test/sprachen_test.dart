@@ -31,7 +31,7 @@ Iterable<String> _ausQuelltext(String ordner, String aufruf) sync* {
 /// Jeder Text, den die App anzeigen kann.
 Set<String> alleTexte() => {
       ..._ausQuelltext('lib', 'tr|trAlle'),
-      for (final s in _ausQuelltext('../kern/lib', 'meldung')) deutscheMeldung(s),
+      for (final s in _ausQuelltext('../core/lib', 'meldung')) deutscheMeldung(s),
       ...bauformen.values, ...erklaerung.values, geplant, ...formNamen.values, ...daemmStufen.values, ...herkunftNamen.values, //
       App.umbenanntVorlage, App.kopieVorlage, 'katalog', 'vergleich',
       for (final (g, _) in gruppen) g,

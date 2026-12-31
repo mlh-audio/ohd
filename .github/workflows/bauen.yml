@@ -41,10 +41,10 @@ jobs:
       - name: Pakete holen
         run: |
           flutter --version
-          (cd kern && dart pub get)
+          (cd core && dart pub get)
           (cd app && flutter pub get --enforce-lockfile)
       - name: Rechenkern prüfen
-        working-directory: kern
+        working-directory: core
         run: dart analyze && dart test
       - name: App prüfen
         working-directory: app
@@ -62,7 +62,7 @@ jobs:
       - name: Bauen
         run: |
           (cd app && flutter pub get --enforce-lockfile && flutter build windows --release)
-          (cd kern && dart pub get && dart compile exe bin/ohd.dart -o ohd.exe)
+          (cd core && dart pub get && dart compile exe bin/ohd.dart -o ohd.exe)
       - name: Laufzeit von Visual C++ dazulegen
         shell: pwsh
         run: |
@@ -85,15 +85,15 @@ jobs:
             $bild.Save("$PWD\startprobe.png")
           } catch { Write-Host "::warning::Kein Bild von der Startprobe: $_" }
           Stop-Process -Id $p.Id
-          & kern/ohd.exe rechnen kern/test/beispiele/br.json --no-speichern
+          & core/ohd.exe rechnen core/test/beispiele/br.json --no-speichern
           if ($LASTEXITCODE -ne 0) { throw 'ohd rechnet nicht' }
       - name: Packen
         shell: pwsh
         run: |
           New-Item -ItemType Directory pakete, 'paket/Open Horn Designer', 'paket/ohd' | Out-Null
           Copy-Item app/build/windows/x64/runner/Release/* 'paket/Open Horn Designer' -Recurse
-          Copy-Item kern/ohd.exe, app/assets/daten/treiberdatenbank.json paket/ohd
-          foreach ($o in 'paket/Open Horn Designer', 'paket/ohd') { Copy-Item LICENSE "$o/LICENSE.txt"; Copy-Item docs/FREMDE-BESTANDTEILE.md $o }
+          Copy-Item core/ohd.exe, app/assets/daten/treiberdatenbank.json paket/ohd
+          foreach ($o in 'paket/Open Horn Designer', 'paket/ohd') { Copy-Item LICENSE "$o/LICENSE.txt"; Copy-Item docs/THIRD-PARTY.md $o }
           Compress-Archive 'paket/Open Horn Designer' pakete/open-horn-designer-windows.zip
           Compress-Archive paket/ohd pakete/ohd-windows.zip
       - uses: actions/upload-artifact@v7
@@ -120,7 +120,7 @@ jobs:
       - name: Bauen
         run: |
           (cd app && flutter pub get --enforce-lockfile && flutter build macos --release)
-          (cd kern && dart pub get && dart compile exe bin/ohd.dart -o ohd)
+          (cd core && dart pub get && dart compile exe bin/ohd.dart -o ohd)
       - name: Signatur, Startprobe und Packen
         run: |
           app="app/build/macos/Build/Products/Release/Open Horn Designer.app"
@@ -130,9 +130,9 @@ jobs:
           sleep 20
           kill -0 "$p" || { echo "::error::Die App hat sich beendet"; exit 1; }
           kill "$p"
-          kern/ohd rechnen kern/test/beispiele/br.json --no-speichern
+          core/ohd rechnen core/test/beispiele/br.json --no-speichern
           mkdir -p pakete paket/ohd
-          cp LICENSE docs/FREMDE-BESTANDTEILE.md kern/ohd app/assets/daten/treiberdatenbank.json paket/ohd/
+          cp LICENSE docs/THIRD-PARTY.md core/ohd app/assets/daten/treiberdatenbank.json paket/ohd/
           ditto -c -k --keepParent "$app" pakete/open-horn-designer-mac.zip
           ditto -c -k --keepParent paket/ohd pakete/ohd-mac-arm64.zip
       - uses: actions/upload-artifact@v7
@@ -162,5 +162,5 @@ jobs:
           sha256sum *.zip > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --prerelease \
             --title "Open Horn Designer ${GITHUB_REF_NAME#v}" \
-            --notes "Vorschau. Alle Ergebnisse sind gerechnet (1D), nicht gemessen. Installieren und erste Schritte: https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/ANLEITUNG.md" \
+            --notes "Preview. All results are calculated (1D), not measured. Installing and first steps: [English](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/en/manual.md) | [Deutsch](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/de/anleitung.md)" \
             *.zip SHA256SUMS.txt
