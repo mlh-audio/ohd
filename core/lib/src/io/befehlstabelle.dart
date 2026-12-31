@@ -6,7 +6,7 @@ library;
 const vertrag = 1;
 const kern = 'open-horn-designer 0.1 (Dart)';
 const art = 'simuliert (1D, verlustfrei), nicht gemessen';
-const maxVarianten = 200000;
+const maxVarianten = 1000000;
 
 /// Eine Angabe: JSON-Schema, Beschreibung, Pflicht oder Standardwert.
 final class P {
@@ -70,7 +70,7 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
     'bezug': P({"type": "array", "items": {"type": "number"}}, "Band in Hz, dessen Mittelwert Bezug fuer f3/f6/f10 ist. Standard 60 und 150 (Bass); fuer Tops hoeher legen"),
     'bild': P({"type": "boolean"}, "Diagramm als PNG erzeugen", standard: false),
   }, true),
-  'varianten': ("Viele Varianten auf einmal rechnen (bis 200000, 10.000 in Sekunden): Werte rastern oder zufaellig streuen und/oder Treiber durchprobieren, nach Regeln filtern und sortieren.", {
+  'varianten': ("Viele Varianten auf einmal rechnen (bis 1.000.000 auf einmal): Werte rastern oder zufaellig streuen und/oder Treiber durchprobieren, nach Regeln filtern und sortieren.", {
     'entwurf': P({"anyOf": [{"type": "string", "description": "Name eines gespeicherten Entwurfs"}, {"type": "object", "description": "Entwurf als JSON"}]}, "Ausgangsentwurf", pflicht: true),
     'raster': P({"type": "object"}, "Pfad -> Liste oder {\"von\",\"bis\",\"schritt\"}, z. B. {\"br.vb\": [60, 80], \"br.fb\": {\"von\": 35, \"bis\": 55, \"schritt\": 5}}"),
     'treiber': P({"type": "array", "items": {"type": "string"}}, "Diese Treiber durchprobieren"),

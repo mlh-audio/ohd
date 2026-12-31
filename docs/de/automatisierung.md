@@ -1,0 +1,114 @@
+# Befehlszeile und KI
+
+[English](../en/automation.md) | **Deutsch**
+
+Das Programm `ohd` rechnet ohne die App: im Terminal, in Skripten oder als Werkzeug für KI-Assistenten wie Claude. Es benutzt denselben Rechenkern wie die App. Alle Ergebnisse sind **gerechnet (1D), nicht gemessen**.
+
+## Installieren
+
+`ohd-windows.zip` oder `ohd-mac-arm64.zip` (Mac mit Apple-Chip) unter [Releases](https://github.com/mlh-audio/open-horn-designer/releases) laden und auspacken. Die Treiberdatenbank `treiberdatenbank.json` muss neben dem Programm liegen bleiben.
+
+Windows und macOS warnen beim ersten Start wie bei der App. Was dann zu tun ist, steht in der [Anleitung](anleitung.md#installieren).
+
+Selbst bauen geht auch, siehe [core/README.md](../../core/README.md).
+
+In den Beispielen heißt das Programm `ohd`. Liegt es nicht im Suchpfad, schreib in seinem Ordner `./ohd` (Mac) oder `.\ohd.exe` (Windows). Unter Windows gehört jeder Befehl in eine Zeile.
+
+## Beispiele
+
+**Treiber finden:** 18 Zoll, mindestens 1200 W AES, mindestens 12 mm Xmax.
+
+```sh
+ohd treiber-suchen --zoll 18 --regeln "aes_w>=1200" "xmax_mm>=12"
+```
+
+**Box anlegen und rechnen:** Bassreflex, 180 Liter, auf 35 Hz abgestimmt. `--bild` zeichnet die Kurven zusätzlich als PNG.
+
+```sh
+ohd entwurf-neu br "B&C 18DS115" sub18 --setze br.vb=180 --setze br.fb=35
+ohd rechnen sub18 --bild
+```
+
+**Eine Million Varianten probieren:** zufällige Werte für Volumen, Portdurchmesser und Abstimmung. Übrig bleiben nur Boxen mit höchstens 3 dB Welligkeit und 20 m/s im Port, die tiefste zuerst.
+
+```sh
+ohd varianten sub18 --raster br.vb=100,250 --raster br.d=10,30 --raster br.fb=25,50 --zufall 1000000 --regeln "welligkeit_db<=3" "v_max_ms<=20" --anzahl 5 --no-speichern
+```
+
+`--no-speichern` lässt die CSV-Datei mit allen Varianten weg. Mehr als eine Million geht nicht auf einmal. Was sich nicht bauen lässt, zum Beispiel weil der Port zu lang würde, zählt unter `nicht_baubar`.
+
+**Treiber vergleichen:** jeder 18-Zöller in 7 Volumen und 18 Abstimmungen, lauteste zuerst.
+
+```sh
+ohd varianten sub18 --zoll 18 --raster br.vb=100:250:25 --raster br.fb=28:45:1 --regeln "welligkeit_db<=4" --sortieren=-max_spl_db
+```
+
+**Exportieren:** Pegel für VituixCAD oder REW und eine Hornresp-Datei.
+
+```sh
+ohd exportieren sub18 frd
+ohd hornresp-schreiben sub18
+```
+
+Mit `--json` gibt jeder Befehl das Ergebnis für Skripte lesbar aus. `ohd BEFEHL --help` zeigt alle Angaben. Deine Daten liegen im Ordner `OpenHornDesigner` in deinem Benutzerordner, änderbar mit der Variable `OHD_DATEN`.
+
+## In Claude einrichten
+
+`ohd mcp` startet einen Server für das [Model Context Protocol](https://modelcontextprotocol.io) (MCP). Er läuft nur auf deinem Rechner und öffnet keinen Netzwerkanschluss. Der KI-Assistent selbst kann deine Fragen und die Ergebnisse an seinen Anbieter schicken.
+
+**Claude Code:**
+
+```sh
+claude mcp add ohd -- /pfad/zu/ohd mcp
+```
+
+**Claude Desktop:**
+
+1. In den Einstellungen „Developer“ (Entwickler) öffnen und auf „Edit Config“ (Konfiguration bearbeiten) klicken.
+2. Den Server mit dem vollen Pfad zum Programm eintragen:
+
+```json
+{
+  "mcpServers": {
+    "ohd": {
+      "command": "/pfad/zu/ohd",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+Unter Windows sieht der Pfad so aus: `"C:\\Tools\\ohd\\ohd.exe"`, mit doppelten Schrägstrichen. Stehen in der Datei schon Einträge, ergänze nur den Teil `ohd`.
+
+3. Claude Desktop ganz beenden und neu öffnen.
+
+Andere Programme, die lokale MCP-Server können, brauchen dieselben zwei Angaben: den Pfad zu `ohd` und die Angabe `mcp`.
+
+**Fragen zum Ausprobieren:**
+
+- Welcher 12-Zöller spielt in 80 Litern Bassreflex am tiefsten und schafft noch 115 dB?
+- Entwirf ein Basshorn für den Beyma 15LEX1600ND, das bis 40 Hz spielt, und zeig mir die Kurve.
+- Lies diese Hornresp-Datei und mach die Box 20 Prozent kleiner. Was verliere ich?
+
+## Befehle
+
+| Befehl | Was er tut |
+|---|---|
+| `typen` | Bauformen mit allen Feldern, Einheiten und Grenzen |
+| `treiber-suchen`, `treiber-zeigen` | Treiberdatenbank durchsuchen, einen Treiber zeigen |
+| `entwurf-neu`, `entwurf-aendern`, `entwuerfe` | Entwürfe anlegen, ändern, auflisten |
+| `rechnen` | einen Entwurf rechnen |
+| `vergleichen` | 2 bis 6 Entwürfe nebeneinander |
+| `varianten` | viele Varianten auf einmal, bis 1.000.000 |
+| `auslegen` | Startmaße aus Lehrbuchformeln |
+| `groesse-aendern` | die ganze Box größer oder kleiner machen |
+| `auswerten` | weitere Kurven: Wirkungsgrad, Leistung, Bündelung, Kompression, Impuls und andere |
+| `exportieren` | CSV, FRD, ZMA oder ein Entwurf für die App |
+| `hornresp-lesen`, `hornresp-schreiben` | Hornresp-Dateien lesen und schreiben |
+| `akabak-schreiben` | AKABAK-Skript schreiben |
+| `projekt-laden`, `projekt-eintragen` | gemeinsame Projektdatei mit weiteren Open Speaker Tools, die noch nicht veröffentlicht sind |
+| `pruefen` | Rechenkern gegen Hornresp prüfen, nur im Ordner mit dem Quellcode |
+| `entwurfsformat`, `befehle` | Dateiformat und Befehlsliste für Programme |
+| `mcp` | MCP-Server starten |
+
+Alle außer `mcp` gibt es auch als MCP-Werkzeug, dort mit `_` statt `-`.

@@ -1,6 +1,6 @@
 # Anleitung
 
-*English: [Manual](MANUAL.md)*
+[English](../en/manual.md) | **Deutsch**
 
 Der Open Horn Designer rechnet, wie eine Bassbox oder ein Horn klingen wird, bevor du sie baust. Du wählst Bauform und Treiber, stellst die Maße ein und siehst sofort den Pegel.
 
@@ -31,11 +31,11 @@ Ist die „Intelligente App-Steuerung“ von Windows 11 eingeschaltet, kann Wind
 
 Die App startet in der Sprache deines Systems, wenn es sie gibt, sonst auf Englisch. Umstellen kannst du sie unter „Einstellungen“ bei „Sprache“. Namen deiner Entwürfe und der bisherige Verlauf bleiben, wie sie sind.
 
-Eine weitere Sprache ergänzen: [Sprachen](SPRACHEN.md).
+Eine weitere Sprache ergänzen: [Sprache ergänzen](sprachen.md).
 
 ## Der erste Entwurf
 
-![Entwurfsseite](bilder/entwurf.png)
+![Entwurfsseite](../images/de/design.png)
 
 1. Links auf „Neu“ klicken und eine Bauform wählen. Du kannst sie später oben in der Leiste wechseln, weitere Formen stehen unter „Weitere“.
 2. Unter „Treiber“ auf „Wechseln“ klicken und einen Treiber aussuchen.
@@ -70,7 +70,7 @@ Alle Entwürfe werden automatisch gespeichert.
 
 ## Werkzeuge
 
-![Optimieren](bilder/optimieren.png)
+![Optimieren](../images/de/optimize.png)
 
 - **Optimieren** probiert viele Maße durch und zeigt den besten Vorschlag neben deinem jetzigen Entwurf.
 - **Auf den Treiber auslegen** setzt Startmaße nach Lehrbuchformeln.
@@ -81,13 +81,13 @@ Alle Entwürfe werden automatisch gespeichert.
 
 ## Vergleichen
 
-![Vergleich](bilder/vergleich.png)
+![Vergleich](../images/de/compare.png)
 
 Auf der Seite „Vergleich“ hakst du Entwürfe an. Ihre Kurven liegen dann übereinander.
 
 ## Treiber
 
-![Treiber](bilder/treiber.png)
+![Treiber](../images/de/drivers.png)
 
 Die Datenbank enthält Datenblattwerte mit Quelle. Mit „Eigener Treiber“ trägst du einen weiteren ein, entweder mit Grundwerten oder mit Thiele-Small-Werten. Vergleiche die Werte vor dem Bau mit dem aktuellen Datenblatt des Herstellers.
 

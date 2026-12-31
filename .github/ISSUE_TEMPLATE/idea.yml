@@ -1,0 +1,11 @@
+name: Idea / Wunsch
+description: Suggest something new. Etwas Neues vorschlagen.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do? / Was möchtest du tun können?
+      description: Describe the task, not only the button. / Beschreib die Aufgabe, nicht nur die Taste.
+    validations:
+      required: true

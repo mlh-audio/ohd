@@ -1,5 +1,5 @@
 /// Sprachen der Oberflaeche. Die deutschen Texte stehen im Quelltext, jede weitere Sprache ist eine Datei in assets/sprachen.
-/// Eine neue Sprache braucht keine Zeile Programm, siehe docs/SPRACHEN.md.
+/// Eine neue Sprache braucht keine Zeile Programm, siehe docs/de/sprachen.md.
 library;
 
 import 'dart:convert';

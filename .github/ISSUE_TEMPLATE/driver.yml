@@ -1,0 +1,20 @@
+name: Driver / Treiber
+description: Suggest a driver for the database or correct one. Einen Treiber vorschlagen oder berichtigen.
+body:
+  - type: input
+    id: driver
+    attributes:
+      label: Manufacturer and model / Hersteller und Modell
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link to the public datasheet / Link zum öffentlichen Datenblatt
+    validations:
+      required: true
+  - type: textarea
+    id: values
+    attributes:
+      label: Values / Werte
+      description: "Size, impedance, AES power, Re, Le, Bl, Sd, Mms, Cms, Rms, fs, Qts, Vas, Xmax. Only technical values, no texts or pictures. / Nur technische Werte, keine Texte oder Bilder."

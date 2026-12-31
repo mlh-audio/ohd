@@ -1,6 +1,6 @@
 * text=auto eol=lf
 # Exporte aus Hornresp bleiben Byte fuer Byte, wie Hornresp sie schreibt
-kern/test/golden/*.txt -text
+core/test/golden/*.txt -text
 *.png binary
 *.ico binary
 *.ttf binary

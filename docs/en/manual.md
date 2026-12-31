@@ -1,6 +1,6 @@
 # Manual
 
-*Deutsch: [Anleitung](ANLEITUNG.md)*
+**English** | [Deutsch](../de/anleitung.md)
 
 Open Horn Designer calculates how a bass box or horn will perform before you build it. You choose an enclosure type and a driver, set the dimensions and see the SPL right away.
 
@@ -31,11 +31,11 @@ If “Smart App Control” is switched on in Windows 11, Windows may block the a
 
 The app starts in your system language if it is available, otherwise in English. You can change it under “Settings” in “Language”. Names of your designs and the existing history stay as they are.
 
-Want to add a language? See [Adding a language](SPRACHEN.md#adding-a-language).
+Want to add a language? See [Adding a language](languages.md).
 
 ## Your first design
 
-![Design page](images/design.png)
+![Design page](../images/en/design.png)
 
 1. Click “New” on the left and choose an enclosure type. You can change it later in the bar at the top, more types are under “More”.
 2. Under “Driver”, click “Change” and pick a driver.
@@ -70,7 +70,7 @@ All designs are saved automatically.
 
 ## Tools
 
-![Optimize](images/optimize.png)
+![Optimize](../images/en/optimize.png)
 
 - **Optimize** tries many dimensions and shows the best suggestion next to your current design.
 - **Size for the driver** sets starting dimensions from textbook formulas.
@@ -81,13 +81,13 @@ All designs are saved automatically.
 
 ## Comparing
 
-![Compare](images/compare.png)
+![Compare](../images/en/compare.png)
 
 Tick designs on the “Compare” page to overlay their curves.
 
 ## Drivers
 
-![Drivers](images/drivers.png)
+![Drivers](../images/en/drivers.png)
 
 The database contains datasheet values with their source. With “Custom driver” you add another one, either with basic parameters or with Thiele-Small parameters. Compare the values with the manufacturer's current datasheet before you build.
 
