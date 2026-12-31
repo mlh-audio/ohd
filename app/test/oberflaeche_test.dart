@@ -1,0 +1,374 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as m;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horn_kern/horn_kern.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:open_horn_designer/main.dart';
+import 'package:open_horn_designer/src/ansichten.dart';
+import 'package:open_horn_designer/src/bausteine.dart';
+import 'package:open_horn_designer/src/beschriftung.dart';
+import 'package:open_horn_designer/src/bild.dart';
+import 'package:open_horn_designer/src/dialoge.dart';
+import 'package:open_horn_designer/src/modell.dart';
+import 'package:open_horn_designer/src/werkzeuge.dart';
+import 'package:open_horn_designer/src/zustand.dart';
+
+final db = ausDatenbank(Treiberdb(jsonDecode(File('assets/daten/treiberdatenbank.json').readAsStringSync())));
+
+/// Startet die App in einem Fenster. Zu enge Stellen (Ueberlauf) lassen den Test scheitern.
+Future<App> starte(WidgetTester t, [Size g = const Size(1280, 860)]) async {
+  t.view.physicalSize = g;
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  final a = App(db);
+  await t.pumpWidget(OpenHornDesigner(a));
+  addTearDown(() async => a.dispose());
+  await t.pump();
+  return a;
+}
+
+Finder feld(String name) => find.byWidgetPredicate((w) => w is Zahlenfeld && w.name == name);
+Future<void> tippe(WidgetTester t, String name, String text) async {
+  final f = find.descendant(of: feld(name), matching: find.byType(TextField));
+  await t.ensureVisible(f);
+  await t.enterText(f, text);
+  await t.testTextInput.receiveAction(TextInputAction.done);
+  await t.pump();
+}
+
+Future<void> druecke(WidgetTester t, Finder f) async {
+  await t.ensureVisible(f);
+  await t.pump();
+  await t.tap(f);
+  await t.pump();
+  await t.pump();
+}
+
+void main() {
+  setUpAll(() async {
+    final l = FontLoader('Inter');
+    for (final s in ['Regular', 'Medium', 'SemiBold']) l.addFont(File('assets/schrift/Inter-$s.ttf').readAsBytes().then((b) => ByteData.sublistView(b)));
+    await l.load();
+  });
+
+  for (final g in const [Size(840, 600), Size(1080, 760), Size(1280, 860), Size(1700, 1000)]) {
+    testWidgets('Alle Bauformen, Reiter und Seiten passen in ${g.width.round()} x ${g.height.round()}', (t) async {
+      final a = await starte(t, g);
+      for (final k in bauformen.keys) {
+        a.wechsleTyp(k);
+        expect(a.entwurf['type'], k);
+        for (final r in ['slider', 'all', 'filter']) {
+          a.stelle(() => a.reiter = r);
+          await t.pump();
+          expect(t.takeException(), isNull, reason: '$k $r');
+        }
+      }
+      a.stelle(() => a.offen = {for (final x in ['gfsegs', 'frsegs', 'gfsegs2', 'frsegs2']) x: true});
+      a.versuche('x', (d) {
+        d['type'] = 'ch';
+        (d['ch']['segs'] as List).first['form'] = 'hyp';
+        d['env']['filter']['lt']['an'] = 1;
+        d['env']['filter']['hp'] = {'f': 30, 'art': 'q', 'n': 4, 'q': .7};
+        (d['env']['filter']['eq'] as List).add(<String, dynamic>{'art': 'glocke', 'f': 80, 'g': 3, 'q': 1});
+        (d['env']['passiv'] as List).add(<String, dynamic>{'wo': 'p', 'innen': 'r', 'l': 1, 'c': 10, 'r': 8});
+      });
+      for (final r in ['all', 'filter']) {
+        a.stelle(() => a.reiter = r);
+        await t.pump();
+        expect(t.takeException(), isNull, reason: r);
+      }
+      for (final s in ['cmp', 'drv', 'set', 'design']) {
+        a.stelle(() => a.seite = s);
+        await t.pump();
+        expect(t.takeException(), isNull, reason: s);
+        expect(find.text('Open Horn Designer'), findsOneWidget);
+      }
+    });
+  }
+
+  testWidgets('Jedes Diagramm zeichnet, auch mit Zeiger, bei jeder Bauform', (t) async {
+    final a = await starte(t), maus = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await maus.addPointer(location: Offset.zero);
+    for (final k in ['horn', 'pm', 'ph', 'bp8p']) {
+      a.wechsleTyp(k);
+      for (final v in ansichten.keys) {
+        a.stelle(() {
+          a.ansicht = v;
+          a.bereich = k == 'pm' ? 4 : 2;
+          a.glaettung = 6;
+        });
+        await t.pump();
+        await maus.moveTo(const Offset(800, 500));
+        await t.pump();
+        await maus.moveTo(const Offset(1230, 480));
+        await t.pump();
+        expect(t.takeException(), isNull, reason: '$k $v');
+      }
+    }
+    for (final v in ansichten.keys.where((v) => !bilder.contains(v) && !mehrlinig.contains(v))) {
+      a.stelle(() {
+        a.seite = 'cmp';
+        a.vergleichAnsicht = v;
+      });
+      await t.pump();
+      expect(t.takeException(), isNull, reason: 'Vergleich $v');
+    }
+  });
+
+  testWidgets('Zahl eintippen, unmögliche Werte, Rückgängig und Wiederholen', (t) async {
+    final a = await starte(t);
+    await tippe(t, 'Mündung', '5000');
+    expect((a.entwurf['horn']['segs'] as List).last['s'], 5000);
+    expect(find.text('Mündung 5000 cm²', findRichText: true), findsNothing); // steht mit "aktuell" im Verlauf
+    expect(a.verlauf.liste.last.text, 'Mündung 5000 cm²');
+    await tippe(t, 'Mündung', 'abc');
+    expect(a.meldung.value!.text, 'Bitte eine Zahl eingeben.');
+    await tippe(t, 'Mündung', '1');
+    expect(a.meldung.value!.text, startsWith('Mündung geht von'));
+    expect(find.descendant(of: feld('Mündung'), matching: find.text('5000')), findsOneWidget);
+    await druecke(t, find.text('Rückgängig').first);
+    expect((a.entwurf['horn']['segs'] as List).last['s'], 3600);
+    expect(find.descendant(of: feld('Mündung'), matching: find.text('3600')), findsOneWidget);
+    await druecke(t, find.text('Wiederholen'));
+    expect((a.entwurf['horn']['segs'] as List).last['s'], 5000);
+    a.meldungWeg();
+    await t.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('Schieberegler rechnet mit und ergibt einen Verlaufseintrag', (t) async {
+    final a = await starte(t), vorher = a.ergebnis.z.volumen;
+    await t.drag(find.byType(Slider).at(1), const Offset(60, 0));
+    await t.pump();
+    expect(summeLaenge(a.entwurf), greaterThan(260));
+    expect(a.ergebnis.z.volumen, greaterThan(vorher));
+    expect(a.verlauf.liste.length, 2);
+  });
+
+  testWidgets('Pfeiltasten im Zahlenfeld', (t) async {
+    final a = await starte(t);
+    await t.tap(find.descendant(of: feld('Rückkammer'), matching: find.byType(TextField)));
+    await t.pump();
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await t.pump();
+    expect(a.entwurf['horn']['vrc'], 61);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await t.pump();
+    expect(a.entwurf['horn']['vrc'], 51);
+  });
+
+  testWidgets('Alle Werte: Abschnitte, Flächensprung, Herkunft, Abstimmung', (t) async {
+    final a = await starte(t);
+    a.stelle(() => a.reiter = 'all');
+    await t.pump();
+    await tippe(t, 'Anfangsfläche Abschnitt 2', '1200');
+    expect(a.entwurf['horn']['segs'][1]['von'], 1200);
+    await tippe(t, 'Anfangsfläche Abschnitt 2', '');
+    expect((a.entwurf['horn']['segs'][1] as Map).containsKey('von'), isFalse);
+    await druecke(t, find.text('Abschnitt'));
+    expect(segmente(a.entwurf).length, 4);
+    await druecke(t, find.bySemanticsLabel('Abschnitt 1 löschen'));
+    expect(segmente(a.entwurf).length, 3);
+    await tippe(t, 'Antriebskraft', '22,5');
+    expect(a.entwurf['drv']['bl'], 22.5);
+    expect(a.entwurf['src']['drv.bl'], 'e');
+    a.wechsleTyp('br');
+    await t.pump();
+    await tippe(t, 'Abstimmung, stellt die Portlänge', '40');
+    expect(abstimmung(rein(a.entwurf)), closeTo(40, .2));
+  });
+
+  testWidgets('Auswahlfeld öffnet ein Menü und setzt den Wert', (t) async {
+    final a = await starte(t);
+    a.stelle(() => a.reiter = 'all');
+    await t.pump();
+    await druecke(t, find.bySemanticsLabel('Form Abschnitt 1: Expo'));
+    await druecke(t, find.text('Traktrix'));
+    expect(segmente(a.entwurf).first['form'], 'tra');
+    expect(find.text('Hyperbel'), findsNothing);
+  });
+
+  testWidgets('Alle Dialoge öffnen bei jeder Fensterbreite', (t) async {
+    for (final g in const [Size(840, 600), Size(1280, 860)]) {
+      final a = await starte(t, g), c = t.element(find.text('Open Horn Designer'));
+      for (final k in ['horn', 'ch', 'br', 'ph', 'dbr']) {
+        a.wechsleTyp(k);
+        for (final d in [const NeuDialog(), const BauformDialog(), const UmbenennenDialog(), const OeffnenDialog(), const MessungDialog(), const ExportDialog(), if (auslegbar.containsKey(k)) const AuslegDialog(), const GroesseDialog(), if (segmente(a.entwurf).isNotEmpty) const VerlaufDialog(), const KegelDialog(), const DreiDDialog(), const SchaltbildDialog(), const OptimierDialog(), EigenerTreiberDialog(db.first)]) {
+          zeigeDialog(c, d);
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 300));
+          expect(t.takeException(), isNull, reason: '$k ${d.runtimeType}');
+          await t.tap(find.text('Schließen'));
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 300));
+          expect(find.text('Schließen'), findsNothing, reason: '${d.runtimeType}');
+        }
+      }
+    }
+  });
+
+  testWidgets('Hornresp-Datei öffnen und jede Exportart', (t) async {
+    final a = await starte(t);
+    await druecke(t, find.text('Öffnen'));
+    await t.pump(const Duration(milliseconds: 300));
+    await druecke(t, find.text('Beispiel einsetzen'));
+    await druecke(t, find.text('Öffnen').last);
+    await t.pump(const Duration(milliseconds: 300));
+    expect(a.entwurf['name'], 'Beispielhorn');
+    expect(a.entwuerfe.length, 4);
+    for (final (k, _, _, _) in exportArten) expect(exportText(a.entwurf, k).text.length, greaterThan(300), reason: k);
+    expect(rein(oeffne(exportText(a.entwurf, 'json').text).entwurf), rein(a.entwurf));
+    a.meldungWeg();
+    await t.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('Eigener Treiber über Thiele-Small, verwenden, löschen', (t) async {
+    final a = await starte(t);
+    a.stelle(() => a.seite = 'drv');
+    await t.pump();
+    await druecke(t, find.text('Eigener Treiber'));
+    await t.pump(const Duration(milliseconds: 300));
+    await druecke(t, find.text('Thiele-Small'));
+    await t.enterText(find.descendant(of: find.byWidgetPredicate((w) => w is Zahlkasten && w.name == 'Fs'), matching: find.byType(TextField)), '35');
+    await druecke(t, find.text('Speichern'));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(a.eigeneTreiber.length, 1);
+    expect(thieleSmall(a.treiber.first.drv).fs, closeTo(35, .01));
+    await druecke(t, find.textContaining('Verwenden in'));
+    expect(a.entwurf['drv']['label'], 'Mein Treiber');
+    expect(a.seite, 'design');
+    a.meldungWeg();
+    await t.pump(const Duration(seconds: 5));
+  });
+
+  test('Zustand sichern und laden', () {
+    final a = App(db)..wechsleTyp('br');
+    a.setzeTreiber(db[5]);
+    a.meldungWeg();
+    final s = a.alsText(), b = App(db);
+    expect(b.lade(s), isTrue);
+    expect(b.alsText(), s);
+    b.zurueck();
+    expect(b.entwurf['type'], 'br');
+    expect(b.entwurf['drv']['label'], isNot(a.entwurf['drv']['label']));
+    for (final kaputt in ['', '{}', '[]', s.substring(0, 500), s.replaceFirst('"entwuerfe":[', '"entwuerfe":[{"name":"x"},')]) {
+      final c = App(db), vor = c.alsText();
+      expect(c.lade(kaputt), isFalse);
+      expect(c.alsText(), vor);
+    }
+  });
+
+  testWidgets('Rechtsklick löscht Entwürfe bis zum letzten, Rückgängig holt sie zurück', (t) async {
+    final a = await starte(t), vorher = [for (final d in a.entwuerfe) d['name']];
+    expect(a.aendere('Rückkammer', (d) => d['horn']['vrc'] = 70), isNull);
+    expect(a.kannZurueck, isTrue);
+    Future<void> loesche(String name) async {
+      await t.tap(find.text(name).first, buttons: kSecondaryButton);
+      await t.pump();
+      expect(find.text('Duplizieren'), findsOneWidget);
+      await t.tap(find.text('Löschen'));
+      await t.pump();
+      await t.pump();
+      expect(t.takeException(), isNull);
+    }
+
+    await loesche('Reflexbox 12 Zoll');
+    expect(a.entwurf['name'], 'Basshorn 15 Zoll', reason: 'der offene Entwurf bleibt offen');
+    await t.tap(find.text('Rückgängig').last);
+    await t.pump();
+    expect([for (final d in a.entwuerfe) d['name']], vorher);
+    a.waehle(a.entwuerfe.first['id']);
+    await t.pump();
+    for (final n in vorher) await loesche('$n');
+    expect(a.leer, isTrue);
+    expect(find.text('Kein Entwurf vorhanden'), findsOneWidget);
+    for (final g in const [Size(840, 600), Size(1280, 860)]) {
+      t.view.physicalSize = g;
+      for (final s in ['design', 'cmp', 'drv', 'set']) {
+        a.stelle(() => a.seite = s);
+        await t.pump();
+        expect(t.takeException(), isNull, reason: '$s $g');
+      }
+    }
+    // Leerer Stand ueberlebt den Neustart, danach geht es normal weiter
+    final b = App(db);
+    expect(b.lade(a.alsText()), isTrue);
+    expect(b.leer, isTrue);
+    b.neu('br');
+    expect(b.entwurf['name'], 'Bassreflex');
+    b.dispose();
+    a.stelle(() => a.seite = 'design');
+    await t.pump();
+    for (var i = 0; i < 3; i++) a.zurueck();
+    await t.pump();
+    expect([for (final d in a.entwuerfe) d['name']], unorderedEquals(vorher));
+    a.waehle(a.entwuerfe.firstWhere((d) => d['type'] == 'horn')['id']);
+    expect(a.kannZurueck, isTrue, reason: 'der Verlauf kommt mit zurück');
+    a.meldungWeg();
+    await t.pump();
+  });
+
+  test('Automatischer Name folgt der Bauform, ein eigener bleibt', () {
+    final a = App(db)..neu('closed');
+    expect(a.entwurf['name'], 'Geschlossen');
+    a.wechsleTyp('br');
+    expect(a.entwurf['name'], 'Bassreflex');
+    a.zurueck();
+    expect(a.entwurf['name'], 'Geschlossen');
+    a.versuche(App.umbenannt('Bassreflex'), (d) => d['name'] = 'Bassreflex');
+    a.wechsleTyp('horn');
+    expect(a.entwurf['name'], 'Bassreflex');
+    a.waehle(a.entwuerfe.first['id']);
+    a.wechsleTyp('br');
+    expect(a.entwurf['name'], 'Basshorn 15 Zoll');
+    // Alter Stand mit unpassendem Namen wird beim Laden berichtigt
+    final b = App(db)..neu('closed');
+    b.versuche('alt', (d) => d['type'] = 'ph');
+    expect(b.entwurf['name'], 'Geschlossen');
+    final c = App(db);
+    expect(c.lade(b.alsText()), isTrue);
+    expect(c.entwurf['name'], bauformen['ph']);
+    for (final x in [a, b, c]) x.dispose();
+  });
+
+  test('Optimierer verbessert und hält das Volumen ein', () {
+    for (final z in Ziel.values) {
+      final d = App(db).entwurf, v = kennwerte(rein(d)).z, s = Suche(d, z, v.volumen * 1.1, m.Random(1));
+      while (s.n < Suche.schritte) s.schritt();
+      final n = kennwerte(rein(s.beste)).z;
+      expect(n.volumen, lessThan(v.volumen * 1.101));
+      expect(s.geaendert, isNotEmpty);
+      switch (z) {
+        case Ziel.tief: expect(n.f3, lessThan(v.f3!));
+        case Ziel.glatt: expect(n.welligkeit, lessThan(v.welligkeit));
+        case Ziel.laut: expect(n.maxSpl, greaterThan(v.maxSpl));
+      }
+    }
+  });
+
+  test('Schaltbild und 3D-Bild zeigen jede Bauform vollständig', () {
+    for (final t in bauformen.keys) {
+      final r = rein(neuerEntwurf('x', t, db.first.drv)), n = netz(r), b = Schaltbild(r), text = b.texte.join('|');
+      for (final o in n.teile.whereType<Oeffnung>()) expect(text, contains(deutsch(o.name)), reason: t);
+      expect('Kammer'.allMatches(text).length, greaterThanOrEqualTo(n.teile.whereType<Kammer>().length), reason: t);
+      for (final (kasten, breite) in b.kaesten) expect(breite, lessThanOrEqualTo(kasten.width - 16), reason: t);
+      final (k, _) = koerper(r);
+      expect(k.where((x) => x.art == Koerperart.kanal).length, n.teile.whereType<Kanal>().where((x) => x.st.isNotEmpty).length, reason: t);
+      expect(k.every((x) => x.profil.every((p) => p.$2 > 0 && p.$2.isFinite)), isTrue, reason: t);
+    }
+  });
+
+  test('Maßtabelle trifft Anfang, Ende und Flächensprung', () {
+    final d = neuerEntwurf('x', 'horn', db.first.drv);
+    d['horn']['segs'][1]['von'] = 1200;
+    final z = masstabelle(rein(d), 40, 5).split('\n');
+    expect(z[1], startsWith('0,0\t450,0\t11,25'));
+    expect(z.last, startsWith('240,0\t3600,0\t90,00'));
+    expect(z.where((s) => s.startsWith('80,0\t')).map((s) => s.split('\t')[1]), ['900,0', '1200,0']);
+  });
+}

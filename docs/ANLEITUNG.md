@@ -1,0 +1,106 @@
+# Anleitung
+
+Der Open Horn Designer rechnet, wie eine Bassbox oder ein Horn klingen wird, bevor du sie baust. Du wählst Bauform und Treiber, stellst die Maße ein und siehst sofort den Pegel.
+
+Alle Ergebnisse sind **gerechnet, nicht gemessen**. Die Rechnung ist eindimensional: Sie passt gut im Bass, solange die Kanäle schmal gegen die Wellenlänge sind. Miss die fertige Box nach, bevor du sie voll belastest.
+
+## Installieren
+
+Die fertigen Pakete liegen unter [Releases](https://github.com/mlh-audio/open-horn-designer/releases). Die App ist noch nicht bei Apple oder Microsoft angemeldet. Darum warnen beide Systeme beim ersten Start. Lade sie nur von dieser Seite.
+
+### Windows (64 Bit)
+
+1. `open-horn-designer-windows.zip` laden.
+2. Rechtsklick auf die Datei, „Alle extrahieren“. Direkt aus der ZIP-Datei startet die App nicht.
+3. `open_horn_designer.exe` öffnen.
+4. Meldet Windows „Der Computer wurde durch Windows geschützt“: auf „Weitere Informationen“ klicken, dann auf „Trotzdem ausführen“.
+
+Ist die „Intelligente App-Steuerung“ von Windows 11 eingeschaltet, kann Windows die App ganz sperren.
+
+### Mac (ab macOS 12)
+
+1. `open-horn-designer-mac.zip` laden und öffnen.
+2. „Open Horn Designer“ in den Ordner „Programme“ ziehen.
+3. Die App öffnen. macOS blockiert sie. Schließ das Fenster, aber nicht mit „In den Papierkorb legen“.
+4. Systemeinstellungen öffnen, „Datenschutz & Sicherheit“ wählen, nach unten scrollen und „Dennoch öffnen“ klicken.
+5. Noch einmal bestätigen. Danach startet die App normal.
+
+## Der erste Entwurf
+
+![Entwurfsseite](bilder/entwurf.png)
+
+1. Links auf „Neu“ klicken und eine Bauform wählen. Du kannst sie später oben in der Leiste wechseln, weitere Formen stehen unter „Weitere“.
+2. Unter „Treiber“ auf „Wechseln“ klicken und einen Treiber aussuchen.
+3. Die Regler unter „Maße“ bewegen oder die Zahl direkt eintippen. Das Diagramm rechnet mit.
+4. Auf die Hinweise oben achten. Dort steht zum Beispiel, wenn die Luft im Port zu schnell wird.
+
+Alle Entwürfe werden automatisch gespeichert.
+
+## Was wo ist
+
+| Stelle | Was du dort machst |
+|---|---|
+| Regler | die wichtigsten Maße der Bauform |
+| Alle Werte | jedes einzelne Maß, Treiberwerte, Dämmstoff, Raum, Endstufe |
+| Filter | aktive Filter und passive Weiche |
+| Diagramme | Pegel, Impedanz, Auslenkung, Maximalpegel. Unter „Mehr“ stehen weitere |
+| Festhalten | die aktuelle Kurve stehen lassen und weiter ändern |
+| Messung laden | eine Messung (zum Beispiel FRD aus REW) über die Rechnung legen |
+| Verlauf | zu einem früheren Stand zurückspringen |
+| Rechtsklick auf einen Entwurf | umbenennen, duplizieren, löschen |
+
+### Kennzahlen
+
+| Name | Bedeutung |
+|---|---|
+| Unten bis (−3 dB) | tiefste Frequenz, die die Box noch laut genug spielt |
+| Pegel im Mittel | Lautstärke bei 2,83 V in 1 m Abstand |
+| Welligkeit | wie stark der Pegel zwischen 60 und 150 Hz schwankt, weniger ist ruhiger |
+| Kleinste Impedanz | wichtig für die Endstufe |
+| Maximal bei 50 Hz | lautester Pegel, bevor Hub, Wärme oder Endstufe begrenzen |
+| Luft im Port | über etwa 17 bis 20 m/s kann man die Luft hören |
+
+## Werkzeuge
+
+![Optimieren](bilder/optimieren.png)
+
+- **Optimieren** probiert viele Maße durch und zeigt den besten Vorschlag neben deinem jetzigen Entwurf.
+- **Auf den Treiber auslegen** setzt Startmaße nach Lehrbuchformeln.
+- **Größe ändern** macht die ganze Box größer oder kleiner.
+- **Flächenverlauf und Maße** gibt die Fläche an jeder Stelle des Horns für den Bau aus.
+- **Volumen vor der Membran** rechnet den Hohlraum vor dem Konus aus.
+- **Schaltbild** zeigt, wie Treiber, Kammern und Kanäle in der Rechnung verbunden sind.
+
+## Vergleichen
+
+![Vergleich](bilder/vergleich.png)
+
+Auf der Seite „Vergleich“ hakst du Entwürfe an. Ihre Kurven liegen dann übereinander.
+
+## Treiber
+
+![Treiber](bilder/treiber.png)
+
+Die Datenbank enthält Datenblattwerte mit Quelle. Mit „Eigener Treiber“ trägst du einen weiteren ein, entweder mit Grundwerten oder mit Thiele-Small-Werten. Vergleiche die Werte vor dem Bau mit dem aktuellen Datenblatt des Herstellers.
+
+## Dateien
+
+- **Öffnen:** Entwürfe dieser App (`.json`) und Hornresp-Exportdateien (`.txt`).
+- **Exportieren:** Pegel (FRD) und Impedanz (ZMA) für VituixCAD und REW, alle Kurven als CSV, Hornresp-Datei, AKABAK-Skript und der Entwurf selbst.
+
+Zum Sichern exportierst du den Entwurf als `.json`. Die automatisch gespeicherten Daten liegen hier:
+
+- Windows: `%APPDATA%\Open Speaker Tools\Open Horn Designer`
+- Mac: `~/Library/Containers/org.openspeakertools.openHornDesigner`
+
+Die App braucht kein Internet und verschickt nichts.
+
+## Grenzen
+
+- Falten, Ecken und Abstrahlung im Detail braucht eine 3D-Rechnung.
+- Bündelung, Klirr der Luft, Leistungskompression und Raumeinfluss sind Richtwerte.
+- Dämmstoff in Kammern ist geschätzt.
+- Das AKABAK-Skript wurde noch nicht in AKABAK selbst geöffnet.
+- Was gegen Hornresp geprüft ist und was nicht, steht in der App unter „Einstellungen“.
+
+Fehler gefunden? Schreib ein [Issue](https://github.com/mlh-audio/open-horn-designer/issues) mit dem exportierten Entwurf und deinem System.

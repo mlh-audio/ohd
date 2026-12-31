@@ -1,0 +1,56 @@
+{
+ "format": "hornlab-entwurf/1",
+ "name": "Beispiel horn",
+ "type": "horn",
+ "drv": {
+  "re": 5.1,
+  "le": 1.2,
+  "bl": 22,
+  "mmd": 160,
+  "cms": 0.12,
+  "rms": 6,
+  "sd": 1210,
+  "leb": 0,
+  "ke": 0,
+  "rss": 0,
+  "ams": 0,
+  "xmax": 9,
+  "pe": 1000,
+  "n": 1,
+  "wiring": "parallel",
+  "label": "Beispieltreiber 18 Zoll"
+ },
+ "env": {
+  "ang": 2,
+  "u": 2.83,
+  "rg": 0,
+  "umax": 60,
+  "c": 343,
+  "rho": 1.205
+ },
+ "horn": {
+  "a0": 450,
+  "vrc": 60,
+  "lrc": 0,
+  "fr": 0,
+  "fill": 0,
+  "vtc": 1.5,
+  "segs": [
+   {
+    "s": 900,
+    "l": 80,
+    "form": "exp"
+   },
+   {
+    "s": 1800,
+    "l": 80,
+    "form": "exp"
+   },
+   {
+    "s": 3600,
+    "l": 80,
+    "form": "exp"
+   }
+  ]
+ }
+}
