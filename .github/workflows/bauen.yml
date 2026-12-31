@@ -2,9 +2,13 @@ name: Prüfen und bauen
 
 # Tests laufen bei jeder Änderung auf main und bei Pull Requests.
 # Gebaut wird nur auf Knopfdruck (Actions, „Run workflow“) oder bei einer Versionsmarke wie v0.1.0.
-# Eine Versionsmarke legt einen Release-ENTWURF an. Veröffentlicht wird er von Hand.
+# Eine Versionsmarke oder die Angabe „version“ beim Knopfdruck legt einen Release-ENTWURF an. Veröffentlicht wird er von Hand.
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version für einen Release-Entwurf, z. B. 0.1.0. Leer heißt nur bauen.
+        default: ''
   pull_request:
   push:
     branches: [main]
@@ -143,7 +147,7 @@ jobs:
 
   release:
     name: Release-Entwurf
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.version != ''
     needs: [windows, mac]
     runs-on: ubuntu-latest
     permissions:
@@ -157,10 +161,12 @@ jobs:
       - name: Entwurf anlegen
         env:
           GH_TOKEN: ${{ github.token }}
+          MARKE: ${{ inputs.version && format('v{0}', inputs.version) || github.ref_name }}
+        # Ein Entwurf ist nur für Mitwirkende sichtbar. Fehlt die Marke noch, entsteht sie erst beim Veröffentlichen.
         run: |
           cd pakete
           sha256sum *.zip > SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --prerelease \
-            --title "Open Horn Designer ${GITHUB_REF_NAME#v}" \
-            --notes "Preview. All results are calculated (1D), not measured. Installing and first steps: [English](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/en/manual.md) | [Deutsch](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/de/anleitung.md)" \
+          gh release create "$MARKE" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease \
+            --title "Open Horn Designer ${MARKE#v}" \
+            --notes "Preview. All results are calculated (1D), not measured. Installing and first steps: [English](https://github.com/$GITHUB_REPOSITORY/blob/$MARKE/docs/en/manual.md) | [Deutsch](https://github.com/$GITHUB_REPOSITORY/blob/$MARKE/docs/de/anleitung.md)" \
             *.zip SHA256SUMS.txt
