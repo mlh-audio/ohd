@@ -112,7 +112,7 @@ jobs:
     name: Mac-App
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     needs: pruefen
-    runs-on: macos-latest
+    runs-on: macos-26-intel # Apple-Chip-Rechner sind bei GitHub oft nicht frei. Die App enthält trotzdem beide Bauarten.
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -134,7 +134,7 @@ jobs:
           mkdir -p pakete paket/ohd
           cp LICENSE docs/THIRD-PARTY.md core/ohd app/assets/daten/treiberdatenbank.json paket/ohd/
           ditto -c -k --keepParent "$app" pakete/open-horn-designer-mac.zip
-          ditto -c -k --keepParent paket/ohd pakete/ohd-mac-arm64.zip
+          ditto -c -k --keepParent paket/ohd pakete/ohd-mac.zip
       - uses: actions/upload-artifact@v7
         with:
           name: mac
