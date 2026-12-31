@@ -12,17 +12,20 @@ Die fertigen Pakete liegen unter [Releases](https://github.com/mlh-audio/open-ho
 
 ### Windows (64 Bit)
 
-1. `open-horn-designer-windows.zip` laden.
-2. Rechtsklick auf die Datei, „Alle extrahieren“. Direkt aus der ZIP-Datei startet die App nicht.
-3. `open_horn_designer.exe` öffnen.
-4. Meldet Windows „Der Computer wurde durch Windows geschützt“: auf „Weitere Informationen“ klicken, dann auf „Trotzdem ausführen“.
+1. `open-horn-designer-setup.exe` laden und öffnen.
+2. Meldet Windows „Der Computer wurde durch Windows geschützt“: auf „Weitere Informationen“ klicken, dann auf „Trotzdem ausführen“.
+3. Dem Installationsprogramm folgen. Administratorrechte sind nicht nötig. Danach steht die App im Startmenü.
+
+Entfernen kannst du sie in den Windows-Einstellungen unter „Apps“. Deine Entwürfe bleiben dabei erhalten.
+
+Ohne Installation: `open-horn-designer-windows.zip` laden, mit Rechtsklick „Alle extrahieren“ und dann `open_horn_designer.exe` öffnen.
 
 Ist die „Intelligente App-Steuerung“ von Windows 11 eingeschaltet, kann Windows die App ganz sperren.
 
 ### Mac (ab macOS 12)
 
-1. `open-horn-designer-mac.zip` laden und öffnen.
-2. „Open Horn Designer“ in den Ordner „Programme“ ziehen.
+1. `open-horn-designer.dmg` laden und öffnen.
+2. „Open Horn Designer“ auf den Ordner „Applications“ daneben ziehen. Das ist dein Ordner „Programme“.
 3. Die App öffnen. macOS blockiert sie. Schließ das Fenster, aber nicht mit „In den Papierkorb legen“.
 4. Systemeinstellungen öffnen, „Datenschutz & Sicherheit“ wählen, nach unten scrollen und „Dennoch öffnen“ klicken.
 5. Noch einmal bestätigen. Danach startet die App normal.

@@ -9,6 +9,8 @@ User interface for Mac and Windows (Flutter). All calculations happen in the Dar
     flutter build macos --release   # only on a Mac (needs Xcode)
     flutter build windows --release # only on Windows (needs Visual Studio with C++)
 
+The Windows installer is built from `windows/setup.iss` (Inno Setup 6), the Mac disk image in `.github/workflows/bauen.yml`.
+
 Developed with Flutter 3.50.4 (Dart 3.14.4). The folder `core` must be next to `app`.
 
 ## Testing

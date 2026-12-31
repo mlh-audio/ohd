@@ -4,7 +4,7 @@
 
 First preview.
 
-- App for Windows and Mac in English and German, with 20 enclosure types
+- App for Windows (installer) and Mac (disk image) in English and German, with 20 enclosure types
 - Optimize, compare, filters, passive crossover, load measurements
 - Database with 420 ready-to-use drivers from B&C, Beyma, FaitalPRO and Lavoce
 - Read and write Hornresp files, export FRD, ZMA, CSV and AKABAK script

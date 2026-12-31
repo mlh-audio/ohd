@@ -29,7 +29,12 @@
 
 ## Download
 
-Packages for Windows (64 bit) and Mac (macOS 12 or later) are on the [Releases](https://github.com/mlh-audio/open-horn-designer/releases) page. If there is none yet, you can [build the app yourself](app/README.md).
+From the [Releases](https://github.com/mlh-audio/open-horn-designer/releases) page:
+
+- **Windows (64 bit):** `open-horn-designer-setup.exe`, open it and follow the installer
+- **Mac (macOS 12 or later):** `open-horn-designer.dmg`, open it and drag the app into “Applications”
+
+If there is no release yet, you can [build the app yourself](app/README.md).
 
 The app is not registered with Microsoft or Apple yet, so both systems show a warning at the first start. The [manual](docs/en/manual.md#installing) shows what to click.
 
