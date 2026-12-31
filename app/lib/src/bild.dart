@@ -41,8 +41,8 @@ final class Kanalstueck {
 
   List<String> get text => [
         '${fmt(laenge * 100, 1)} cm',
-        (von / bis - 1).abs() < 1e-6 ? '${_cm2(von)} cm²' : '${_cm2(von)} auf ${_cm2(bis)} cm²',
-        if (daemmstoff) 'mit Dämmstoff',
+        (von / bis - 1).abs() < 1e-6 ? '${_cm2(von)} cm²' : tr('{0} auf {1} cm²', [_cm2(von), _cm2(bis)]),
+        if (daemmstoff) tr('mit Dämmstoff'),
       ];
 }
 
@@ -119,12 +119,12 @@ final class Schaltbild {
       void extra(int i) => tief = m.max(tief, _haengt(a, x, yy, i));
       if (r.art == 'vorn') yv = yy;
       if (r.art == 'hinten') yh = yy;
-      if (r.art == 'weiter') _text(12, yy + 4, 'Weiter ab ${a.name(r.start)}');
+      if (r.art == 'weiter') _text(12, yy + 4, tr('Weiter ab {0}', [a.name(r.start)]));
       if (r.art != 'weiter') _linie([Offset(112, yy), Offset(x, yy)]);
       _punkt(x, yy, a.name(r.start));
       final treff = r.art == 'hinten' && (a.vornErreicht(r.start) || r.start == a.reihen.first.start);
       if (treff) {
-        _text(x + 14, yy + 4, 'Treffpunkt ${a.name(r.start)} liegt oben im Weg.');
+        _text(x + 14, yy + 4, tr('Treffpunkt {0} liegt oben im Weg.', [a.name(r.start)]));
       } else if (r.art != 'weiter') {
         extra(r.start);
       }
@@ -154,20 +154,20 @@ final class Schaltbild {
         } else {
           _linie([Offset(kx + kw, yy), Offset(x, yy)]);
           _punkt(x, yy, a.name(t.ziel!));
-          r.ende == t.ziel && k == r.teile.length - 1 ? _text(x + 12, yy + 4, 'siehe ${a.name(t.ziel!)}') : extra(t.ziel!);
+          r.ende == t.ziel && k == r.teile.length - 1 ? _text(x + 12, yy + 4, tr('siehe {0}', [a.name(t.ziel!)])) : extra(t.ziel!);
         }
       }
       breite = m.max(breite, x + 90);
       y = yy + m.max(tief + 30, 44);
     }
-    final ym = (yv + (yh ?? yv)) / 2, tr = a.n.treiber;
+    final ym = (yv + (yh ?? yv)) / 2, trb = a.n.treiber;
     _linie([Offset(112, yv), Offset(112, yh ?? yv)]);
     _kasten(Rect.fromLTWH(12, ym - 24, 88, 48), F.ton, F.blau);
-    _text(56, ym - 3, 'Treiber', mitte: true, farbe: F.t1, stark: true);
-    _text(56, ym + 14, '${_cm2(tr.sd * tr.n)} cm²', mitte: true);
+    _text(56, ym - 3, tr('Treiber'), mitte: true, farbe: F.t1, stark: true);
+    _text(56, ym + 14, '${_cm2(trb.sd * trb.n)} cm²', mitte: true);
     _linie([Offset(100, ym), Offset(112, ym)]);
-    _text(104, yv - 8, 'vorn', rechts: true);
-    if (yh != null) _text(104, yh + 18, 'hinten', rechts: true);
+    _text(104, yv - 8, tr('vorn'), rechts: true);
+    if (yh != null) _text(104, yh + 18, tr('hinten'), rechts: true);
     hoehe = y + 4;
   }
 
@@ -204,7 +204,7 @@ final class Schaltbild {
       _linie([Offset(x, h > 0 ? yy - 18 : y + 4), Offset(x, yy)]);
       switch (e) {
         case Kammer(:final v):
-          final s = 'Kammer ${fmt(v * 1000, 1)} L', b = _breite(s), r = Rect.fromCenter(center: Offset(x, yy + 13), width: m.max(92, b + 20), height: 26);
+          final s = tr('Kammer {0} L', [fmt(v * 1000, 1)]), b = _breite(s), r = Rect.fromCenter(center: Offset(x, yy + 13), width: m.max(92, b + 20), height: 26);
           kaesten.add((r, b));
           _kasten(r, F.kopf, _grau);
           _text(x, yy + 18, s, mitte: true);
@@ -219,11 +219,11 @@ final class Schaltbild {
                   ..color = F.blau
                   ..style = PaintingStyle.stroke);
           });
-          _text(x, yy + 33, '${deutsch(name)}, ${_cm2(s)} cm²', mitte: true);
+          _text(x, yy + 33, '${kernwort(name)}, ${_cm2(s)} cm²', mitte: true);
           h += 48;
         default:
           _linie([Offset(x, yy), Offset(x - 6, yy + 5), Offset(x + 6, yy + 11), Offset(x - 6, yy + 17), Offset(x, yy + 22)]);
-          _text(x + 12, yy + 15, 'undicht');
+          _text(x + 12, yy + 15, tr('undicht'));
           h += 44;
       }
     }
@@ -249,7 +249,7 @@ class Schaltbildfeld extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final b = Schaltbild(rein);
-    return Semantics(label: 'Schaltbild der Box: ${b.texte.join(', ')}', image: true, child: CustomPaint(size: Size(b.breite, b.hoehe), painter: _Schaltmaler(b)));
+    return Semantics(label: tr('Schaltbild der Box: {0}', [b.texte.join(', ')]), image: true, child: CustomPaint(size: Size(b.breite, b.hoehe), painter: _Schaltmaler(b)));
   }
 }
 
@@ -279,7 +279,7 @@ final class Koerper {
 
 /// Alle Wege gerade gezogen und massstaeblich, vorn nach rechts, hinten nach links. Dazu Marken (x, y, Text).
 (List<Koerper>, List<(double, double, String)>) koerper(Json rein) {
-  final a = Aufbau(netz(rein)), tr = a.n.treiber, sd = tr.sd * tr.n, pos = <int, double>{}, k = <Koerper>[], marken = <(double, double, String)>[];
+  final a = Aufbau(netz(rein)), trb = a.n.treiber, sd = trb.sd * trb.n, pos = <int, double>{}, k = <Koerper>[], marken = <(double, double, String)>[];
   double vol(int i) => a.an(i).whereType<Kammer>().fold(0.0, (s, e) => s + e.v);
   double kam(int i, double x, double y, int dir) {
     final v = vol(i);
@@ -355,7 +355,7 @@ class _DreiDState extends State<DreiD> {
           cursor: SystemMouseCursors.grab,
           child: GestureDetector(
             onPanUpdate: (e) => _dreh(e.delta.dx * .008, e.delta.dy * .008),
-            child: Semantics(label: '3D-Bild der Box, mit Pfeiltasten drehbar', image: true, child: CustomPaint(size: Size.infinite, painter: _Raummaler(_k, _a, _b, widget.eckig))),
+            child: Semantics(label: tr('3D-Bild der Box, mit Pfeiltasten drehbar'), image: true, child: CustomPaint(size: Size.infinite, painter: _Raummaler(_k, _a, _b, widget.eckig))),
           ),
         ),
       );

@@ -33,6 +33,7 @@ typedef Geloescht = ({Json entwurf, Verlauf verlauf, int stelle, bool imVergleic
 
 class App extends ChangeNotifier {
   App(this.datenbank, {this.sichere}) {
+    verbindeKern();
     _anfang();
   }
 
@@ -53,6 +54,9 @@ class App extends ChangeNotifier {
   Json luft = {'c': 343, 'rho': 1.205};
   Map<String, bool> offen = {};
 
+  /// Gewaehlte Sprache, leer = wie das System.
+  String sprache = '';
+
   /// Geloeschte Entwuerfe dieser Sitzung, der letzte zuerst zurueck.
   final papierkorb = <Geloescht>[];
 
@@ -71,11 +75,11 @@ class App extends ChangeNotifier {
   TreiberEintrag treiberNach(String modell) => datenbank.firstWhere((t) => t.name == modell, orElse: () => datenbank.first);
 
   void _anfang() {
-    final a = neuerEntwurf('Basshorn 15 Zoll', 'horn', treiberNach('15LEX1600ND').drv),
-        b = neuerEntwurf('Reflexbox 12 Zoll', 'br', treiberNach('12NDL88ND').drv, masse: {'vb': 60, 'np': 2, 'd': 10, 'lp': 12}),
-        c = neuerEntwurf('Paraflex-Versuch', 'pf', treiberNach('WAN124.01').drv, masse: {'ls': 80, 'ss': 600, 'vc': 25, 'll': 230, 'sl': 600, 'sm': 2000, 'le': 15});
+    final a = neuerEntwurf(tr('Basshorn 15 Zoll'), 'horn', treiberNach('15LEX1600ND').drv),
+        b = neuerEntwurf(tr('Reflexbox 12 Zoll'), 'br', treiberNach('12NDL88ND').drv, masse: {'vb': 60, 'np': 2, 'd': 10, 'lp': 12}),
+        c = neuerEntwurf(tr('Paraflex-Versuch'), 'pf', treiberNach('WAN124.01').drv, masse: {'ls': 80, 'ss': 600, 'vc': 25, 'll': 230, 'sl': 600, 'sm': 2000, 'le': 15});
     entwuerfe = [a, b, c];
-    verlaeufe = {for (final d in entwuerfe) d['id']: Verlauf([Eintrag('Anfang', jsonEncode(d))])};
+    verlaeufe = {for (final d in entwuerfe) d['id']: Verlauf([Eintrag(tr('Anfang'), jsonEncode(d))])};
     eigeneTreiber = [];
     aktuell = a['id'];
     seite = 'design';
@@ -98,7 +102,7 @@ class App extends ChangeNotifier {
   String alsText() => jsonEncode({
         'v': 1, 'entwuerfe': entwuerfe, 'aktuell': aktuell, 'seite': seite, 'reiter': reiter, 'ansicht': ansicht, 'vergleichAnsicht': vergleichAnsicht, 'bereich': bereich, //
         'glaettung': glaettung, 'zoll': zoll, 'sortierung': [sortierung.$1, sortierung.$2], 'treiberwahl': treiberwahl, 'festgehalten': festgehalten, 'vergleich': vergleich,
-        'luft': luft, 'offen': offen, 'eigeneTreiber': eigeneTreiber,
+        'luft': luft, 'offen': offen, 'eigeneTreiber': eigeneTreiber, 'sprache': sprache,
         'verlaeufe': {
           for (final e in verlaeufe.entries)
             e.key: {'stelle': e.value.stelle, 'liste': [for (final x in e.value.liste) {'t': x.text, 's': x.stand}]},
@@ -114,7 +118,7 @@ class App extends ChangeNotifier {
       final vs = <String, Verlauf>{};
       for (final d in es) {
         final v = (o['verlaeufe'] as Map)[d['id']], l = [for (final x in (v?['liste'] ?? const []) as List) Eintrag(x['t'], x['s'])];
-        vs[d['id']] = l.isEmpty ? Verlauf([Eintrag('Anfang', jsonEncode(d))]) : Verlauf(l, (v['stelle'] as int).clamp(0, l.length - 1));
+        vs[d['id']] = l.isEmpty ? Verlauf([Eintrag(tr('Anfang'), jsonEncode(d))]) : Verlauf(l, (v['stelle'] as int).clamp(0, l.length - 1));
       }
       final eigene = [for (final t in o['eigeneTreiber'] as List) t as Json];
       for (final t in eigene) TreiberEintrag.eigen(t);
@@ -135,6 +139,7 @@ class App extends ChangeNotifier {
       festgehalten = o['festgehalten'] == null ? null : auffuellen(o['festgehalten']);
       vergleich = [for (final x in o['vergleich'] as List) if (verlaeufe.containsKey(x)) x as String];
       luft = o['luft'];
+      sprache = wahl(o['sprache'], sprachen.keys, '');
       offen = {for (final e in (o['offen'] as Map).entries) e.key as String: e.value as bool};
       papierkorb.clear();
       _geradeGeloescht = false;
@@ -216,7 +221,7 @@ class App extends ChangeNotifier {
 
   /// Aktuellen Entwurf aendern. Laesst er sich danach nicht rechnen, bleibt der alte Stand und der Grund kommt zurueck.
   String? aendere(String text, void Function(Json) tun, {String? taste}) {
-    if (leer) return 'Leg zuerst einen Entwurf an.';
+    if (leer) return tr('Leg zuerst einen Entwurf an.');
     final neu = kopie(entwurf) as Json;
     try {
       tun(neu);
@@ -274,7 +279,7 @@ class App extends ChangeNotifier {
   void nimmAuf(Json d) {
     _geradeGeloescht = false;
     entwuerfe.add(d);
-    verlaeufe[d['id']] = Verlauf([Eintrag('Anfang', jsonEncode(d))]);
+    verlaeufe[d['id']] = Verlauf([Eintrag(tr('Anfang'), jsonEncode(d))]);
     aktuell = d['id'];
     if (seite == 'cmp') {
       vergleich.add(d['id']);
@@ -295,36 +300,46 @@ class App extends ChangeNotifier {
       d = neuerEntwurf(name, typ, entwurf['drv'], luft: luft)..['src'] = kopie(entwurf['src']);
     }
     nimmAuf(d);
-    sage('„$name“ angelegt');
+    sage(tr('„{0}“ angelegt', [name]));
   }
 
   /// Name der Bauform, bei Bedarf mit Nummer. [ausser] zaehlt nicht als vergeben.
   String _freierName(String typ, [Object? ausser]) {
-    final n = bauformen[typ]!;
+    final n = formName(typ);
     var name = n, i = 2;
     while (entwuerfe.any((d) => d['id'] != ausser && d['name'] == name)) name = '$n ${i++}';
     return name;
   }
 
-  static final _automatisch = RegExp('^(${bauformen.values.map(RegExp.escape).join('|')})( \\d+)?( \\(Kopie\\))*\$');
+  /// Bauform, deren automatischen Namen [name] traegt, gleich in welcher Sprache er entstanden ist.
+  static String? _formAusName(String name) {
+    final kopie = trAlle(kopieVorlage, ['']);
+    for (var weiter = true; weiter;) {
+      weiter = false;
+      for (final k in kopie) if (name.endsWith(k)) (name, weiter) = (name.substring(0, name.length - k.length), true);
+    }
+    name = name.replaceFirst(RegExp(r' \d+$'), '');
+    return bauformen.keys.where((k) => trAlle(bauformen[k]!).contains(name)).firstOrNull;
+  }
 
   /// Traegt ein Entwurf noch den automatischen Namen einer anderen Bauform, bekommt er den passenden. Selbst vergebene Namen bleiben.
   bool _passeNamenAn(Json d) {
-    final name = '${d['name']}', form = _automatisch.firstMatch(name)?.group(1);
-    if (form == null || form == bauformen[d['type']] || verlaeufe[d['id']]!.liste.any((e) => e.text == umbenannt(name))) return false;
+    final name = '${d['name']}', form = _formAusName(name);
+    if (form == null || form == d['type'] || verlaeufe[d['id']]!.liste.any((e) => trAlle(umbenanntVorlage, [name]).contains(e.text))) return false;
     d['name'] = _freierName(d['type'], d['id']);
     return true;
   }
 
-  static String umbenannt(String name) => 'Umbenannt in „$name“';
+  static const umbenanntVorlage = 'Umbenannt in „{0}“', kopieVorlage = '{0} (Kopie)';
+  static String umbenannt(String name) => tr(umbenanntVorlage, [name]);
 
   void dupliziere() {
     if (leer) return;
     final d = kopie(entwurf) as Json;
     d['id'] = neueId();
-    d['name'] = '${d['name']} (Kopie)';
+    d['name'] = tr(kopieVorlage, [d['name']]);
     nimmAuf(d);
-    sage('Kopie angelegt');
+    sage(tr('Kopie angelegt'));
   }
 
   /// Loescht den Entwurf [id], ohne Angabe den aktuellen. Es darf auch der letzte sein.
@@ -337,7 +352,7 @@ class App extends ChangeNotifier {
     _geradeGeloescht = true;
     if (aktuell == id) aktuell = leer ? '' : entwuerfe[i.clamp(0, entwuerfe.length - 1)]['id'];
     _melde();
-    sage('„${weg.entwurf['name']}“ gelöscht', zurueck: () => holeGeloeschten(weg));
+    sage(tr('„{0}“ gelöscht', [weg.entwurf['name']]), zurueck: () => holeGeloeschten(weg));
   }
 
   /// Holt einen geloeschten Entwurf samt Verlauf an seine alte Stelle zurueck, ohne Angabe den letzten.
@@ -356,7 +371,7 @@ class App extends ChangeNotifier {
 
   void wechsleTyp(String t) {
     if (leer || entwurf['type'] == t) return;
-    versuche('Typ: ${bauformen[t]}', (d) {
+    versuche(tr('Typ: {0}', [formName(t)]), (d) {
       d['type'] = t;
       _passeNamenAn(d);
     });
@@ -365,29 +380,37 @@ class App extends ChangeNotifier {
   static Json _herkunft(TreiberEintrag t) => herkunftDatenblatt()..updateAll((_, v) => t.eigen ? 'e' : v);
 
   void setzeTreiber(TreiberEintrag t) {
-    final ok = versuche('Treiber: ${t.name}', (d) {
+    final ok = versuche(tr('Treiber: {0}', [t.name]), (d) {
       final o = d['drv'] as Json;
       d['drv'] = {...kopie(t.drv) as Json, 'n': o['n'], 'wiring': o['wiring']};
       d['src'] = _herkunft(t);
       auffuellen(d);
-    }, fertig: '${t.name} eingesetzt', rueckgaengig: true);
+    }, fertig: tr('{0} eingesetzt', [t.name]), rueckgaengig: true);
     if (ok) stelle(() => seite = 'design');
   }
 
   void luftAufAlle() {
     for (final d in entwuerfe) {
       (d['env'] as Json).addAll(luft);
-      _trageEin(d, 'Luftwerte geändert', null);
+      _trageEin(d, tr('Luftwerte geändert'), null);
     }
     _melde();
-    sage('Für alle Entwürfe übernommen');
+    sage(tr('Für alle Entwürfe übernommen'));
   }
 
   void allesZuruecksetzen() {
     _anfang();
     rechner.leere();
     _melde();
-    sage('Zurückgesetzt');
+    sage(tr('Zurückgesetzt'));
+  }
+
+  /// Sprache wechseln, leer = wie das System. Namen und Verlauf bleiben, wie sie sind.
+  void waehleSprache(String kennung) {
+    meldungWeg();
+    sprache = kennung;
+    setzeSprache(kennung);
+    _melde();
   }
 
   /// Einstellung der Oberflaeche aendern.

@@ -346,7 +346,7 @@ class _ZahlenfeldState extends State<Zahlenfeld> {
   void _uebernimm() {
     if (!mounted || _t.text == _text) return;
     final v = _t.text.trim().isEmpty && widget.leer != null ? widget.leer : lies(_t.text);
-    final f = v == null ? 'Bitte eine Zahl eingeben.' : widget.onWert(v);
+    final f = v == null ? tr('Bitte eine Zahl eingeben.') : widget.onWert(v);
     if (f != null) App.lese(context).sage(f);
     _zeige(); // der neue Wert kommt mit dem naechsten Aufbau
   }
@@ -521,7 +521,7 @@ class _Menue extends PopupRoute<void> {
   @override
   bool get barrierDismissible => true;
   @override
-  String get barrierLabel => 'Menü schließen';
+  String get barrierLabel => tr('Menü schließen');
   @override
   Duration get transitionDuration => Duration.zero;
   @override
@@ -580,7 +580,7 @@ class Dialograhmen extends StatelessWidget {
                     child: Row(children: [
                       Expanded(child: Text(titel, style: schrift(17, F.t1, fett, 1.35))),
                       const SizedBox(width: 12),
-                      Knopf('Schließen', symbol: 'x', klein: true, onTap: () => Navigator.of(context).pop()),
+                      Knopf(tr('Schließen'), symbol: 'x', klein: true, onTap: () => Navigator.of(context).pop()),
                     ]),
                   ),
                   Flexible(
@@ -607,9 +607,9 @@ class Dialograhmen extends StatelessWidget {
       );
 }
 
-Future<void> zeigeDialog(BuildContext c, Widget dialog) => showDialog<void>(context: c, barrierColor: const Color(0x9E000000), barrierLabel: 'Dialog schließen', builder: (_) => dialog);
+Future<void> zeigeDialog(BuildContext c, Widget dialog) => showDialog<void>(context: c, barrierColor: const Color(0x9E000000), barrierLabel: tr('Dialog schließen'), builder: (_) => dialog);
 
-Knopf abbrechen(BuildContext c, [String text = 'Abbrechen']) => Knopf(text, onTap: () => Navigator.of(c).pop());
+Knopf abbrechen(BuildContext c, [String? text]) => Knopf(text ?? tr('Abbrechen'), onTap: () => Navigator.of(c).pop());
 
 /// Feld mit Beschriftung darueber, fuer Dialoge.
 class Beschriftet extends StatelessWidget {

@@ -6,12 +6,16 @@ import 'dart:math' as m;
 
 import 'package:horn_kern/horn_kern.dart';
 
+import 'sprache.dart';
+
+export 'sprache.dart';
+
 
 // ---- Zahlen und Texte
 String fmt(num? v, [int d = 1]) {
   if (v == null || !v.isFinite) return '–';
   final x = v.abs() < .5 * m.pow(10, -d) ? 0.0 : v.toDouble();
-  return x.toStringAsFixed(d).replaceFirst('.', ',').replaceFirst('-', '−');
+  return x.toStringAsFixed(d).replaceFirst('.', aktiveSprache.value.dezimal).replaceFirst('-', '−');
 }
 
 /// Eingetippte Zahl mit Komma oder Punkt, null wenn unlesbar.
@@ -29,15 +33,11 @@ int stellen(num v, int d) {
 
 String knapp(num v, [int d = 1]) => fmt(v, stellen(v, d));
 
-/// Meldungen des Kerns sind ohne Umlaute geschrieben.
-String deutsch(String s) => s
-    .replaceAll('Ae', 'Ä').replaceAll('Oe', 'Ö').replaceAll('Ue', 'Ü').replaceAll('ae', 'ä').replaceAll('oe', 'ö')
-    .replaceAllMapped(RegExp(r'(?<![aeqAEQ])ue(?!ll)'), (_) => 'ü')
-    .replaceAllMapped(RegExp('([Aa])usser'), (t) => '${t[1]}ußer')
-    .replaceAllMapped(RegExp('([Gg])rösser'), (t) => '${t[1]}rößer')
-    .replaceAll('grossen', 'großen').replaceAll('heisst', 'heißt').replaceAll('fuell', 'füll').replaceAll('Fuell', 'Füll');
+/// Wort oder Name aus dem Kern, dort ohne Umlaute geschrieben, in der aktiven Sprache.
+String kernwort(String s) => tr(deutscheMeldung(s));
 
-String fehlertext(Object e) => e is Fehler ? deutsch(e.text) : e is FormatException ? 'Die Datei ist beschädigt.' : 'Das hat nicht geklappt: $e';
+/// Die Meldungen des Kerns kommen schon uebersetzt an, siehe [uebersetzer].
+String fehlertext(Object e) => e is Fehler ? e.text : e is FormatException ? tr('Die Datei ist beschädigt.') : tr('Das hat nicht geklappt: {0}', [e]);
 
 /// Ganze Zahlen ohne ".0" ablegen, damit gleiche Entwuerfe gleich aussehen.
 num glatt(num v) => v == v.roundToDouble() && v.abs() < 1e15 ? v.round() : v;
@@ -85,7 +85,7 @@ Json auffuellen(Json d) {
   dazu(drv, drvFelder);
   dazu(drv, drvZusatz);
   drv.putIfAbsent('wiring', () => 'parallel');
-  drv.putIfAbsent('label', () => 'Treiber aus Datei');
+  drv.putIfAbsent('label', () => tr('Treiber aus Datei'));
   final f = neuerFilter(), alt = env['filter'];
   if (alt is Map) for (final k in alt.keys) f[k as String] = f[k] is Map && alt[k] is Map ? <String, dynamic>{...f[k] as Map, ...alt[k] as Map} : alt[k];
   env['filter'] = f;
@@ -112,16 +112,18 @@ double summeLaenge(Json d, [String liste = 'segs']) => segmente(d, liste).fold(0
 
 // ---- Regler
 final class Regler {
-  final String name, id, einheit;
+  final String vorlage, id, einheit;
+  final List<Object?> _werte;
   final double min, max, schritt;
   final double Function(Json) wert;
   final void Function(Json, double) setze;
-  const Regler(this.name, this.id, this.min, this.max, this.schritt, this.einheit, this.wert, this.setze);
+  const Regler(this.vorlage, this.id, this.min, this.max, this.schritt, this.einheit, this.wert, this.setze, [this._werte = const []]);
+  String get name => tr(vorlage, _werte);
   double raste(double v) => double.parse(((v / schritt).round() * schritt).toStringAsFixed(3));
 }
 
-Regler _p(String name, String pfad, double min, double max, double schritt, String einheit) =>
-    Regler(name, pfad, min, max, schritt, einheit, (d) => hole(d, pfad), (d, v) => setzeWert(d, pfad, v));
+Regler _p(String name, String pfad, double min, double max, double schritt, String einheit, [List<Object?> werte = const []]) =>
+    Regler(name, pfad, min, max, schritt, einheit, (d) => hole(d, pfad), (d, v) => setzeWert(d, pfad, v), werte);
 
 /// Muendung setzen: alle Abschnitte wachsen im gleichen Verhaeltnis mit.
 void _setzeMund(Json x, double v) {
@@ -146,7 +148,7 @@ List<Regler> _horn(String t, double mn, double mx, double l0, double l1, [String
       Regler('Länge', '$t.laenge', l0, l1, 2, 'cm', (d) => (d[t]['segs'] as List).fold(0.0, (a, s) => a + (s['l'] as num)), (d, v) => _setzeLaenge(d[t], v)),
     ];
 
-String kammerLage(String t, int k) => k == familie[t]!.$1.$1 ? ' (vor der Membran)' : k == familie[t]!.$1.$2 ? ' (hinter der Membran)' : '';
+String _kammername(String t, int k) => k == familie[t]!.$1.$1 ? 'Kammer {0} (vor der Membran)' : k == familie[t]!.$1.$2 ? 'Kammer {0} (hinter der Membran)' : 'Kammer {0}';
 
 final regler = <String, List<Regler>>{
   'closed': [_p('Volumen', 'closed.vb', 10, 300, 1, 'L')],
@@ -162,8 +164,8 @@ final regler = <String, List<Regler>>{
   'pf': [_p('Kurzer Weg (vorn)', 'pf.ls', 20, 160, 1, 'cm'), _p('Langer Weg (hinten)', 'pf.ll', 120, 400, 2, 'cm'), _p('Kammer', 'pf.vc', 5, 100, 1, 'L'), _p('Mündung', 'pf.sm', 800, 5000, 50, 'cm²')],
   for (final t in familie.keys)
     t: [
-      for (final k in kammern(t)) _p('Kammer $k${kammerLage(t, k)}', '$t.v$k', 5, 300, 1, 'L'),
-      for (final i in familie[t]!.$2.keys.toList()..sort()) ...[_p('Kanal $i Fläche', '$t.a$i', 20, 1200, 5, 'cm²'), _p('Kanal $i Länge', '$t.l$i', 1, 100, 1, 'cm')],
+      for (final k in kammern(t)) _p(_kammername(t, k), '$t.v$k', 5, 300, 1, 'L', [k]),
+      for (final i in familie[t]!.$2.keys.toList()..sort()) ...[_p('Kanal {0} Fläche', '$t.a$i', 20, 1200, 5, 'cm²', [i]), _p('Kanal {0} Länge', '$t.l$i', 1, 100, 1, 'cm', [i])],
     ],
 };
 
@@ -189,26 +191,26 @@ double _bei(Kurven k, List<double> y, double f) {
 
 Ergebnis kennwerte(Json r, [List<double>? raster]) {
   final k = kurven(r, raster ?? _raster), z = kennzahlen(r, k);
-  if (!z.bezug.isFinite || !z.zMin.isFinite) throw const Fehler('Mit diesen Werten kommt keine Kurve heraus.');
+  if (!z.bezug.isFinite || !z.zMin.isFinite) throw Fehler(tr('Mit diesen Werten kommt keine Kurve heraus.'));
   return Ergebnis(k, z, _bei(k, k.splMax, 50), r['type'] == 'pm' ? k.hubPm.reduce(m.max) : null);
 }
 
 /// Auffaelligkeiten als (Titel, Erklaerung).
 List<(String, String)> auffaelligkeiten(Json r, Ergebnis e) {
   final h = <(String, String)>[], z = e.z, k = e.kurven, typ = r['type'] as String, b = r[typ] as Map;
-  for (final (_, i, cm) in zuKurzeTraktrix(r)) h.add(('Traktrix in Abschnitt $i ist zu kurz', 'Zwischen diesen Flächen braucht sie mindestens ${fmt(cm, 0)} cm. Gerechnet wird eine gestauchte Form.'));
-  if (z.zMin < 3) h.add(('Impedanz fällt auf ${fmt(z.zMin)} Ω', 'Bei ${fmt(z.zMinF, 0)} Hz. Prüfe, ob deine Endstufe das aushält.'));
+  for (final (_, i, cm) in zuKurzeTraktrix(r)) h.add((tr('Traktrix in Abschnitt {0} ist zu kurz', [i]), tr('Zwischen diesen Flächen braucht sie mindestens {0} cm. Gerechnet wird eine gestauchte Form.', [fmt(cm, 0)])));
+  if (z.zMin < 3) h.add((tr('Impedanz fällt auf {0} Ω', [fmt(z.zMin)]), tr('Bei {0} Hz. Prüfe, ob deine Endstufe das aushält.', [fmt(z.zMinF, 0)])));
   final i = k.f.indexWhere((f) => f >= (z.f3 ?? 40));
-  if (i >= 0 && k.grenze[i] == 0) h.add(('Der Hub begrenzt schon bei ${fmt(k.f[i], 0)} Hz', 'Dort sind höchstens ${fmt(k.uMax[i], 0)} V möglich, dann ist Xmax erreicht. Ein Hochpass knapp darunter hilft.'));
+  if (i >= 0 && k.grenze[i] == 0) h.add((tr('Der Hub begrenzt schon bei {0} Hz', [fmt(k.f[i], 0)]), tr('Dort sind höchstens {0} V möglich, dann ist Xmax erreicht. Ein Hochpass knapp darunter hilft.', [fmt(k.uMax[i], 0)])));
   if ((typ == 'br' || typ == 'bp' || familie.containsKey(typ)) && z.vMax > 17) {
-    h.add(('Luft im Port wird ${fmt(z.vMax, 0)} m/s schnell', 'Bei vollem Pegel um ${fmt(z.vMaxF, 0)} Hz. Ab etwa 17 m/s wird es hörbar, ein größerer Port hilft.'));
+    h.add((tr('Luft im Port wird {0} m/s schnell', [fmt(z.vMax, 0)]), tr('Bei vollem Pegel um {0} Hz. Ab etwa 17 m/s wird es hörbar, ein größerer Port hilft.', [fmt(z.vMaxF, 0)])));
   }
-  if (z.f3 == null) h.add(('Keine untere Grenze gefunden', 'Der Pegel fällt im berechneten Bereich nicht um 3 dB ab.'));
-  if (e.hubPassiv != null) h.add(('Passivmembran bewegt sich bis ${fmt(e.hubPassiv, 0)} mm', 'In eine Richtung, bei vollem Pegel. Vergleiche das mit dem erlaubten Hub im Datenblatt.'));
+  if (z.f3 == null) h.add((tr('Keine untere Grenze gefunden'), tr('Der Pegel fällt im berechneten Bereich nicht um 3 dB ab.')));
+  if (e.hubPassiv != null) h.add((tr('Passivmembran bewegt sich bis {0} mm', [fmt(e.hubPassiv, 0)]), tr('In eine Richtung, bei vollem Pegel. Vergleiche das mit dem erlaubten Hub im Datenblatt.')));
   if (zahl(b, 'zu') > 0 && zahl(b, 'vrc') > 0 && !(zahl(b, 'pa') > 0)) {
-    h.add(('Die Rückkammer ist außer Betrieb', 'Bei geschlossener Mündung strahlt die Rückseite frei, sonst käme kein Schall heraus. Mit einem Port in der Rückkammer rechnet die App sie mit.'));
+    h.add((tr('Die Rückkammer ist außer Betrieb'), tr('Bei geschlossener Mündung strahlt die Rückseite frei, sonst käme kein Schall heraus. Mit einem Port in der Rückkammer rechnet die App sie mit.')));
   }
-  if (zahl(b, 'fr') > 0 && !(zahl(b, 'lrc') > 0)) h.add(('Dämmstoff in der Kammer ist geschätzt', 'Die Kammer ist als Würfel angenommen. Im Kanal ist der Dämmstoff gegen Hornresp geprüft.'));
+  if (zahl(b, 'fr') > 0 && !(zahl(b, 'lrc') > 0)) h.add((tr('Dämmstoff in der Kammer ist geschätzt'), tr('Die Kammer ist als Würfel angenommen. Im Kanal ist der Dämmstoff gegen Hornresp geprüft.')));
   return h;
 }
 
@@ -236,8 +238,14 @@ final class TreiberEintrag {
   final num? ohm;
   final Json drv;
   final bool eigen;
-  final List<String> hinweise;
-  TreiberEintrag(this.name, this.hersteller, this.zoll, this.ohm, this.drv, {this.eigen = false, this.hinweise = const [], this.quelle = ''});
+  final Datenblatt? _blatt;
+  TreiberEintrag(this.name, this.hersteller, this.zoll, this.ohm, this.drv, {this.eigen = false, this._blatt, this.quelle = ''});
+
+  /// Was am Datenblatt auffaellt, in der aktiven Sprache.
+  List<String> get hinweise => [if (_blatt case final b?) for (final h in b.drv()['quelle']['hinweise'] as List) '$h'.replaceFirst('${b.id}: ', '')];
+
+  /// Die Quelle, wie sie in der Datenbank steht, nur mit uebersetzten Seitenangaben.
+  String get quellentext => {'gedruckte Seite': tr('gedruckte Seite'), 'PDF-Seite': tr('PDF-Seite'), 'Katalog': tr('Katalog'), 'Übersicht': tr('Übersicht')}.entries.fold(quelle, (q, e) => q.replaceAll(e.key, e.value));
 
   factory TreiberEintrag.eigen(Json j) => TreiberEintrag(j['name'], '', (j['zoll'] as num).toDouble(), null, {
         'label': j['name'], for (final k in const ['re', 'le', 'bl', 'mmd', 'cms', 'rms', 'sd', 'xmax', 'pe']) k: j[k], 'n': 1, 'wiring': 'parallel', //
@@ -253,7 +261,7 @@ List<TreiberEintrag> ausDatenbank(Treiberdb db) => [
           () {
             final drv = t.drv(), q = drv['quelle'] as Json;
             return TreiberEintrag('${t.d['Modell']}', '${t.d['Hersteller']}', (t.d['Größe (Zoll)'] as num).toDouble(), t.d['Nennimpedanz (Ohm)'] as num?, drv,
-                quelle: q['text'], hinweise: [for (final h in q['hinweise'] as List) deutsch('$h').replaceFirst('${t.id}: ', '')]);
+                quelle: q['text'], blatt: t);
           }(),
     ];
 
@@ -264,21 +272,21 @@ String alsDatei(Json d) => const JsonEncoder.withIndent(' ').convert({...rein(d)
 /// Entwurfsdatei (JSON) oder Hornresp-Export oeffnen.
 ({Json entwurf, List<String> hinweise}) oeffne(String text) {
   final t = text.replaceFirst('\uFEFF', '').trim();
-  if (t.isEmpty) throw const Fehler('Wähle eine Datei oder füge den Inhalt ein.');
+  if (t.isEmpty) throw Fehler(tr('Wähle eine Datei oder füge den Inhalt ein.'));
   if (!t.startsWith('{')) {
     final r = leseHornresp(t, rohr: false, endstufe: true), d = auffuellen(kopie(r.entwurf));
     d['src'] = <String, dynamic>{for (final k in herkunftDatenblatt().keys) k: 'i'};
     kennwerte(rein(d));
-    return (entwurf: d, hinweise: [for (final h in r.hinweise) deutsch(h)]);
+    return (entwurf: d, hinweise: r.hinweise);
   }
   final o = jsonDecode(t) as Map, q = (o['design'] is Map ? o['design'] : o) as Map;
-  if (!typen.containsKey(q['type'])) throw const Fehler('Das ist kein Entwurf aus dieser App.');
+  if (!typen.containsKey(q['type'])) throw Fehler(tr('Das ist kein Entwurf aus dieser App.'));
   final r = pruefe(q);
   kennwerte(r);
   final d = auffuellen(r..remove('format')), src = q['src'], me = q['meas'];
   if (src is Map) d['src'] = <String, dynamic>{for (final e in src.entries) if (herkunftNamen.containsKey(e.value)) '${e.key}': e.value};
   if (me is Map && me['pts'] is List && (me['pts'] as List).every((p) => p is List && p.length == 2 && p.every((x) => x is num))) {
-    d['meas'] = <String, dynamic>{'name': '${me['name'] ?? 'Messung'}', 'pts': kopie(me['pts']), 'off': me['off'] is num ? me['off'] : 0};
+    d['meas'] = <String, dynamic>{'name': '${me['name'] ?? tr('Messung')}', 'pts': kopie(me['pts']), 'off': me['off'] is num ? me['off'] : 0};
   }
   d['name'] = kurz('${d['name']}', 60);
   return (entwurf: d, hinweise: const []);
@@ -296,7 +304,7 @@ List<List<double>> leseKurve(String text) {
     final f = double.tryParse(a[0]), v = double.tryParse(a[1]);
     if (f != null && v != null && f > 0 && f.isFinite && v.isFinite) p.add([f, v]);
   }
-  if (p.length < 3) throw const Fehler('Keine Kurve gefunden. Erwartet werden Zeilen mit Frequenz und Pegel.');
+  if (p.length < 3) throw Fehler(tr('Keine Kurve gefunden. Erwartet werden Zeilen mit Frequenz und Pegel.'));
   return p..sort((a, b) => a[0].compareTo(b[0]));
 }
 
@@ -305,14 +313,16 @@ String kurvenDatei(Json d, String art) {
   String n(double v) => v.toStringAsFixed(4);
   if (art == 'csv') {
     final sp = <(String, List<double>)>[
-      ('Frequenz Hz', k.f), ('Pegel dB', k.spl), ('Impedanz Ohm', k.z), ('Impedanzphase Grad', k.zPhase), ('Auslenkung mm', k.hub), ('Maximalpegel dB', k.splMax), //
-      ('Gruppenlaufzeit ms', k.gd), ('Luftgeschwindigkeit m/s', k.v), ('Schallphase Grad', k.phase), ('Pegel auf Achse dB', q.achse), ('Wirkungsgrad %', q.wirkungsgrad),
-      ('Leistungsaufnahme W', q.leistung), ('Strom A', q.strom), ('Spannung Box V', q.spannung), ('Membrangeschwindigkeit m/s', q.schnelle), ('Akustische Impedanz real', q.halsR),
-      ('Akustische Impedanz imaginaer', q.halsX), ('Druck vorn Pa', q.druckVorn), ('Druck hinten Pa', q.druckHinten),
-      for (final (i, name) in q.namen.indexed) ...[('${deutsch(name)} Pegel dB', q.pegel[i]), ('${deutsch(name)} Phase Grad', q.phasen[i])],
+      (tr('Frequenz Hz'), k.f), (tr('Pegel dB'), k.spl), (tr('Impedanz Ohm'), k.z), (tr('Impedanzphase Grad'), k.zPhase), (tr('Auslenkung mm'), k.hub), (tr('Maximalpegel dB'), k.splMax), //
+      (tr('Gruppenlaufzeit ms'), k.gd), (tr('Luftgeschwindigkeit m/s'), k.v), (tr('Schallphase Grad'), k.phase), (tr('Pegel auf Achse dB'), q.achse), (tr('Wirkungsgrad %'), q.wirkungsgrad),
+      (tr('Leistungsaufnahme W'), q.leistung), (tr('Strom A'), q.strom), (tr('Spannung Box V'), q.spannung), (tr('Membrangeschwindigkeit m/s'), q.schnelle), (tr('Akustische Impedanz real'), q.halsR),
+      (tr('Akustische Impedanz imaginaer'), q.halsX), (tr('Druck vorn Pa'), q.druckVorn), (tr('Druck hinten Pa'), q.druckHinten),
+      for (final (i, name) in q.namen.indexed) ...[(tr('{0} Pegel dB', [kernwort(name)]), q.pegel[i]), (tr('{0} Phase Grad', [kernwort(name)]), q.phasen[i])],
     ];
-    return [sp.map((x) => x.$1).join(';'), for (var i = 0; i < k.f.length; i++) sp.map((x) => n(x.$2[i]).replaceFirst('.', ',')).join(';')].join('\n');
+    // Wie Tabellenprogramme es in der Sprache erwarten: Semikolon und Dezimalkomma oder Komma und Punkt
+    final punkt = aktiveSprache.value.dezimal, trenner = punkt == ',' ? ';' : ',';
+    return [sp.map((x) => x.$1).join(trenner), for (var i = 0; i < k.f.length; i++) sp.map((x) => n(x.$2[i]).replaceFirst('.', punkt)).join(trenner)].join('\n');
   }
   final (a, b) = art == 'frd' ? (k.spl, k.phase) : (k.z, k.zPhase);
-  return ['* ${'${d['name']}'.replaceAll(RegExp(r'[\r\n]'), ' ')}, simuliert (1D), nicht gemessen', for (var i = 0; i < k.f.length; i++) '${n(k.f[i])} ${n(a[i])} ${n(b[i])}'].join('\n');
+  return [tr('* {0}, simuliert (1D), nicht gemessen', ['${d['name']}'.replaceAll(RegExp(r'[\r\n]'), ' ')]), for (var i = 0; i < k.f.length; i++) '${n(k.f[i])} ${n(a[i])} ${n(b[i])}'].join('\n');
 }

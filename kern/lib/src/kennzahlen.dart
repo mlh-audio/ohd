@@ -46,7 +46,7 @@ Kennzahlen kennzahlen(Json d, Kurven k, [(double, double) bezug = standardBezug]
     if (spl[i] < a) a = spl[i];
     if (spl[i] > b) b = spl[i];
   }
-  if (n < 3) throw const Fehler('Das Bezugsband liegt nicht im berechneten Bereich');
+  if (n < 3) throw Fehler(meldung('Das Bezugsband liegt nicht im berechneten Bereich'));
   final ref = s / n, start = lo * 4 / 3, f3 = _ecke(f, spl, ref - 3, start);
   var zi = -1, mi = -1, vi = -1;
   final vab = f3 ?? lo / 2;
@@ -55,7 +55,7 @@ Kennzahlen kennzahlen(Json d, Kurven k, [(double, double) bezug = standardBezug]
     if (f[i] >= lo * .75 && f[i] <= hi * .8 && (mi < 0 || k.splMax[i] < k.splMax[mi])) mi = i;
     if (f[i] >= vab && f[i] <= hi * .8 && (vi < 0 || k.v[i] > k.v[vi])) vi = i;
   }
-  if (mi < 0) throw const Fehler('Das Bezugsband liegt nicht im berechneten Bereich');
+  if (mi < 0) throw Fehler(meldung('Das Bezugsband liegt nicht im berechneten Bereich'));
   if (zi < 0) for (var i = zi = 0; i < f.length; i++) if (k.z[i] < k.z[zi]) zi = i;
   if (vi < 0) vi = 0;
   return Kennzahlen(f3: f3, f6: _ecke(f, spl, ref - 6, start), f10: _ecke(f, spl, ref - 10, start), fb: abstimmung(d), bezug: ref, welligkeit: b - a, maxSpl: k.splMax[mi], maxSplF: f[mi],

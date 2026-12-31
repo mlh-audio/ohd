@@ -16,9 +16,9 @@ import 'zustand.dart';
 
 /// Datei waehlen und als Text lesen. Alte Dateien sind oft nicht in UTF-8 geschrieben.
 Future<({String name, String text})?> waehleDatei(List<String> endungen) async {
-  final f = await openFile(acceptedTypeGroups: [XTypeGroup(label: 'Dateien', extensions: endungen), const XTypeGroup(label: 'Alle Dateien')]);
+  final f = await openFile(acceptedTypeGroups: [XTypeGroup(label: tr('Dateien'), extensions: endungen), XTypeGroup(label: tr('Alle Dateien'))]);
   if (f == null) return null;
-  if (await f.length() > 4000000) throw const Fehler('Die Datei ist groesser als 4 MB.');
+  if (await f.length() > 4000000) throw Fehler(tr('Die Datei ist größer als 4 MB.'));
   final b = await f.readAsBytes();
   try {
     return (name: f.name, text: utf8.decode(b));
@@ -29,12 +29,12 @@ Future<({String name, String text})?> waehleDatei(List<String> endungen) async {
 
 Future<void> kopiere(App a, String text) async {
   await Clipboard.setData(ClipboardData(text: text));
-  a.sage('Kopiert');
+  a.sage(tr('Kopiert'));
 }
 
 String dateiname(String s) {
-  final n = s.replaceAll(RegExp(r'[^\wäöüÄÖÜß -]'), '').trim();
-  return n.isEmpty ? 'Entwurf' : n;
+  final n = s.replaceAll(RegExp(r'[^\p{L}\p{M}\p{N}_ -]', unicode: true), '').trim();
+  return n.isEmpty ? tr('Entwurf') : n;
 }
 
 /// Ja-Nein-Frage vor Schritten, die etwas loeschen.
@@ -44,7 +44,7 @@ class FrageDialog extends StatelessWidget {
   const FrageDialog(this.titel, this.text, this.ja, this.tun, {super.key});
   @override
   Widget build(BuildContext context) => Dialograhmen(titel, text: text, knoepfe: [
-        abbrechen(context, 'Behalten'),
+        abbrechen(context, tr('Behalten')),
         Knopf(ja, art: Art.schlecht, onTap: () {
           Navigator.of(context).pop();
           tun();
@@ -61,11 +61,11 @@ class NeuDialog extends StatefulWidget {
 class _NeuDialogState extends State<NeuDialog> {
   String _t = 'closed';
   @override
-  Widget build(BuildContext context) => Dialograhmen('Neuer Entwurf', text: 'Womit willst du anfangen? Den Typ kannst du später jederzeit wechseln.', kinder: [
-        for (final e in bauformen.entries) Padding(padding: const EdgeInsets.only(top: 6), child: Wahlfeld(e.value, erklaerung[e.key]!, bauform: e.key, gewaehlt: e.key == _t, autofokus: e.key == _t, onTap: () => setState(() => _t = e.key))),
+  Widget build(BuildContext context) => Dialograhmen(tr('Neuer Entwurf'), text: tr('Womit willst du anfangen? Den Typ kannst du später jederzeit wechseln.'), kinder: [
+        for (final e in bauformen.entries) Padding(padding: const EdgeInsets.only(top: 6), child: Wahlfeld(tr(e.value), tr(erklaerung[e.key]!), bauform: e.key, gewaehlt: e.key == _t, autofokus: e.key == _t, onTap: () => setState(() => _t = e.key))),
       ], knoepfe: [
         abbrechen(context),
-        Knopf('Anlegen', art: Art.haupt, onTap: () {
+        Knopf(tr('Anlegen'), art: Art.haupt, onTap: () {
           Navigator.of(context).pop();
           App.lese(context).neu(_t);
         }),
@@ -78,18 +78,18 @@ class BauformDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = App.von(context), t = a.entwurf['type'];
-    return Dialograhmen('Weitere Bauformen', breit: true, kinder: [
+    return Dialograhmen(tr('Weitere Bauformen'), breit: true, kinder: [
       for (final (g, l) in gruppen) ...[
-        Padding(padding: const EdgeInsets.only(top: 14, bottom: 8), child: Text(g, style: schrift(13, F.t2, fett))),
+        Padding(padding: const EdgeInsets.only(top: 14, bottom: 8), child: Text(tr(g), style: schrift(13, F.t2, fett))),
         Raster([
           for (final k in l)
-            Wahlfeld(bauformen[k]!, erklaerung[k]!, bauform: k, gewaehlt: k == t, autofokus: k == t, onTap: () {
+            Wahlfeld(formName(k), tr(erklaerung[k]!), bauform: k, gewaehlt: k == t, autofokus: k == t, onTap: () {
               Navigator.of(context).pop();
               a.wechsleTyp(k);
             }),
         ], mindestens: 300, abstand: 6, zeilen: 6),
       ],
-      const Hinweis('Noch nicht dabei: $geplant.', rand: EdgeInsets.only(top: 14)),
+      Hinweis(tr('Noch nicht dabei: {0}.', [tr(geplant)]), rand: EdgeInsets.only(top: 14)),
     ]);
   }
 }
@@ -114,16 +114,16 @@ class _UmbenennenDialogState extends State<UmbenennenDialog> {
 
   void _ok() {
     final n = _t.text.trim();
-    if (n.isEmpty) return setState(() => _fehler = 'Der Name darf nicht leer sein.');
+    if (n.isEmpty) return setState(() => _fehler = tr('Der Name darf nicht leer sein.'));
     App.lese(context).versuche(App.umbenannt(n), (d) => d['name'] = n);
     Navigator.of(context).pop();
   }
 
   @override
-  Widget build(BuildContext context) => Dialograhmen('Umbenennen',
+  Widget build(BuildContext context) => Dialograhmen(tr('Umbenennen'),
       fehler: _fehler,
-      kinder: [const SizedBox(height: 10), Textzeile(_t, name: 'Name', autofokus: true, laenge: 60, onFertig: _ok)],
-      knoepfe: [abbrechen(context), Knopf('Übernehmen', art: Art.haupt, onTap: _ok)]);
+      kinder: [const SizedBox(height: 10), Textzeile(_t, name: tr('Name'), autofokus: true, laenge: 60, onFertig: _ok)],
+      knoepfe: [abbrechen(context), Knopf(tr('Übernehmen'), art: Art.haupt, onTap: _ok)]);
 }
 
 // ---- Oeffnen
@@ -187,9 +187,9 @@ mixin _Textquelle<W extends StatefulWidget> on State<W> {
   Widget dateiknopf(List<String> endungen) => Padding(
         padding: const EdgeInsets.only(top: 12),
         child: Row(children: [
-          Knopf('Datei wählen', symbol: 'open', autofokus: true, onTap: () => hole(endungen)),
+          Knopf(tr('Datei wählen'), symbol: 'open', autofokus: true, onTap: () => hole(endungen)),
           const SizedBox(width: 12),
-          Expanded(child: Text(name.isEmpty ? 'Oder den Inhalt unten einfügen' : name, maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(13, name.isEmpty ? F.t3 : F.t1))),
+          Expanded(child: Text(name.isEmpty ? tr('Oder den Inhalt unten einfügen') : name, maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(13, name.isEmpty ? F.t3 : F.t1))),
         ]),
       );
 }
@@ -207,18 +207,18 @@ class _OeffnenDialogState extends State<OeffnenDialog> with _Textquelle {
       final (entwurf: d, :hinweise) = oeffne(text.text);
       Navigator.of(context).pop();
       a.nimmAuf(d);
-      a.sage('„${d['name']}“ geöffnet. ${hinweise.join(' ')}'.trim());
+      a.sage(tr('„{0}“ geöffnet. {1}', [d['name'], hinweise.join(' ')]).trim());
     } catch (e) {
       setState(() => fehler = fehlertext(e));
     }
   }
 
   @override
-  Widget build(BuildContext context) => Dialograhmen('Datei öffnen',
-      text: 'Hornresp-Exportdatei (.txt) oder ein Entwurf aus dieser App (.json). Gelesen werden alle Bauformen dieser App, auch Dämmstoff, die genauere Schwingspule, Filter und Weiche.',
+  Widget build(BuildContext context) => Dialograhmen(tr('Datei öffnen'),
+      text: tr('Hornresp-Exportdatei (.txt) oder ein Entwurf aus dieser App (.json). Gelesen werden alle Bauformen dieser App, auch Dämmstoff, die genauere Schwingspule, Filter und Weiche.'),
       fehler: fehler,
-      kinder: [dateiknopf(const ['txt', 'json']), Textblock(text, name: 'Dateiinhalt', leertext: 'Inhalt der Datei')],
-      knoepfe: [Knopf('Beispiel einsetzen', onTap: () => setState(() => text.text = _beispiel)), abbrechen(context), Knopf('Öffnen', art: Art.haupt, onTap: _ok)]);
+      kinder: [dateiknopf(const ['txt', 'json']), Textblock(text, name: tr('Dateiinhalt'), leertext: tr('Inhalt der Datei'))],
+      knoepfe: [Knopf(tr('Beispiel einsetzen'), onTap: () => setState(() => text.text = _beispiel.replaceFirst('Beispielhorn', tr('Beispielhorn')))), abbrechen(context), Knopf(tr('Öffnen'), art: Art.haupt, onTap: _ok)]);
 }
 
 class MessungDialog extends StatefulWidget {
@@ -231,38 +231,38 @@ class _MessungDialogState extends State<MessungDialog> with _Textquelle {
   void _ok() {
     final a = App.lese(context);
     try {
-      final p = leseKurve(text.text), n = name.isEmpty ? 'Messung' : name.replaceFirst(RegExp(r'\.\w+$'), '');
+      final p = leseKurve(text.text), n = name.isEmpty ? tr('Messung') : name.replaceFirst(RegExp(r'\.\w+$'), '');
       Navigator.of(context).pop();
       a.ansicht = 'spl';
-      a.versuche('Messung geladen', (d) => d['meas'] = <String, dynamic>{'name': n, 'pts': p, 'off': 0}, fertig: '${p.length} Messpunkte geladen');
+      a.versuche(tr('Messung geladen'), (d) => d['meas'] = <String, dynamic>{'name': n, 'pts': p, 'off': 0}, fertig: tr('{0} Messpunkte geladen', [p.length]));
     } catch (e) {
       setState(() => fehler = fehlertext(e));
     }
   }
 
   @override
-  Widget build(BuildContext context) => Dialograhmen('Messung laden',
-      text: 'Eine Textdatei mit Frequenz und Pegel je Zeile, zum Beispiel ein FRD-Export aus REW.',
+  Widget build(BuildContext context) => Dialograhmen(tr('Messung laden'),
+      text: tr('Eine Textdatei mit Frequenz und Pegel je Zeile, zum Beispiel ein FRD-Export aus REW.'),
       fehler: fehler,
-      kinder: [dateiknopf(const ['frd', 'txt', 'csv', 'dat']), Textblock(text, name: 'Messdaten', leertext: 'Zum Beispiel\n20  78,5\n25  83,1\n31,5  88,0')],
-      knoepfe: [abbrechen(context), Knopf('Laden', art: Art.haupt, onTap: _ok)]);
+      kinder: [dateiknopf(const ['frd', 'txt', 'csv', 'dat']), Textblock(text, name: tr('Messdaten'), leertext: tr('Zum Beispiel\n20  78,5\n25  83,1\n31,5  88,0'))],
+      knoepfe: [abbrechen(context), Knopf(tr('Laden'), art: Art.haupt, onTap: _ok)]);
 }
 
 // ---- Exportieren
-const exportArten = <(String, String, String, String)>[
-  ('frd', 'Pegelkurve (FRD)', 'Für VituixCAD und REW', '.frd'),
-  ('zma', 'Impedanzkurve (ZMA)', 'Für VituixCAD', '.zma'),
-  ('csv', 'Alle Kurven (.csv)', 'Für Tabellen, Semikolon und Dezimalkomma', '.csv'),
-  ('hr', 'Hornresp-Datei (.txt)', 'Zum Einlesen in Hornresp', '_hornresp.txt'),
-  ('aks', 'AKABAK-Skript (.aks)', 'Für AKABAK 2', '.aks'),
-  ('json', 'Entwurf (.json)', 'Lässt sich hier wieder öffnen', '.json'),
+List<(String, String, String, String)> get exportArten => [
+  ('frd', tr('Pegelkurve (FRD)'), tr('Für VituixCAD und REW'), '.frd'),
+  ('zma', tr('Impedanzkurve (ZMA)'), tr('Für VituixCAD'), '.zma'),
+  ('csv', tr('Alle Kurven (.csv)'), tr('Für Tabellen, Semikolon und Dezimalkomma'), '.csv'),
+  ('hr', tr('Hornresp-Datei (.txt)'), tr('Zum Einlesen in Hornresp'), '_hornresp.txt'),
+  ('aks', tr('AKABAK-Skript (.aks)'), tr('Für AKABAK 2'), '.aks'),
+  ('json', tr('Entwurf (.json)'), tr('Lässt sich hier wieder öffnen'), '.json'),
 ];
 
 ({String text, String hinweis}) exportText(Json d, String art) {
   if (art == 'json') return (text: alsDatei(d), hinweis: '');
   if (art != 'hr' && art != 'aks') return (text: kurvenDatei(d, art), hinweis: '');
   final r = art == 'hr' ? schreibeHornresp(rein(d)) : schreibeAkabak(rein(d));
-  return (text: r.text, hinweis: r.hinweise.map(deutsch).join(' '));
+  return (text: r.text, hinweis: r.hinweise.join(' '));
 }
 
 class ExportDialog extends StatefulWidget {
@@ -299,7 +299,7 @@ class _ExportDialogState extends State<ExportDialog> {
       _fehler = fehlertext(e);
     }
     final zeilen = (_inhalt ?? '').split('\n');
-    _vorschau.text = zeilen.length > 60 ? '${zeilen.take(60).join('\n')}\n… ${zeilen.length - 60} weitere Zeilen' : zeilen.join('\n');
+    _vorschau.text = zeilen.length > 60 ? tr('{0}\n… {1} weitere Zeilen', [zeilen.take(60).join('\n'), zeilen.length - 60]) : zeilen.join('\n');
   }
 
   Future<void> _speichere() async {
@@ -311,29 +311,29 @@ class _ExportDialogState extends State<ExportDialog> {
       final b = _art == 'hr' || _art == 'aks' ? latin1.encode(_inhalt!.replaceAll(RegExp(r'[^\x00-\xFF]'), '?')) : utf8.encode(_inhalt!);
       await XFile.fromData(Uint8List.fromList(b), name: name).saveTo(ort.path);
       nav.pop();
-      a.sage('Gespeichert');
+      a.sage(tr('Gespeichert'));
     } catch (_) {
-      a.sage('Nicht gespeichert. „Kopieren“ geht immer.');
+      a.sage(tr('Nicht gespeichert. „Kopieren“ geht immer.'));
     }
   }
 
   @override
-  Widget build(BuildContext context) => Dialograhmen('Exportieren', fehler: _fehler, kinder: [
+  Widget build(BuildContext context) => Dialograhmen(tr('Exportieren'), fehler: _fehler, kinder: [
         const SizedBox(height: 6),
         Raster([for (final (k, n, t, _) in exportArten) Wahlfeld(n, t, gewaehlt: k == _art, autofokus: k == _art, onTap: () => setState(() => _waehle(k)))], mindestens: 240, abstand: 6, zeilen: 6),
-        Textblock(_vorschau, name: 'Vorschau', nurLesen: true),
+        Textblock(_vorschau, name: tr('Vorschau'), nurLesen: true),
         if (_hinweis.isNotEmpty) Hinweis(_hinweis, rand: const EdgeInsets.only(top: 10)),
       ], knoepfe: [
         abbrechen(context),
-        Knopf('Kopieren', symbol: 'copy', onTap: _inhalt == null ? null : () => kopiere(App.lese(context), _inhalt!)),
-        Knopf('Speichern', art: Art.haupt, onTap: _inhalt == null ? null : _speichere),
+        Knopf(tr('Kopieren'), symbol: 'copy', onTap: _inhalt == null ? null : () => kopiere(App.lese(context), _inhalt!)),
+        Knopf(tr('Speichern'), art: Art.haupt, onTap: _inhalt == null ? null : _speichere),
       ]);
 }
 
 // ---- Eigener Treiber
 typedef _Feld = (String, String, String, int);
-const _grund = <_Feld>[('zoll', 'Größe', 'Zoll', 1), ('re', 'Re', 'Ω', 2), ('le', 'Le', 'mH', 2), ('bl', 'Bl', 'Tm', 2), ('mmd', 'Mmd', 'g', 1), ('cms', 'Cms', 'mm/N', 4), ('rms', 'Rms', 'kg/s', 2), ('sd', 'Sd', 'cm²', 0), ('xmax', 'Xmax', 'mm', 1), ('pe', 'Belastbarkeit', 'W', 0)];
-const _ts = <_Feld>[('zoll', 'Größe', 'Zoll', 1), ('re', 'Re', 'Ω', 2), ('le', 'Le', 'mH', 2), ('fs', 'Fs', 'Hz', 1), ('qms', 'Qms', '', 2), ('qes', 'Qes', '', 3), ('vas', 'Vas', 'L', 1), ('sd', 'Sd', 'cm²', 0), ('xmax', 'Xmax', 'mm', 1), ('pe', 'Belastbarkeit', 'W', 0)];
+List<_Feld> get _grund => [('zoll', tr('Größe'), tr('Zoll'), 1), ('re', 'Re', 'Ω', 2), ('le', 'Le', 'mH', 2), ('bl', 'Bl', 'Tm', 2), ('mmd', 'Mmd', 'g', 1), ('cms', 'Cms', 'mm/N', 4), ('rms', 'Rms', 'kg/s', 2), ('sd', 'Sd', 'cm²', 0), ('xmax', 'Xmax', 'mm', 1), ('pe', tr('Belastbarkeit'), 'W', 0)];
+List<_Feld> get _ts => [('zoll', tr('Größe'), tr('Zoll'), 1), ('re', 'Re', 'Ω', 2), ('le', 'Le', 'mH', 2), ('fs', 'Fs', 'Hz', 1), ('qms', 'Qms', '', 2), ('qes', 'Qes', '', 3), ('vas', 'Vas', 'L', 1), ('sd', 'Sd', 'cm²', 0), ('xmax', 'Xmax', 'mm', 1), ('pe', tr('Belastbarkeit'), 'W', 0)];
 
 class EigenerTreiberDialog extends StatefulWidget {
   final TreiberEintrag start;
@@ -384,13 +384,13 @@ class _EigenerTreiberDialogState extends State<EigenerTreiberDialog> {
     for (final (k, n, _, _) in _liste) {
       if (_feld[k]!.text == _gezeigt[k]) continue;
       final v = lies(_feld[k]!.text);
-      if (v == null || !(v > 0 || k == 'le' && v == 0)) throw Fehler('$n muss eine Zahl größer als null sein.');
+      if (v == null || !(v > 0 || k == 'le' && v == 0)) throw Fehler(tr('{0} muss eine Zahl größer als null sein.', [n]));
       _wert[k] = v;
       neu |= const {'re', 'fs', 'qms', 'qes', 'vas', 'sd'}.contains(k);
     }
     if (_tsArt && neu) {
       final t = ausThieleSmall(re: _wert['re']!, fs: _wert['fs']!, qms: _wert['qms']!, qes: _wert['qes']!, vas: _wert['vas']!, sd: _wert['sd']!, c: _c, rho: _rho);
-      if (!(t.mmd > 0)) throw const Fehler('Mit diesen Werten bliebe keine Membranmasse übrig. Prüfe Fs, Vas und Sd.');
+      if (!(t.mmd > 0)) throw Fehler(tr('Mit diesen Werten bliebe keine Membranmasse übrig. Prüfe Fs, Vas und Sd.'));
       _wert.addAll({'bl': t.bl, 'mmd': t.mmd, 'cms': t.cms, 'rms': t.rms});
     }
   }
@@ -413,8 +413,8 @@ class _EigenerTreiberDialogState extends State<EigenerTreiberDialog> {
   void _ok() {
     final a = App.lese(context), n = kurz(_name.text.trim(), 40), alt = widget.bearbeite ? widget.start.name : null;
     try {
-      if (n.isEmpty) throw const Fehler('Der Treiber braucht einen Namen.');
-      if (n != alt && a.eigeneTreiber.any((j) => j['name'] == n)) throw const Fehler('Diesen Namen gibt es schon.');
+      if (n.isEmpty) throw Fehler(tr('Der Treiber braucht einen Namen.'));
+      if (n != alt && a.eigeneTreiber.any((j) => j['name'] == n)) throw Fehler(tr('Diesen Namen gibt es schon.'));
       _lies();
       final t = TreiberEintrag(n, '', _wert['zoll']!, null, {..._wert});
       // Der Kern prueft die Grenzen
@@ -428,22 +428,22 @@ class _EigenerTreiberDialogState extends State<EigenerTreiberDialog> {
         a.suche = '';
         a.zoll = 0;
       });
-      a.sage('„$n“ gespeichert');
+      a.sage(tr('„{0}“ gespeichert', [n]));
     } catch (e) {
       setState(() => _fehler = fehlertext(e));
     }
   }
 
   @override
-  Widget build(BuildContext context) => Dialograhmen(widget.bearbeite ? 'Treiber bearbeiten' : 'Eigener Treiber', fehler: _fehler, kinder: [
+  Widget build(BuildContext context) => Dialograhmen(widget.bearbeite ? tr('Treiber bearbeiten') : tr('Eigener Treiber'), fehler: _fehler, kinder: [
         const SizedBox(height: 4),
-        Segment(const [(false, 'Grundwerte'), (true, 'Thiele-Small')], _tsArt, _wechsle),
-        Hinweis(_tsArt ? 'Die Werte aus dem Datenblatt. Bl, Masse und Nachgiebigkeit rechnet die App daraus aus.' : 'Mmd ist die bewegte Masse ohne Luft. Steht im Datenblatt nur Mms, nimm „Thiele-Small“.'),
-        Beschriftet('Name', Textzeile(_name, name: 'Name', laenge: 40)),
+        Segment([(false, tr('Grundwerte')), (true, 'Thiele-Small')], _tsArt, _wechsle),
+        Hinweis(_tsArt ? tr('Die Werte aus dem Datenblatt. Bl, Masse und Nachgiebigkeit rechnet die App daraus aus.') : tr('Mmd ist die bewegte Masse ohne Luft. Steht im Datenblatt nur Mms, nimm „Thiele-Small“.')),
+        Beschriftet(tr('Name'), Textzeile(_name, name: tr('Name'), laenge: 40)),
         const SizedBox(height: 10),
         Raster([for (final (k, n, e, _) in _liste) Beschriftet(n, Zahlkasten(_feld[k]!, e, name: n))]),
       ], knoepfe: [
         abbrechen(context),
-        Knopf('Speichern', art: Art.haupt, onTap: _ok),
+        Knopf(tr('Speichern'), art: Art.haupt, onTap: _ok),
       ]);
 }

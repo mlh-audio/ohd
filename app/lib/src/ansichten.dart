@@ -11,10 +11,12 @@ import 'modell.dart';
 enum Achse { db, filter, phase, zPhase, laufzeit, null_, plusMinus, winkel, bild }
 
 final class Ansicht {
-  final String name, einheit, achse;
+  final String vorlage, einheit, achsenvorlage;
   final int stellen;
   final Achse art;
-  const Ansicht(this.name, this.einheit, this.achse, this.stellen, this.art);
+  const Ansicht(this.vorlage, this.einheit, this.achsenvorlage, this.stellen, this.art);
+  String get name => tr(vorlage);
+  String get achse => tr(achsenvorlage);
   bool get istDb => art == Achse.db || art == Achse.filter;
 }
 
@@ -114,9 +116,9 @@ final class Rechenspeicher {
     final k = kurven(d, r), q = k.mehr!, x = entwurf(d);
     List<(String, Punkte)> eine(List<double>? y) => [if (y != null) ('', punkte(k.f, y))];
     return switch (v) {
-      'out' => [for (final (i, n) in q.namen.indexed) (deutsch(n), punkte(k.f, q.pegel[i]))],
-      'zak' => [('Realteil', punkte(k.f, q.halsR)), ('Imaginärteil', punkte(k.f, q.halsX))],
-      'druck' => [('Vorderseite', punkte(k.f, q.druckVorn)), if (q.druckHinten.any((x) => x != 0)) ('Rückseite', punkte(k.f, q.druckHinten))],
+      'out' => [for (final (i, n) in q.namen.indexed) (kernwort(n), punkte(k.f, q.pegel[i]))],
+      'zak' => [(tr('Realteil'), punkte(k.f, q.halsR)), (tr('Imaginärteil'), punkte(k.f, q.halsX))],
+      'druck' => [(tr('Vorderseite'), punkte(k.f, q.druckVorn)), if (q.druckHinten.any((x) => x != 0)) (tr('Rückseite'), punkte(k.f, q.druckHinten))],
       'z' => eine(k.z), 'x' => eine(k.hub), 'max' => eine(k.splMax), 'ax' => eine(q.achse), 'ph' => eine(k.phase), 'gd' => eine(k.gd), 'eta' => eine(q.wirkungsgrad),
       'zp' => eine(k.zPhase), 'pel' => eine(q.leistung), 'i' => eine(q.strom), 'v' => eine(k.v), 'vm' => eine(q.schnelle),
       'filt' => eine([for (final u in q.spannung) 20 * m.log(u / zahl(x['env'], 'u')) / m.ln10]),

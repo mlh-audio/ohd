@@ -63,7 +63,7 @@ class _Marke extends StatelessWidget {
           const Logo('ost', groesse: 17),
           const SizedBox(width: 6),
           Expanded(child: Text('Open Speaker Tools', overflow: TextOverflow.ellipsis, style: schrift(13, F.t2))),
-          Text('Version $version, Vorschau', style: schrift(12, F.t3)),
+          Text(tr('Version {0}, Vorschau', [version]), style: schrift(12, F.t3)),
         ]),
       );
 }
@@ -83,17 +83,17 @@ class _EntwurfsmenueState extends State<_Entwurfsmenue> {
   void _zeige() {
     final a = widget.a, id = widget.d['id'] as String, aussen = Navigator.of(context, rootNavigator: true).context;
     zeigeMenue(context, bei: _ort, (zu) => [
-          Menuepunkt('Umbenennen', onTap: () {
+          Menuepunkt(tr('Umbenennen'), onTap: () {
             zu();
             a.waehle(id);
             zeigeDialog(aussen, const UmbenennenDialog());
           }),
-          Menuepunkt('Duplizieren', onTap: () {
+          Menuepunkt(tr('Duplizieren'), onTap: () {
             zu();
             a.waehle(id);
             a.dupliziere();
           }),
-          Menuepunkt('Löschen', farbe: F.rot, onTap: () {
+          Menuepunkt(tr('Löschen'), farbe: F.rot, onTap: () {
             zu();
             a.loesche(id);
           }),
@@ -135,20 +135,20 @@ class _Seitenleiste extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: s ? 6 : 10, vertical: s ? 8 : 10),
       decoration: const BoxDecoration(color: F.basis, border: Border(right: BorderSide(color: F.trenn))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _punkt(context, 'design', 'design', 'Entwurf'),
+        _punkt(context, 'design', 'design', tr('Entwurf')),
         const SizedBox(height: 4),
-        _punkt(context, 'cmp', 'cmp', 'Vergleich'),
+        _punkt(context, 'cmp', 'cmp', tr('Vergleich')),
         const SizedBox(height: 4),
-        _punkt(context, 'drv', 'drv', 'Treiber'),
+        _punkt(context, 'drv', 'drv', tr('Treiber|Mehrzahl')),
         if (s) const Spacer() else ...[
           const SizedBox(height: 14),
           Container(height: 1, color: F.linie),
           Padding(
             padding: const EdgeInsets.fromLTRB(2, 14, 0, 8),
-            child: Row(children: [Expanded(child: Text('Entwürfe', style: schrift(13, F.t1, fett))), Knopf('Neu', symbol: 'plus', klein: true, name: 'Neuer Entwurf', onTap: () => zeigeDialog(context, const NeuDialog()))]),
+            child: Row(children: [Expanded(child: Text(tr('Entwürfe'), style: schrift(13, F.t1, fett))), Knopf(tr('Neu'), symbol: 'plus', klein: true, name: tr('Neuer Entwurf'), onTap: () => zeigeDialog(context, const NeuDialog()))]),
           ),
           Expanded(
-            child: a.leer ? const Hinweis('Noch keine Entwürfe.', rand: EdgeInsets.fromLTRB(2, 4, 0, 0)) : ListView.separated(
+            child: a.leer ? Hinweis(tr('Noch keine Entwürfe.'), rand: EdgeInsets.fromLTRB(2, 4, 0, 0)) : ListView.separated(
               itemCount: a.entwuerfe.length,
               separatorBuilder: (_, _) => const SizedBox(height: 6),
               itemBuilder: (_, i) {
@@ -166,7 +166,7 @@ class _Seitenleiste extends StatelessWidget {
                       Expanded(
                         child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text('${d['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(14, F.t1, FontWeight.w400, 1.3)),
-                          Text(bauformen[d['type']]!, maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(12, F.t3, FontWeight.w400, 1.25)),
+                          Text(formName(d['type']), maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(12, F.t3, FontWeight.w400, 1.25)),
                         ]),
                       ),
                     ]),
@@ -177,17 +177,17 @@ class _Seitenleiste extends StatelessWidget {
           ),
           const SizedBox(height: 8),
         ],
-        _punkt(context, 'set', 'set', 'Einstellungen'),
+        _punkt(context, 'set', 'set', tr('Einstellungen')),
       ]),
     );
   }
 }
 
-const _titel = {
-  'design': ('Entwurf', 'Noch kein Entwurf angelegt'),
-  'cmp': ('Vergleich', 'Entwürfe übereinanderlegen'),
-  'drv': ('Treiber', 'Auswählen, prüfen, eigene anlegen'),
-  'set': ('Einstellungen', 'Vorgaben für neue Entwürfe'),
+Map<String, (String, String)> get _titel => {
+  'design': (tr('Entwurf'), tr('Noch kein Entwurf angelegt')),
+  'cmp': (tr('Vergleich'), tr('Entwürfe übereinanderlegen')),
+  'drv': (tr('Treiber|Mehrzahl'), tr('Auswählen, prüfen, eigene anlegen')),
+  'set': (tr('Einstellungen'), tr('Vorgaben für neue Entwürfe')),
 };
 
 class _Kopfzeile extends StatelessWidget {
@@ -209,29 +209,29 @@ class _Kopfzeile extends StatelessWidget {
     return Row(children: [
       Expanded(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [Text(t, style: schrift(14, F.t1, fett, 1.3)), Text(u, style: schrift(12, F.t3))])),
       if (a.seite == 'design') ...[
-        Werkzeugknopf('Rückgängig', 'undo', onTap: a.kannZurueck ? a.zurueck : null),
+        Werkzeugknopf(tr('Rückgängig'), 'undo', onTap: a.kannZurueck ? a.zurueck : null),
         const SizedBox(width: 14),
-        Werkzeugknopf('Öffnen', 'open', onTap: () => zeigeDialog(context, const OeffnenDialog())),
+        Werkzeugknopf(tr('Öffnen'), 'open', onTap: () => zeigeDialog(context, const OeffnenDialog())),
       ],
-      if (a.seite == 'drv') Knopf('Eigener Treiber', symbol: 'plus', onTap: () => zeigeDialog(context, EigenerTreiberDialog(TreiberEintrag('Mein Treiber', '', 12, null, {'re': 5.5, 'le': 1, 'bl': 18, 'mmd': 70, 'cms': .15, 'rms': 4, 'sd': 530, 'xmax': 8, 'pe': 400})))),
+      if (a.seite == 'drv') Knopf(tr('Eigener Treiber'), symbol: 'plus', onTap: () => zeigeDialog(context, EigenerTreiberDialog(TreiberEintrag(tr('Mein Treiber'), '', 12, null, {'re': 5.5, 'le': 1, 'bl': 18, 'mmd': 70, 'cms': .15, 'rms': 4, 'sd': 530, 'xmax': 8, 'pe': 400})))),
       if (a.seite == 'cmp')
         Builder(
-          builder: (c) => Knopf('Hinzufügen', symbol: 'plus', art: Art.haupt, onTap: () => zeigeMenue(c, (zu) => [
+          builder: (c) => Knopf(tr('Hinzufügen'), symbol: 'plus', art: Art.haupt, onTap: () => zeigeMenue(c, (zu) => [
                 for (final d in a.entwuerfe)
                   if (!a.vergleich.contains(d['id']))
-                    Menuepunkt('Einblenden: ${d['name']}', onTap: () {
+                    Menuepunkt(tr('Einblenden: {0}', [d['name']]), onTap: () {
                       zu();
                       a.stelle(() => a.vergleich.add(d['id']));
                     }),
-                Menuepunkt('Neuer Entwurf', onTap: () {
+                Menuepunkt(tr('Neuer Entwurf'), onTap: () {
                   zu();
                   zeigeDialog(context, const NeuDialog());
                 }),
-                if (!a.leer) Menuepunkt('Kopie von „${a.entwurf['name']}“', onTap: () {
+                if (!a.leer) Menuepunkt(tr('Kopie von „{0}“', [a.entwurf['name']]), onTap: () {
                   zu();
                   a.dupliziere();
                 }),
-                Menuepunkt('Aus Datei (Hornresp oder Projekt)', onTap: () {
+                Menuepunkt(tr('Aus Datei (Hornresp oder Projekt)'), onTap: () {
                   zu();
                   zeigeDialog(context, const OeffnenDialog());
                 }),
@@ -248,7 +248,7 @@ class _Kopfzeile extends StatelessWidget {
           builder: (c) => Align(alignment: Alignment.centerLeft, child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 290),
             child: Taste(
-              name: 'Entwurf ${d['name']}, wechseln',
+              name: tr('Entwurf {0}, wechseln', [d['name']]),
               radius: 7,
               onTap: () => zeigeMenue(c, (zu) => [
                     for (final x in a.entwuerfe)
@@ -256,7 +256,7 @@ class _Kopfzeile extends StatelessWidget {
                         zu();
                         a.waehle(x['id']);
                       }),
-                    Menuepunkt('Neuer Entwurf', symbol: 'plus', onTap: () {
+                    Menuepunkt(tr('Neuer Entwurf'), symbol: 'plus', onTap: () {
                       zu();
                       zeigeDialog(context, const NeuDialog());
                     }),
@@ -270,7 +270,7 @@ class _Kopfzeile extends StatelessWidget {
                   Flexible(
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${d['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(14, F.t1, fett, 1.3)),
-                      Text(bauformen[d['type']]!, maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(12, F.t3, FontWeight.w400, 1.3)),
+                      Text(formName(d['type']), maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(12, F.t3, FontWeight.w400, 1.3)),
                     ]),
                   ),
                   const SizedBox(width: 8),
@@ -282,37 +282,37 @@ class _Kopfzeile extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 8),
-      Werkzeugknopf('Rückgängig', 'undo', onTap: a.kannZurueck ? a.zurueck : null),
+      Werkzeugknopf(tr('Rückgängig'), 'undo', onTap: a.kannZurueck ? a.zurueck : null),
       const SizedBox(width: 6),
-      Werkzeugknopf('Wiederholen', 'redo', onTap: a.kannVor ? a.vor : null),
+      Werkzeugknopf(tr('Wiederholen'), 'redo', onTap: a.kannVor ? a.vor : null),
       gap,
       Builder(
-        builder: (c) => Werkzeugknopf(h.isEmpty ? 'Alles gut' : '${h.length} ${h.length > 1 ? 'Hinweise' : 'Hinweis'}', h.isEmpty ? 'ok' : 'warn',
-            farbe: h.isEmpty ? F.gruen : F.gelb, onTap: () => zeigeMenue(c, (_) => h.isEmpty ? const [Menuetext('Impedanz, Hub und Port liegen im üblichen Bereich.', titel: 'Keine Auffälligkeiten')] : [for (final (t, x) in h) Menuetext(x, titel: t)])),
+        builder: (c) => Werkzeugknopf(h.isEmpty ? tr('Alles gut') : h.length > 1 ? tr('{0} Hinweise', [h.length]) : tr('1 Hinweis'), h.isEmpty ? 'ok' : 'warn',
+            farbe: h.isEmpty ? F.gruen : F.gelb, onTap: () => zeigeMenue(c, (_) => h.isEmpty ? [Menuetext(tr('Impedanz, Hub und Port liegen im üblichen Bereich.'), titel: tr('Keine Auffälligkeiten'))] : [for (final (t, x) in h) Menuetext(x, titel: t)])),
       ),
       gap,
-      Builder(builder: (c) => Werkzeugknopf('Werkzeuge', 'opt', onTap: () => zeigeMenue(c, (zu) => werkzeugmenue(context, a, zu)))),
+      Builder(builder: (c) => Werkzeugknopf(tr('Werkzeuge'), 'opt', onTap: () => zeigeMenue(c, (zu) => werkzeugmenue(context, a, zu)))),
       gap,
-      Werkzeugknopf('Öffnen', 'open', onTap: () => zeigeDialog(context, const OeffnenDialog())),
+      Werkzeugknopf(tr('Öffnen'), 'open', onTap: () => zeigeDialog(context, const OeffnenDialog())),
       const SizedBox(width: 6),
-      Werkzeugknopf('Exportieren', 'exp', onTap: () => zeigeDialog(context, const ExportDialog())),
+      Werkzeugknopf(tr('Exportieren'), 'exp', onTap: () => zeigeDialog(context, const ExportDialog())),
       gap,
       Builder(
-        builder: (c) => Werkzeugknopf('Mehr', 'dots', onTap: () => zeigeMenue(c, (zu) => [
-              Menuepunkt('Umbenennen', onTap: () {
+        builder: (c) => Werkzeugknopf(tr('Mehr'), 'dots', onTap: () => zeigeMenue(c, (zu) => [
+              Menuepunkt(tr('Umbenennen'), onTap: () {
                 zu();
                 zeigeDialog(context, const UmbenennenDialog());
               }),
-              Menuepunkt('Duplizieren', onTap: () {
+              Menuepunkt(tr('Duplizieren'), onTap: () {
                 zu();
                 a.dupliziere();
               }),
-              Menuepunkt('Auf Anfang zurück', onTap: () {
+              Menuepunkt(tr('Auf Anfang zurück'), onTap: () {
                 zu();
                 a.holeStand(0);
-                a.sage('Auf Anfang zurückgesetzt. Wiederholen holt die Änderungen zurück.');
+                a.sage(tr('Auf Anfang zurückgesetzt. Wiederholen holt die Änderungen zurück.'));
               }),
-              Menuepunkt('Löschen', farbe: F.rot, onTap: () {
+              Menuepunkt(tr('Löschen'), farbe: F.rot, onTap: () {
                 zu();
                 a.loesche();
               }),
@@ -330,17 +330,17 @@ class _Fuss extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: const BoxDecoration(color: F.leiste, border: Border(top: BorderSide(color: F.trenn))),
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text('Gerechnet (1D), nicht gemessen', style: schrift(12, F.t3)),
-          if (gespeichert) ValueListenableBuilder(valueListenable: App.lese(context).speicherFehler, builder: (_, f, _) => Text(f ? 'Speichern hat nicht geklappt. Bitte exportieren.' : 'Automatisch gespeichert', style: schrift(12, f ? F.gelb : F.t3))),
+          Text(tr('Gerechnet (1D), nicht gemessen'), style: schrift(12, F.t3)),
+          if (gespeichert) ValueListenableBuilder(valueListenable: App.lese(context).speicherFehler, builder: (_, f, _) => Text(f ? tr('Speichern hat nicht geklappt. Bitte exportieren.') : tr('Automatisch gespeichert'), style: schrift(12, f ? F.gelb : F.t3))),
         ]),
       );
 }
 
 // ---- Diagramm-Knoepfe
 Widget _bereichknopf(App a) => Builder(
-      builder: (c) => Knopf(bereichText(a.bereich), pfeil: true, name: 'Frequenzbereich ${bereichText(a.bereich, ' bis ')}, ändern', onTap: () => zeigeMenue(c, (zu) => [
+      builder: (c) => Knopf(bereichText(a.bereich), pfeil: true, name: tr('Frequenzbereich {0}, ändern', [bereichText(a.bereich, tr(' bis '))]), onTap: () => zeigeMenue(c, (zu) => [
             for (var i = 0; i < bereiche.length; i++)
-              Menuepunkt(bereichText(i, ' bis '), gewaehlt: i == a.bereich, autofokus: i == a.bereich, onTap: () {
+              Menuepunkt(bereichText(i, tr(' bis ')), gewaehlt: i == a.bereich, autofokus: i == a.bereich, onTap: () {
                 zu();
                 a.stelle(() => a.bereich = i);
               }),
@@ -348,13 +348,13 @@ Widget _bereichknopf(App a) => Builder(
     );
 
 Widget _glaettknopf(App a, {bool klein = false}) => Builder(
-      builder: (c) => Knopf('Glättung: ${a.glaettung > 0 ? '1/${a.glaettung}' : 'aus'}', symbol: 'wave', pfeil: true, klein: klein, an: a.glaettung > 0, onTap: () => zeigeMenue(c, (zu) => [
-            for (final (n, t) in const [(0, 'Keine Glättung'), (12, '1/12 Oktave'), (6, '1/6 Oktave')])
+      builder: (c) => Knopf(tr('Glättung: {0}', [a.glaettung > 0 ? '1/${a.glaettung}' : tr('aus')]), symbol: 'wave', pfeil: true, klein: klein, an: a.glaettung > 0, onTap: () => zeigeMenue(c, (zu) => [
+            for (final (n, t) in [(0, tr('Keine Glättung')), (12, tr('1/12 Oktave')), (6, tr('1/6 Oktave'))])
               Menuepunkt(t, gewaehlt: n == a.glaettung, autofokus: n == a.glaettung, onTap: () {
                 zu();
                 a.stelle(() => a.glaettung = n);
               }),
-            const Menuetext('Mittelt den Pegel nur in der Anzeige. Kennwerte und Export bleiben ungeglättet.'),
+            Menuetext(tr('Mittelt den Pegel nur in der Anzeige. Kennwerte und Export bleiben ungeglättet.')),
           ], breite: 280)),
     );
 
@@ -362,11 +362,11 @@ Widget _glaettknopf(App a, {bool klein = false}) => Builder(
 Widget _ansichtknopf(App a, String wahl, ValueChanged<String> setze, bool Function(String) gibt) {
   final mehr = !hauptansichten.contains(wahl), gruppen = [for (final (g, l) in ansichtGruppen) if (l.any(gibt)) (g, l.where(gibt).toList())];
   return Builder(
-    builder: (c) => Knopf(mehr ? ansichten[wahl]!.name : 'Mehr', pfeil: true, an: mehr, name: mehr ? 'Diagramm ${ansichten[wahl]!.name}, ändern' : 'Weitere Diagramme', onTap: () => zeigeMenue(c, (zu) => [
+    builder: (c) => Knopf(mehr ? ansichten[wahl]!.name : tr('Mehr'), pfeil: true, an: mehr, name: mehr ? tr('Diagramm {0}, ändern', [ansichten[wahl]!.name]) : tr('Weitere Diagramme'), onTap: () => zeigeMenue(c, (zu) => [
           Raster([
             for (final (g, l) in gruppen)
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Padding(padding: const EdgeInsets.fromLTRB(10, 8, 10, 4), child: Text(g, style: schrift(12, F.t2, fett))),
+                Padding(padding: const EdgeInsets.fromLTRB(10, 8, 10, 4), child: Text(tr(g), style: schrift(12, F.t2, fett))),
                 for (final k in l)
                   Menuepunkt(ansichten[k]!.name, gewaehlt: k == wahl, autofokus: k == wahl, onTap: () {
                     zu();
@@ -408,16 +408,16 @@ class _Leer extends StatelessWidget {
                   child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     const Center(child: FormBild('horn', breite: 72, farbe: F.t2)),
                     const SizedBox(height: 14),
-                    Text('Kein Entwurf vorhanden', textAlign: TextAlign.center, style: schrift(17, F.t1, fett, 1.3)),
+                    Text(tr('Kein Entwurf vorhanden'), textAlign: TextAlign.center, style: schrift(17, F.t1, fett, 1.3)),
                     const SizedBox(height: 6),
-                    Text('Leg einen neuen Entwurf an oder öffne eine Datei aus Hornresp oder einem Projekt.', textAlign: TextAlign.center, style: schrift(14, F.t2)),
+                    Text(tr('Leg einen neuen Entwurf an oder öffne eine Datei aus Hornresp oder einem Projekt.'), textAlign: TextAlign.center, style: schrift(14, F.t2)),
                     const SizedBox(height: 18),
-                    Knopf('Neuer Entwurf', symbol: 'plus', art: Art.haupt, onTap: () => zeigeDialog(context, const NeuDialog())),
+                    Knopf(tr('Neuer Entwurf'), symbol: 'plus', art: Art.haupt, onTap: () => zeigeDialog(context, const NeuDialog())),
                     const SizedBox(height: 8),
-                    Knopf('Datei öffnen', symbol: 'open', onTap: () => zeigeDialog(context, const OeffnenDialog())),
+                    Knopf(tr('Datei öffnen'), symbol: 'open', onTap: () => zeigeDialog(context, const OeffnenDialog())),
                     if (a.papierkorb.lastOrNull case final g?) ...[
                       const SizedBox(height: 8),
-                      Knopf('„${g.entwurf['name']}“ zurückholen', symbol: 'undo', onTap: a.holeGeloeschten),
+                      Knopf(tr('„{0}“ zurückholen', [g.entwurf['name']]), symbol: 'undo', onTap: a.holeGeloeschten),
                     ],
                   ]),
                 ),
@@ -447,7 +447,7 @@ class _Entwurf extends StatelessWidget {
               primary: false,
               padding: EdgeInsets.fromLTRB(s ? 12 : 16, 14, 10, 16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Segment([('slider', 'Regler'), ('all', 'Alle Werte'), ('filter', filterAn(d) ? 'Filter (an)' : 'Filter')], a.reiter, (k) => a.stelle(() => a.reiter = k), gleichBreit: true),
+                Segment([('slider', tr('Regler')), ('all', tr('Alle Werte')), ('filter', filterAn(d) ? tr('Filter (an)') : tr('Filter'))], a.reiter, (k) => a.stelle(() => a.reiter = k), gleichBreit: true),
                 const SizedBox(height: 12),
                 KeyedSubtree(key: ValueKey('${d['id']}-${a.reiter}'), child: spalte),
               ]),
@@ -494,12 +494,12 @@ class _Formenleiste extends StatelessWidget {
       decoration: const BoxDecoration(color: F.basis, border: Border(bottom: BorderSide(color: F.trenn))),
       child: Row(children: [
         for (final k in haupt) ...[
-          Expanded(flex: 40 + bauformen[k]!.length * 4, child: feld(FormBild(k, farbe: f(k == t)), bauformen[k]!, k == t, () => a.wechsleTyp(k))),
+          Expanded(flex: 40 + formName(k).length * 4, child: feld(FormBild(k, farbe: f(k == t)), formName(k), k == t, () => a.wechsleTyp(k))),
           SizedBox(width: s ? 6 : 8),
         ],
         Expanded(
           flex: 76,
-          child: feld(extra ? FormBild(t) : const WeitereBild(farbe: F.t2), extra ? bauformen[t]!.replaceFirst('Bandpass ', 'BP ') : 'Weitere', extra, () => zeigeDialog(context, const BauformDialog()), pfeil: true, name: extra ? 'Bauform ${bauformen[t]}, weitere Bauformen' : 'Weitere Bauformen'),
+          child: feld(extra ? FormBild(t) : const WeitereBild(farbe: F.t2), extra ? formName(t).replaceFirst('${formName('bp')} ', 'BP ') : tr('Weitere'), extra, () => zeigeDialog(context, const BauformDialog()), pfeil: true, name: extra ? tr('Bauform {0}, weitere Bauformen', [formName(t)]) : tr('Weitere Bauformen')),
         ),
       ]),
     );
@@ -508,30 +508,30 @@ class _Formenleiste extends StatelessWidget {
 
 String _bedingung(Json d, String v) {
   final e = d['env'] as Json, u = '${fmt(e['u'], 2)} V', t = d['type'];
-  final raum = switch (zahl(e, 'ang')) { 4 => 'freier Raum', 2 => 'Halbraum', 1 => 'Viertelraum', .5 => 'Achtelraum', final x => 'Raumwinkel ${fmt(x, 1)} π' };
-  const kolben = 'Wie ein flacher runder Kolben von der Größe der Mündung.';
+  final raum = switch (zahl(e, 'ang')) { 4 => tr('freier Raum'), 2 => tr('Halbraum'), 1 => tr('Viertelraum'), .5 => tr('Achtelraum'), final x => tr('Raumwinkel {0} π', [fmt(x, 1)]) };
+  final kolben = tr('Wie ein flacher runder Kolben von der Größe der Mündung.');
   final s = switch (v) {
-    'max' => 'Lautester Pegel in 1 m, bevor Hub, Wärme oder Endstufe (${fmt(e['umax'], 0)} V) begrenzt.',
-    'v' => 'Spitzenwert in Port oder Mündung beim Maximalpegel.',
-    'x' => 'Spitzenhub in eine Richtung bei $u.',
-    'vm' => 'Effektivwert bei $u.',
-    'druck' => 'Effektivwert direkt vor und hinter der Membran bei $u.',
-    'zak' => const {'horn', 'closed', 'br', 'pm'}.contains(t) ? 'Was die Membran oder der Horn-Hals an Luftlast sieht.' : 'Luftlast an der Vorderseite der Membran, mit allem, was dort angeschlossen ist.',
-    'eta' => 'Abgestrahlte Leistung geteilt durch aufgenommene.',
-    'pel' => 'Wirkleistung bei $u.',
-    'i' => 'Bei $u.',
-    'filt' => 'Aktive Filter, Weiche und Kabel zusammen.',
-    'gd' => 'Laufzeit des Schalls aus allen Öffnungen.',
-    'ph' => 'Schalldruck in 1 m, ohne den Weg durch die Luft.',
-    'ax' => 'Bei $u in 1 m, mit Bündelung nach vorn.',
+    'max' => tr('Lautester Pegel in 1 m, bevor Hub, Wärme oder Endstufe ({0} V) begrenzt.', [fmt(e['umax'], 0)]),
+    'v' => tr('Spitzenwert in Port oder Mündung beim Maximalpegel.'),
+    'x' => tr('Spitzenhub in eine Richtung bei {0}.', [u]),
+    'vm' => tr('Effektivwert bei {0}.', [u]),
+    'druck' => tr('Effektivwert direkt vor und hinter der Membran bei {0}.', [u]),
+    'zak' => const {'horn', 'closed', 'br', 'pm'}.contains(t) ? tr('Was die Membran oder der Horn-Hals an Luftlast sieht.') : tr('Luftlast an der Vorderseite der Membran, mit allem, was dort angeschlossen ist.'),
+    'eta' => tr('Abgestrahlte Leistung geteilt durch aufgenommene.'),
+    'pel' => tr('Wirkleistung bei {0}.', [u]),
+    'i' => tr('Bei {0}.', [u]),
+    'filt' => tr('Aktive Filter, Weiche und Kabel zusammen.'),
+    'gd' => tr('Laufzeit des Schalls aus allen Öffnungen.'),
+    'ph' => tr('Schalldruck in 1 m, ohne den Weg durch die Luft.'),
+    'ax' => tr('Bei {0} in 1 m, mit Bündelung nach vorn.', [u]),
     'bw' || 'di' || 'pol' => kolben,
-    'k2' => 'Richtwert beim Maximalpegel, nur die Luft im Horn.',
-    'komp' => 'Verlust durch die heiße Schwingspule bei vollem Pegel.',
-    'imp' => 'Bis 2 kHz gerechnet, ohne den Weg durch die Luft.',
-    'hall' => 'Wie schnell jede Frequenz ausklingt, jede auf 0 dB gesetzt.',
-    _ => 'Bei $u in 1 m Abstand, $raum.',
+    'k2' => tr('Richtwert beim Maximalpegel, nur die Luft im Horn.'),
+    'komp' => tr('Verlust durch die heiße Schwingspule bei vollem Pegel.'),
+    'imp' => tr('Bis 2 kHz gerechnet, ohne den Weg durch die Luft.'),
+    'hall' => tr('Wie schnell jede Frequenz ausklingt, jede auf 0 dB gesetzt.'),
+    _ => tr('Bei {0} in 1 m Abstand, {1}.', [u, raum]),
   };
-  return s + (v == 'pol' ? '' : (filterAn(d) ? ' Mit Filter.' : '') + (zahl(e, 'boxen') > 1 ? ' ${fmt(e['boxen'], 0)} Boxen.' : ''));
+  return s + (v == 'pol' ? '' : (filterAn(d) ? tr(' Mit Filter.') : '') + (zahl(e, 'boxen') > 1 ? tr(' {0} Boxen.', [fmt(e['boxen'], 0)]) : ''));
 }
 
 class _Diagrammkarte extends StatelessWidget {
@@ -551,10 +551,10 @@ class _Diagrammkarte extends StatelessWidget {
   Widget _bild() {
     final d = a.entwurf, v = a.ansicht, r = bereiche[a.bereich], q = a.rechner;
     if (v == 'imp') return Zeitbild(q.impuls(d));
-    if (v == 'pol') return Farbkarte(q.richtWert(d, r), bereich: r, y0: -90, y1: 90, teil: 45, tiefe: 30, kopf: 'Winkel in Grad', einheit: '°');
-    if (v == 'hall') return Farbkarte(q.nachhallWert(d, r), bereich: r, y0: -20, y1: q.nachhall(d, r).bisMs.clamp(30, 200), teil: 50, tiefe: 40, kopf: 'Zeit in ms', einheit: 'ms');
+    if (v == 'pol') return Farbkarte(q.richtWert(d, r), bereich: r, y0: -90, y1: 90, teil: 45, tiefe: 30, kopf: tr('Winkel in Grad'), einheit: '°');
+    if (v == 'hall') return Farbkarte(q.nachhallWert(d, r), bereich: r, y0: -20, y1: q.nachhall(d, r).bisMs.clamp(30, 200), teil: 50, tiefe: 40, kopf: tr('Zeit in ms'), einheit: 'ms');
     final l = q.linien(d, r, v);
-    if (l.isEmpty) return const Padding(padding: EdgeInsets.all(20), child: Hinweis('Diesen Klirr gibt es nur bei Bauformen mit Horn oder Kanal. Er entsteht, wenn sich die Luft im engen Hals stark verdichtet.'));
+    if (l.isEmpty) return Padding(padding: EdgeInsets.all(20), child: Hinweis(tr('Diesen Klirr gibt es nur bei Bauformen mit Horn oder Kanal. Er entsteht, wenn sich die Luft im engen Hals stark verdichtet.')));
     if (mehrlinig.contains(v)) {
       return Kurvenbild([
         for (final (i, (_, p)) in l.indexed) Linie(_glatt(a, v, p), kurvenFarben[(i + 1) % 8]),
@@ -582,31 +582,31 @@ class _Diagrammkarte extends StatelessWidget {
     final d = a.entwurf, v = a.ansicht, me = d['meas'], r = bereiche[a.bereich];
     final List<Widget> legende;
     if (v == 'imp') {
-      legende = [_eintrag(F.blau, 'Impuls'), _eintrag(F.gelb, 'Sprung')];
+      legende = [_eintrag(F.blau, tr('Impuls')), _eintrag(F.gelb, tr('Sprung'))];
     } else if (bilder.contains(v)) {
-      legende = [Text('Heller heißt lauter.', style: schrift(13, F.t2))];
+      legende = [Text(tr('Heller heißt lauter.'), style: schrift(13, F.t2))];
     } else if (mehrlinig.contains(v)) {
       final l = a.rechner.linien(d, r, v);
-      legende = [for (final (i, (n, _)) in l.indexed) _eintrag(kurvenFarben[(i + 1) % 8], n), if (v == 'out' && l.length > 1) _eintrag(F.blau, 'Zusammen')];
+      legende = [for (final (i, (n, _)) in l.indexed) _eintrag(kurvenFarben[(i + 1) % 8], n), if (v == 'out' && l.length > 1) _eintrag(F.blau, tr('Zusammen'))];
     } else {
       legende = [
-        _eintrag(F.blau, 'Aktuell'),
-        if (v != 'komp' && _fruehere().isNotEmpty) _eintrag(F.blau, 'Frühere Stände', deckung: .45),
-        if (a.festgehalten != null) _eintrag(F.gelb, '${a.festgehalten!['name']} (festgehalten)'),
+        _eintrag(F.blau, tr('Aktuell')),
+        if (v != 'komp' && _fruehere().isNotEmpty) _eintrag(F.blau, tr('Frühere Stände'), deckung: .45),
+        if (a.festgehalten != null) _eintrag(F.gelb, tr('{0} (festgehalten)', [a.festgehalten!['name']])),
         if (me != null) ...[
-          _eintrag(F.gruen, '${me['name']} (gemessen)${v == 'spl' ? '' : ', nur unter Pegel sichtbar'}', gestrichelt: true),
+          _eintrag(F.gruen, v == 'spl' ? tr('{0} (gemessen)', [me['name']]) : tr('{0} (gemessen), nur unter Pegel sichtbar', [me['name']]), gestrichelt: true),
           if (v == 'spl') ...[
             Row(mainAxisSize: MainAxisSize.min, children: [
-              Text('Versatz', style: schrift(13, F.t2)),
+              Text(tr('Versatz'), style: schrift(13, F.t2)),
               const SizedBox(width: 8),
-              Zahlenfeld(hole(d, 'meas.off'), 'dB', name: 'Versatz der Messung', nachkomma: 1, breite: 98, onWert: (x) => x.abs() > 100 ? 'Versatz geht von −100 bis 100.' : a.aendere('Messung um ${fmt(x, 1)} dB verschoben', (d) => d['meas']['off'] = glatt(x))),
+              Zahlenfeld(hole(d, 'meas.off'), 'dB', name: tr('Versatz der Messung'), nachkomma: 1, breite: 98, onWert: (x) => x.abs() > 100 ? tr('Versatz geht von −100 bis 100.') : a.aendere(tr('Messung um {0} dB verschoben', [fmt(x, 1)]), (d) => d['meas']['off'] = glatt(x))),
             ]),
-            Knopf('Entfernen', symbol: 'x', klein: true, name: 'Messung entfernen', onTap: () => a.versuche('Messung entfernt', (d) => d.remove('meas'))),
+            Knopf(tr('Entfernen'), symbol: 'x', klein: true, name: tr('Messung entfernen'), onTap: () => a.versuche(tr('Messung entfernt'), (d) => d.remove('meas'))),
           ],
         ],
       ];
     }
-    final werkzeuge = [if (glaettbar.contains(v)) _glaettknopf(a, klein: true), if (!bilder.contains(v) && !mehrlinig.contains(v)) Knopf('Messung laden', symbol: 'open', klein: true, onTap: () => zeigeDialog(context, const MessungDialog()))];
+    final werkzeuge = [if (glaettbar.contains(v)) _glaettknopf(a, klein: true), if (!bilder.contains(v) && !mehrlinig.contains(v)) Knopf(tr('Messung laden'), symbol: 'open', klein: true, onTap: () => zeigeDialog(context, const MessungDialog()))];
     return Kasten(
       kopfRand: const EdgeInsets.all(8),
       kopf: _Diagrammkopf([Segment([for (final k in hauptansichten) (k, ansichten[k]!.name)], v, (k) => a.stelle(() => a.ansicht = k)), _ansichtknopf(a, v, (k) => a.stelle(() => a.ansicht = k), (_) => true)]),
@@ -616,7 +616,7 @@ class _Diagrammkarte extends StatelessWidget {
           child: Row(children: [
             Expanded(child: Text(_bedingung(d, v), style: schrift(13, F.t2))),
             const SizedBox(width: 8),
-            Knopf(a.festgehalten == null ? 'Festhalten' : 'Lösen', symbol: 'pin', an: a.festgehalten != null, tipp: 'Aktuelle Kurve zum Vergleich stehen lassen', onTap: () => a.stelle(() => a.festgehalten = a.festgehalten == null ? kopie(d) as Json : null)),
+            Knopf(a.festgehalten == null ? tr('Festhalten') : tr('Lösen'), symbol: 'pin', an: a.festgehalten != null, tipp: tr('Aktuelle Kurve zum Vergleich stehen lassen'), onTap: () => a.stelle(() => a.festgehalten = a.festgehalten == null ? kopie(d) as Json : null)),
             const SizedBox(width: 8),
             _bereichknopf(a),
           ]),
@@ -643,13 +643,13 @@ class _Kennzahlen extends StatelessWidget {
     final e = a.ergebnis, z = e.z;
     Widget w(String n, String v, String u) => Wertfeld(n, v, u, gross: true);
     return Raster([
-      w('Unten bis (−3 dB)', fmt(z.f3, 0), z.f3 == null ? '' : 'Hz'),
-      w('Pegel im Mittel', fmt(z.bezug, 1), 'dB'),
-      w('Welligkeit 60–150 Hz', fmt(z.welligkeit, 1), 'dB'),
-      w('Kleinste Impedanz', fmt(z.zMin, 1), 'Ω'),
-      w('Maximal bei 50 Hz', fmt(e.max50, 0), 'dB'),
-      w('Luftvolumen', fmt(z.volumen, 0), 'L'),
-      if (z.fb != null) ...[w('Abstimmung', fmt(z.fb, 0), 'Hz'), e.hubPassiv == null ? w('Luft im Port', fmt(z.vMax, 0), 'm/s') : w('Hub Passivmembran', fmt(e.hubPassiv, 0), 'mm')],
+      w(tr('Unten bis (−3 dB)'), fmt(z.f3, 0), z.f3 == null ? '' : 'Hz'),
+      w(tr('Pegel im Mittel'), fmt(z.bezug, 1), 'dB'),
+      w(tr('Welligkeit 60–150 Hz'), fmt(z.welligkeit, 1), 'dB'),
+      w(tr('Kleinste Impedanz'), fmt(z.zMin, 1), 'Ω'),
+      w(tr('Maximal bei 50 Hz'), fmt(e.max50, 0), 'dB'),
+      w(tr('Luftvolumen'), fmt(z.volumen, 0), 'L'),
+      if (z.fb != null) ...[w(tr('Abstimmung'), fmt(z.fb, 0), 'Hz'), e.hubPassiv == null ? w(tr('Luft im Port'), fmt(z.vMax, 0), 'm/s') : w(tr('Hub Passivmembran'), fmt(e.hubPassiv, 0), 'mm')],
     ], spalten: MediaQuery.sizeOf(context).width >= 1500 ? 6 : 3, abstand: 8, zeilen: 8);
   }
 }
@@ -661,7 +661,7 @@ class _Verlaufskarte extends StatelessWidget {
   Widget build(BuildContext context) {
     final v = a.verlauf, n = v.liste.length;
     return Kasten(
-      kopf: Row(children: [Expanded(child: Text('Verlauf', style: schrift(14, F.t1, fett))), Text('Klick holt einen Stand zurück', style: schrift(12.5, F.t3))]),
+      kopf: Row(children: [Expanded(child: Text(tr('Verlauf'), style: schrift(14, F.t1, fett))), Text(tr('Klick holt einen Stand zurück'), style: schrift(12.5, F.t3))]),
       kinder: [
         for (var i = n - 1; i >= 0 && i >= n - 8; i--)
           () {
@@ -675,7 +675,7 @@ class _Verlaufskarte extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(color: an ? F.ton : ueber ? F.feld : null, border: Border(left: BorderSide(color: an ? F.blau : Colors.transparent, width: 3), bottom: BorderSide(color: i == n - 1 && n == 1 ? Colors.transparent : F.zart))),
                 child: Row(children: [
-                  Expanded(child: Text.rich(TextSpan(text: v.liste[i].text, children: [if (an) TextSpan(text: '   aktuell', style: schrift(12, F.link))]), style: schrift(14, an ? F.t1 : F.t2))),
+                  Expanded(child: Text.rich(TextSpan(text: v.liste[i].text, children: [if (an) TextSpan(text: tr('   aktuell'), style: schrift(12, F.link))]), style: schrift(14, an ? F.t1 : F.t2))),
                   const SizedBox(width: 12),
                   Text('${e.f3 == null ? '' : '${fmt(e.f3, 0)} Hz, '}${fmt(e.volumen, 0)} L', style: schrift(14, an ? F.t1 : F.t2)),
                 ]),
@@ -703,7 +703,7 @@ class _Vergleich extends StatelessWidget {
         if (a.vergleich.contains(d['id']))
           if (a.rechner.linien(d, r, v) case [(_, final p), ...]) Linie(_glatt(a, v, p), kurvenFarben[i % 8]),
     ];
-    const kopf = ['Typ', 'Unten bis', 'Pegel', 'Welligkeit', 'Max. 50 Hz', 'Z min.', 'Volumen'];
+    final kopf = [tr('Typ'), tr('Unten bis'), tr('Pegel'), tr('Welligkeit'), tr('Max. 50 Hz'), tr('Z min.'), tr('Volumen')];
     final breiten = s ? [0.0, 66.0, 70.0, 72.0, 78.0, 54.0, 66.0] : [180.0, 86.0, 86.0, 92.0, 98.0, 74.0, 84.0];
     Text t(String x) => Text(x, maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(s ? 13 : 14));
     return Column(children: [
@@ -720,12 +720,12 @@ class _Vergleich extends StatelessWidget {
                 _bereichknopf(a),
               ]),
               kinder: [
-                _diagrammfeld(context, linien.isEmpty ? Padding(padding: const EdgeInsets.all(20), child: Hinweis(a.leer ? 'Es gibt noch keinen Entwurf. „Hinzufügen“ oben legt einen an.' : a.vergleich.isEmpty ? 'Hake unten einen Entwurf an oder drück oben auf „Hinzufügen“.' : 'Für diese Bauformen gibt es dieses Diagramm nicht.')) : Kurvenbild(linien, v, r, vergleich: true, glaettung: glaettbar.contains(v) ? a.glaettung : 0), unten: false),
+                _diagrammfeld(context, linien.isEmpty ? Padding(padding: const EdgeInsets.all(20), child: Hinweis(a.leer ? tr('Es gibt noch keinen Entwurf. „Hinzufügen“ oben legt einen an.') : a.vergleich.isEmpty ? tr('Hake unten einen Entwurf an oder drück oben auf „Hinzufügen“.') : tr('Für diese Bauformen gibt es dieses Diagramm nicht.'))) : Kurvenbild(linien, v, r, vergleich: true, glaettung: glaettbar.contains(v) ? a.glaettung : 0), unten: false),
               ],
             ),
             const SizedBox(height: 12),
             if (!a.leer) Kasten(
-              kopf: Row(children: [Expanded(child: Text('Entwürfe', style: schrift(14, F.t1, fett))), Text('Angehakte erscheinen oben im Diagramm', style: schrift(12.5, F.t3))]),
+              kopf: Row(children: [Expanded(child: Text(tr('Entwürfe'), style: schrift(14, F.t1, fett))), Text(tr('Angehakte erscheinen oben im Diagramm'), style: schrift(12.5, F.t3))]),
               kinder: [
                 LayoutBuilder(builder: (_, g) {
                   final fest = breiten.fold(0.0, (x, y) => x + y) + 90 + 24, erste = (g.maxWidth - fest).clamp(190.0, 600.0);
@@ -734,7 +734,7 @@ class _Vergleich extends StatelessWidget {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                        child: Row(children: [_zelle(Text('Entwurf', style: schrift(12.5, F.t2, mittel)), erste, links: true), for (final (i, k) in kopf.indexed) _zelle(Text(k, style: schrift(12.5, F.t2, mittel)), breiten[i]), const SizedBox(width: 90)]),
+                        child: Row(children: [_zelle(Text(tr('Entwurf'), style: schrift(12.5, F.t2, mittel)), erste, links: true), for (final (i, k) in kopf.indexed) _zelle(Text(k, style: schrift(12.5, F.t2, mittel)), breiten[i]), const SizedBox(width: 90)]),
                       ),
                       for (final (i, d) in a.entwuerfe.indexed)
                         () {
@@ -747,7 +747,7 @@ class _Vergleich extends StatelessWidget {
                               SizedBox(
                                 width: erste,
                                 child: Taste(
-                                  name: '${d['name']} im Diagramm ${an ? 'ausblenden' : 'einblenden'}',
+                                  name: an ? tr('{0} im Diagramm ausblenden', [d['name']]) : tr('{0} im Diagramm einblenden', [d['name']]),
                                   gewaehlt: an,
                                   onTap: klick(() => a.stelle(() => an ? a.vergleich.remove(d['id']) : a.vergleich.add(d['id']))),
                                   bau: (_, _) => Row(children: [
@@ -758,14 +758,14 @@ class _Vergleich extends StatelessWidget {
                                     Expanded(
                                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                         Text('${d['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(s ? 13 : 14, F.t1, fett)),
-                                        if (s) Text(bauformen[d['type']]!, maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(12, F.t3)),
+                                        if (s) Text(formName(d['type']), maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(12, F.t3)),
                                       ]),
                                     ),
                                   ]),
                                 ),
                               ),
-                              for (final (k, x) in [bauformen[d['type']]!, z.f3 == null ? '–' : '${fmt(z.f3, 0)} Hz', '${fmt(z.bezug, 1)} dB', '${fmt(z.welligkeit, 1)} dB', '${fmt(e.max50, 0)} dB', '${fmt(z.zMin, 1)} Ω', '${fmt(z.volumen, 0)} L'].indexed) _zelle(t(x), breiten[k]),
-                              SizedBox(width: 90, child: Align(alignment: Alignment.centerRight, child: Knopf('Öffnen', klein: true, name: '${d['name']} öffnen', onTap: () => a.waehle(d['id'])))),
+                              for (final (k, x) in [formName(d['type']), z.f3 == null ? '–' : '${fmt(z.f3, 0)} Hz', '${fmt(z.bezug, 1)} dB', '${fmt(z.welligkeit, 1)} dB', '${fmt(e.max50, 0)} dB', '${fmt(z.zMin, 1)} Ω', '${fmt(z.volumen, 0)} L'].indexed) _zelle(t(x), breiten[k]),
+                              SizedBox(width: 90, child: Align(alignment: Alignment.centerRight, child: Knopf(tr('Öffnen'), klein: true, name: tr('{0} öffnen', [d['name']]), onTap: () => a.waehle(d['id'])))),
                             ]),
                           ));
                         }(),
@@ -804,7 +804,7 @@ class _TreiberseiteState extends State<_Treiberseite> {
     super.dispose();
   }
 
-  static const _spalten = [('m', 'Treiber'), ('zoll', 'Zoll'), ('fs', 'Fs Hz'), ('qts', 'Qts'), ('vas', 'Vas L'), ('bl', 'Bl Tm'), ('xmax', 'Xmax mm'), ('pe', 'Pe W')];
+  static List<(String, String)> get _spalten => [('m', tr('Treiber')), ('zoll', tr('Zoll')), ('fs', 'Fs Hz'), ('qts', 'Qts'), ('vas', tr('Vas L')), ('bl', 'Bl Tm'), ('xmax', tr('Xmax mm')), ('pe', 'Pe W')];
 
   /// Uebliche Groessen; ein Treiber gehoert zur naechsten.
   static const _groessen = <double>[0, 8, 10, 12, 15, 18, 21];
@@ -849,8 +849,8 @@ class _TreiberseiteState extends State<_Treiberseite> {
                 padding: const EdgeInsets.all(8),
                 decoration: const BoxDecoration(color: F.kopf, border: Border(bottom: BorderSide(color: F.linie))),
                 child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  SizedBox(width: 220, child: Textzeile(_suche, name: 'Treiber suchen', leertext: 'Treiber oder Hersteller', onChanged: (t) => a.stelle(() => a.suche = t))),
-                  Segment<double>([for (final z in _groessen) (z, z == 0 ? 'Alle' : z == 8 ? 'bis 8″' : '${fmt(z, 0)}″')], a.zoll, (z) => a.stelle(() => a.zoll = z)),
+                  SizedBox(width: 220, child: Textzeile(_suche, name: tr('Treiber suchen'), leertext: tr('Treiber oder Hersteller'), onChanged: (t) => a.stelle(() => a.suche = t))),
+                  Segment<double>([for (final z in _groessen) (z, z == 0 ? tr('Alle') : z == 8 ? tr('bis 8″') : '${fmt(z, 0)}″')], a.zoll, (z) => a.stelle(() => a.zoll = z)),
                 ]),
               ),
               SizedBox(
@@ -858,7 +858,7 @@ class _TreiberseiteState extends State<_Treiberseite> {
                 child: reihe([
                   for (final (id, n) in _spalten)
                     Taste(
-                      name: '$n, sortieren${id == k ? auf ? ', aufsteigend' : ', absteigend' : ''}',
+                      name: tr('{0}, sortieren{1}', [n, id == k ? auf ? tr(', aufsteigend') : tr(', absteigend') : '']),
                       onTap: () => a.stelle(() => a.sortierung = (id, id == k ? !auf : true)),
                       bau: (_, ueber) => Padding(padding: EdgeInsets.symmetric(vertical: s ? 4 : 8), child: Text('${s ? n.replaceFirst(' ', '\n') : n}${id == k ? auf ? ' ↑' : ' ↓' : ''}', textAlign: id == 'm' ? TextAlign.left : TextAlign.right, style: schrift(s ? 12 : 12.5, ueber || id == k ? F.t1 : F.t2, mittel, 1.2))),
                     ),
@@ -867,7 +867,7 @@ class _TreiberseiteState extends State<_Treiberseite> {
               Container(height: 1, color: F.linie),
               Expanded(
                 child: l.isEmpty
-                    ? const Padding(padding: EdgeInsets.all(14), child: Hinweis('Kein Treiber gefunden. Ändere die Suche oder leg einen eigenen an.'))
+                    ? Padding(padding: EdgeInsets.all(14), child: Hinweis(tr('Kein Treiber gefunden. Ändere die Suche oder leg einen eigenen an.')))
                     : Scrollbar(
                         controller: _rolle,
                         child: ListView.builder(
@@ -877,14 +877,14 @@ class _TreiberseiteState extends State<_Treiberseite> {
                           itemBuilder: (_, i) {
                             final t = l[i], an = t.e.id == wahl.id;
                             return Taste(
-                              name: '${t.e.name} ${t.e.eigen ? 'eigener' : t.e.hersteller}, ${fmt(t.e.zoll, 0)} Zoll',
+                              name: tr('{0} {1}, {2} Zoll', [t.e.name, t.e.eigen ? tr('eigener') : t.e.hersteller, fmt(t.e.zoll, 0)]),
                               gewaehlt: an,
                               radius: 0,
                               onTap: () => a.stelle(() => a.treiberwahl = t.e.id),
                               bau: (_, ueber) => Container(
                                 decoration: BoxDecoration(color: an ? F.ton : ueber ? F.feld : null, border: Border(left: BorderSide(color: an ? F.blau : Colors.transparent, width: 3), bottom: const BorderSide(color: F.zart))),
                                 child: reihe([
-                                  Text.rich(TextSpan(text: t.e.name, children: [TextSpan(text: '  ${t.e.eigen ? 'eigener' : t.e.hersteller}', style: schrift(12.5, F.t3))]), maxLines: 1, overflow: TextOverflow.ellipsis, style: g.copyWith(fontWeight: fett)),
+                                  Text.rich(TextSpan(text: t.e.name, children: [TextSpan(text: '  ${t.e.eigen ? tr('eigener') : t.e.hersteller}', style: schrift(12.5, F.t3))]), maxLines: 1, overflow: TextOverflow.ellipsis, style: g.copyWith(fontWeight: fett)),
                                   for (final x in [knapp(t.e.zoll), fmt(t.fs, 0), fmt(t.qts, 2), fmt(t.vas, t.vas < 10 ? 1 : 0), fmt(t.e.w('bl'), 1), fmt(t.e.w('xmax'), 1), fmt(t.e.w('pe'), 0)]) Text(x, maxLines: 1, style: g),
                                 ]),
                               ),
@@ -896,7 +896,7 @@ class _TreiberseiteState extends State<_Treiberseite> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: const BoxDecoration(color: F.kopf, border: Border(top: BorderSide(color: F.linie))),
-                child: Text('${l.length} von ${a.treiber.length} Treibern. Fs, Qts und Vas sind aus den Grundwerten gerechnet.', style: schrift(12.5, F.t3)),
+                child: Text(tr('{0} von {1} Treibern. Fs, Qts und Vas sind aus den Grundwerten gerechnet.', [l.length, a.treiber.length]), style: schrift(12.5, F.t3)),
               ),
             ]),
           ),
@@ -926,43 +926,43 @@ class _Datenblatt extends StatelessWidget {
     Widget titel(String s) => Padding(padding: const EdgeInsets.only(top: 14, bottom: 6), child: Text(s, style: schrift(12.5, F.t2, fett)));
     return Kasten(
       kopfRand: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      kopf: Treiberkopf(t.name, '${t.eigen ? 'Eigener Treiber' : t.hersteller}, ${knapp(t.zoll)} Zoll${t.ohm == null ? '' : ', ${knapp(t.ohm!)} Ω'}'),
+      kopf: Treiberkopf(t.name, tr('{0}, {1} Zoll{2}', [t.eigen ? tr('Eigener Treiber') : t.hersteller, knapp(t.zoll), t.ohm == null ? '' : ', ${knapp(t.ohm!)} Ω'])),
       kinder: [
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final h in t.hinweise)
               Padding(padding: const EdgeInsets.only(top: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [const Zeichen('warn', farbe: F.gelb, groesse: 16), const SizedBox(width: 8), Expanded(child: Text(h, style: schrift(13, F.gelb)))])),
-            titel(t.eigen ? 'Eigene Angaben' : 'Datenblatt'),
+            titel(t.eigen ? tr('Eigene Angaben') : tr('Datenblatt')),
             Raster([
               wert('Re', fmt(t.w('re'), 2), 'Ω'), wert('Le', fmt(t.w('le'), 2), 'mH'), wert('Bl', fmt(t.w('bl'), 1), 'Tm'), wert('Sd', fmt(t.w('sd'), 0), 'cm²'), wert('Xmax', fmt(t.w('xmax'), 1), 'mm'), wert('Pe', fmt(t.w('pe'), 0), 'W'), //
             ], spalten: 2, abstand: 6, zeilen: 6),
-            titel(t.eigen ? 'Weitere Werte' : 'Gerechnet'),
+            titel(t.eigen ? tr('Weitere Werte') : tr('Gerechnet')),
             Raster([
               wert('Mmd', fmt(t.w('mmd'), 1), 'g'), wert('Cms', fmt(t.w('cms'), 3), 'mm/N'), wert('Rms', fmt(t.w('rms'), 1), 'kg/s'), wert('Fs', fmt(x.fs, 0), 'Hz'), //
               wert('Qms', fmt(x.qms, 1)), wert('Qes', fmt(x.qes, 2)), wert('Qts', fmt(x.qts, 2)), wert('Vas', fmt(x.vas, x.vas < 10 ? 1 : 0), 'L'),
             ], spalten: 2, abstand: 6, zeilen: 6),
-            if (t.quelle.isNotEmpty) Hinweis('Quelle: ${t.quelle}', rand: const EdgeInsets.only(top: 12)),
+            if (t.quelle.isNotEmpty) Hinweis(tr('Quelle: {0}', [t.quellentext]), rand: const EdgeInsets.only(top: 12)),
           ]),
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: const BoxDecoration(color: F.kopf, border: Border(top: BorderSide(color: F.linie))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            a.leer ? Knopf('Neuer Entwurf damit', symbol: 'plus', art: Art.haupt, onTap: () => zeigeDialog(context, const NeuDialog())) : Knopf('Verwenden in „${a.entwurf['name']}“', art: Art.haupt, onTap: () => a.setzeTreiber(t)),
+            a.leer ? Knopf(tr('Neuer Entwurf damit'), symbol: 'plus', art: Art.haupt, onTap: () => zeigeDialog(context, const NeuDialog())) : Knopf(tr('Verwenden in „{0}“', [a.entwurf['name']]), art: Art.haupt, onTap: () => a.setzeTreiber(t)),
             const SizedBox(height: 8),
             if (t.eigen) ...[
-              Knopf('Bearbeiten', onTap: () => zeigeDialog(context, EigenerTreiberDialog(t, bearbeite: true))),
+              Knopf(tr('Bearbeiten'), onTap: () => zeigeDialog(context, EigenerTreiberDialog(t, bearbeite: true))),
               const SizedBox(height: 8),
-              Knopf('Löschen', art: Art.schlecht, onTap: () => zeigeDialog(context, FrageDialog('„${t.name}“ löschen?', 'Entwürfe mit diesem Treiber behalten seine Werte.', 'Löschen', () {
+              Knopf(tr('Löschen'), art: Art.schlecht, onTap: () => zeigeDialog(context, FrageDialog(tr('„{0}“ löschen?', [t.name]), tr('Entwürfe mit diesem Treiber behalten seine Werte.'), tr('Löschen'), () {
                     a.stelle(() {
                       a.eigeneTreiber.removeWhere((j) => j['name'] == t.name);
                       a.treiberwahl = a.treiber.first.id;
                     });
-                    a.sage('Eigener Treiber gelöscht');
+                    a.sage(tr('Eigener Treiber gelöscht'));
                   }))),
             ] else
-              Knopf('Als eigenen kopieren', symbol: 'copy', onTap: () => zeigeDialog(context, EigenerTreiberDialog(TreiberEintrag('${t.name} (eigener)', '', t.zoll, null, t.drv)))),
+              Knopf(tr('Als eigenen kopieren'), symbol: 'copy', onTap: () => zeigeDialog(context, EigenerTreiberDialog(TreiberEintrag(tr('{0} (eigener)', [t.name]), '', t.zoll, null, t.drv)))),
           ]),
         ),
       ],
@@ -978,7 +978,7 @@ class _Einstellungen extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget luft(String kurz, String name, String k, String einheit, int nk, double lo, double hi) =>
         Zeile(name, Zahlenfeld((a.luft[k] as num).toDouble(), einheit, name: name, nachkomma: nk, breite: 130, onWert: (v) {
-          if (v < lo || v > hi) return '$name geht von ${knapp(lo)} bis ${knapp(hi)}.';
+          if (v < lo || v > hi) return tr('{0} geht von {1} bis {2}.', [name, knapp(lo), knapp(hi)]);
           a.stelle(() => a.luft = {...a.luft, k: glatt(v)});
           return null;
         }), kurz: kurz);
@@ -990,38 +990,48 @@ class _Einstellungen extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Karte('Luft', [
-              const Hinweis('Gilt für neue Entwürfe. Jeder Entwurf hat eigene Luftwerte unter „Alle Werte“, Luft.', rand: EdgeInsets.only(top: 12)),
-              luft('c', 'Schallgeschwindigkeit', 'c', 'm/s', 1, 300, 400),
-              luft('ρ', 'Luftdichte', 'rho', 'kg/m³', 3, .8, 1.6),
+            // Das englische Wort dabei, damit man die Wahl auch in einer fremden Sprache findet
+            Karte(aktiveSprache.value.kennung == 'en' ? tr('Sprache') : '${tr('Sprache')} / Language', [
+              Zeile(
+                tr('Sprache der App'),
+                Auswahl<String>(a.sprache, [('', tr('Wie das System ({0})', [systemSprache.name])), for (final s in sprachen.values) (s.kennung, s.name)], (k, _) => a.waehleSprache(k), name: tr('Sprache der App'), breite: 230),
+              ),
+              text(tr('Eigene Namen und der bisherige Verlauf bleiben, wie sie sind.')),
+              const SizedBox(height: 14),
+            ]),
+            const SizedBox(height: 12),
+            Karte(tr('Luft'), [
+              Hinweis(tr('Gilt für neue Entwürfe. Jeder Entwurf hat eigene Luftwerte unter „Alle Werte“, Luft.'), rand: EdgeInsets.only(top: 12)),
+              luft('c', tr('Schallgeschwindigkeit'), 'c', 'm/s', 1, 300, 400),
+              luft('ρ', tr('Luftdichte'), 'rho', 'kg/m³', 3, .8, 1.6),
               const SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                Knopf('Wie Hornresp (344 m/s)', onTap: () {
+                Knopf(tr('Wie Hornresp (344 m/s)'), onTap: () {
                   a.stelle(() => a.luft = {'c': 344, 'rho': 1.205});
-                  a.sage('Luftwerte wie in Hornresp gesetzt');
+                  a.sage(tr('Luftwerte wie in Hornresp gesetzt'));
                 }),
-                Knopf('Auf alle Entwürfe anwenden', onTap: a.luftAufAlle),
+                Knopf(tr('Auf alle Entwürfe anwenden'), onTap: a.luftAufAlle),
               ]),
               const SizedBox(height: 14),
             ]),
             const SizedBox(height: 12),
-            Karte('Über den Rechenkern', [
+            Karte(tr('Über den Rechenkern'), [
               const SizedBox(height: 12),
-              Text('Die App rechnet mit einem 1D-Netzwerk aus Kanälen, Kammern, Port und Treiber. Alles läuft auf diesem Rechner, es werden keine Daten verschickt.', style: schrift()),
-              text('Gegen 42 gespeicherte Hornresp-Ergebnisse geprüft (beides simuliert): Hörner, geschlossene Box, Bassreflex und Passivmembran weichen höchstens 0,05 dB ab, Bandpässe und Dämmstoff im Horn höchstens 0,1 dB. Beim 6. Ordnung in Reihe und 8. Ordnung parallel sind es an einer schmalen Stelle über 490 Hz bis 0,35 dB. Sonderform A ist nicht gegen Hornresp geprüft, bei Sonderform C und Doppelkammer-Reflex nur die Impedanz.'),
-              text('Mehrere Ports, die vereinfachte Paraflex, Traktrix, OS-Waveguide und die Linkwitz-Transformation sind nicht gegen Hornresp geprüft. Dämmstoff in Kammern ist geschätzt, die Dämmschicht an der Rückwand kann oberhalb von 100 Hz deutlich abweichen. Abstrahlung, Klirr, Kompression und Raum sind Richtwerte. Das AKABAK-Skript ist noch nicht in AKABAK selbst geöffnet.'),
+              Text(tr('Die App rechnet mit einem 1D-Netzwerk aus Kanälen, Kammern, Port und Treiber. Alles läuft auf diesem Rechner, es werden keine Daten verschickt.'), style: schrift()),
+              text(tr('Gegen 42 gespeicherte Hornresp-Ergebnisse geprüft (beides simuliert): Hörner, geschlossene Box, Bassreflex und Passivmembran weichen höchstens 0,05 dB ab, Bandpässe und Dämmstoff im Horn höchstens 0,1 dB. Beim 6. Ordnung in Reihe und 8. Ordnung parallel sind es an einer schmalen Stelle über 490 Hz bis 0,35 dB. Sonderform A ist nicht gegen Hornresp geprüft, bei Sonderform C und Doppelkammer-Reflex nur die Impedanz.')),
+              text(tr('Mehrere Ports, die vereinfachte Paraflex, Traktrix, OS-Waveguide und die Linkwitz-Transformation sind nicht gegen Hornresp geprüft. Dämmstoff in Kammern ist geschätzt, die Dämmschicht an der Rückwand kann oberhalb von 100 Hz deutlich abweichen. Abstrahlung, Klirr, Kompression und Raum sind Richtwerte. Das AKABAK-Skript ist noch nicht in AKABAK selbst geöffnet.')),
               const SizedBox(height: 14),
             ]),
             const SizedBox(height: 12),
-            Karte('Treiberdatenbank', [
+            Karte(tr('Treiberdatenbank'), [
               const SizedBox(height: 12),
-              Text('${a.datenbank.length} Treiber mit technischen Werten aus den Datenblättern der Hersteller. Die Quelle steht bei jedem Treiber.', style: schrift()),
+              Text(tr('{0} Treiber mit technischen Werten aus den Datenblättern der Hersteller. Die Quelle steht bei jedem Treiber.', [a.datenbank.length]), style: schrift()),
               const SizedBox(height: 14),
             ]),
             const SizedBox(height: 12),
-            Karte('Zurücksetzen', [
-              const Hinweis('Setzt alle Entwürfe und eigenen Treiber auf den Anfang zurück.', rand: EdgeInsets.symmetric(vertical: 12)),
-              Align(alignment: Alignment.centerLeft, child: Knopf('Alles zurücksetzen', art: Art.schlecht, onTap: () => zeigeDialog(context, FrageDialog('Alles zurücksetzen?', 'Alle Entwürfe, eigenen Treiber und Messungen in der App gehen verloren.', 'Zurücksetzen', a.allesZuruecksetzen)))),
+            Karte(tr('Zurücksetzen'), [
+              Hinweis(tr('Setzt alle Entwürfe und eigenen Treiber auf den Anfang zurück.'), rand: EdgeInsets.symmetric(vertical: 12)),
+              Align(alignment: Alignment.centerLeft, child: Knopf(tr('Alles zurücksetzen'), art: Art.schlecht, onTap: () => zeigeDialog(context, FrageDialog(tr('Alles zurücksetzen?'), tr('Alle Entwürfe, eigenen Treiber und Messungen in der App gehen verloren.'), tr('Zurücksetzen'), a.allesZuruecksetzen)))),
               const SizedBox(height: 14),
             ]),
           ]),

@@ -19,3 +19,20 @@ String kuerze(String s, int n) => s.runes.length <= n ? s : String.fromCharCodes
 
 /// Auf [n] Nachkommastellen gerundete Zahl, null wenn nicht endlich.
 double? rund(double? x, [int n = 3]) => x == null || !x.isFinite ? null : double.parse(x.toStringAsFixed(n));
+
+// ---- Meldungen in anderen Sprachen
+/// Haengt die App hier ihre Uebersetzung ein, kommen Fehler und Hinweise in deren Sprache. Ohne sie bleibt alles Deutsch.
+String Function(String vorlage, List<Object?> werte)? uebersetzer;
+
+/// Meldung mit Platzhaltern {0}, {1} … fuer [werte].
+String meldung(String vorlage, [List<Object?> werte = const []]) => uebersetzer?.call(vorlage, werte) ?? fuelle(vorlage, werte);
+
+String fuelle(String vorlage, List<Object?> werte) => werte.isEmpty ? vorlage : vorlage.replaceAllMapped(RegExp(r'\{(\d+)\}'), (t) => '${werte[int.parse(t[1]!)]}');
+
+/// Die Meldungen des Kerns sind ohne Umlaute geschrieben, hier mit.
+String deutscheMeldung(String s) => s
+    .replaceAll('Ae', 'Ä').replaceAll('Oe', 'Ö').replaceAll('Ue', 'Ü').replaceAll('ae', 'ä').replaceAll('oe', 'ö')
+    .replaceAllMapped(RegExp(r'(?<![aeqAEQ])ue(?!ll)'), (_) => 'ü')
+    .replaceAllMapped(RegExp('([Aa])usser'), (t) => '${t[1]}ußer')
+    .replaceAllMapped(RegExp('([Gg])rösser'), (t) => '${t[1]}rößer')
+    .replaceAll('grossen', 'großen').replaceAll('heisst', 'heißt').replaceAll('fuell', 'füll').replaceAll('Fuell', 'Füll');

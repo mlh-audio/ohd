@@ -65,7 +65,7 @@ final class Datenblatt {
       };
 
   Json drv([String xmax = 'katalog']) {
-    if (blatt != 'Konus' && blatt != 'Koax') throw Fehler('$id ist kein Konustreiber ($blatt) und laesst sich hier nicht rechnen');
+    if (blatt != 'Konus' && blatt != 'Koax') throw Fehler(meldung('{0} ist kein Konustreiber ({1}) und laesst sich hier nicht rechnen', [id, blatt]));
     return drvAus(id, _lem, d['Quelle'] == null || d['Quelle'] == 0 ? '' : pyStr(d['Quelle']), xmax);
   }
 }
@@ -79,14 +79,14 @@ List<String> luecken(Map<String, double?> l) =>
 /// Datenblattwerte zum Treiberteil eines Entwurfs. [xmax]: katalog (Herstellerangabe) oder vergleich (fuer Vergleiche zwischen Herstellern).
 Json drvAus(String id, Lem lem, String quelle, [String xmax = 'katalog']) {
   final l = lem.werte, fehlt = luecken(l), hin = <dynamic>[];
-  if (fehlt.isNotEmpty) throw Fehler('$id: im Datenblatt fehlen ${fehlt.join(', ')}. Es wird nichts geraten.');
+  if (fehlt.isNotEmpty) throw Fehler(meldung('{0}: im Datenblatt fehlen {1}. Es wird nichts geraten.', [id, fehlt.join(', ')]));
   final art = _da(l[xmax == 'vergleich' ? 'Xmax_vergleich' : 'Xmax']) ? xmax : (_da(l['Xmax']) ? 'katalog' : 'vergleich');
-  if (art != xmax) hin.add('$id: Xmax nur als $art-Wert vorhanden.');
+  if (art != xmax) hin.add(meldung('{0}: Xmax nur als {1}-Wert vorhanden.', [id, meldung(art)]));
   if (_da(l['fs']) && _da(l['Mms'])) {
     final fs = 1 / (2 * m.pi * m.sqrt(l['Mms']! * l['Cms']!));
-    if ((fs / l['fs']! - 1).abs() > .05) hin.add('$id: Datenblatt passt nicht zusammen, aus Mms und Cms folgt fs ${fs.toStringAsFixed(1)} Hz statt ${g6(l['fs']!)} Hz.');
+    if ((fs / l['fs']! - 1).abs() > .05) hin.add(meldung('{0}: Datenblatt passt nicht zusammen, aus Mms und Cms folgt fs {1} Hz statt {2} Hz.', [id, fs.toStringAsFixed(1), g6(l['fs']!)]));
   }
-  if (!_da(l['Le'])) hin.add('$id: Le fehlt im Datenblatt, mit 0 gerechnet.');
+  if (!_da(l['Le'])) hin.add(meldung('{0}: Le fehlt im Datenblatt, mit 0 gerechnet.', [id]));
   double r(double v) => double.parse(v.toStringAsPrecision(6));
   return {
     'label': id, 're': r(l['Re']!), 'le': r((l['Le'] ?? 0) * 1e3), 'bl': r(l['Bl']!), 'mmd': r(l['Mmd']! * 1e3), 'cms': r(l['Cms']! * 1e3), 'rms': r(l['Rms']!), //
@@ -114,8 +114,8 @@ final class Treiberdb {
     final t = enthaelt(text), n = _nurZeichen(text), exakt = [for (final x in t) if (x._suche == n) x];
     if (exakt.length == 1) return exakt.first;
     if (t.length == 1) return t.first;
-    if (t.isEmpty) throw Fehler('"$text" steht nicht in der Treiberdatenbank');
-    throw Fehler('"$text" ist nicht eindeutig: ${t.take(8).map((x) => x.id).join(', ')}');
+    if (t.isEmpty) throw Fehler(meldung('"{0}" steht nicht in der Treiberdatenbank', [text]));
+    throw Fehler(meldung('"{0}" ist nicht eindeutig: {1}', [text, t.take(8).map((x) => x.id).join(', ')]));
   }
 
   List<Datenblatt> suche({String? text, num? zoll, String? hersteller, String? blatt = 'Konus', bool rechenbar = true, List<bool Function(Map)> regeln = const []}) => [

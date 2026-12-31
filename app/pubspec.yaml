@@ -28,6 +28,7 @@ flutter:
   assets:
     - assets/daten/treiberdatenbank.json
     - assets/schrift/Inter-LIZENZ.txt
+    - assets/sprachen/
   fonts:
     - family: Inter
       fonts:

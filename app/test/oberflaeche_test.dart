@@ -53,10 +53,14 @@ void main() {
     final l = FontLoader('Inter');
     for (final s in ['Regular', 'Medium', 'SemiBold']) l.addFont(File('assets/schrift/Inter-$s.ttf').readAsBytes().then((b) => ByteData.sublistView(b)));
     await l.load();
+    final en = File('assets/sprachen/en.json').readAsStringSync();
+    sprachen = {'de': deutscheSprache, 'en': Sprache.ausDatei('en', en)};
   });
+  tearDown(() => aktiveSprache.value = deutscheSprache);
 
-  for (final g in const [Size(840, 600), Size(1080, 760), Size(1280, 860), Size(1700, 1000)]) {
-    testWidgets('Alle Bauformen, Reiter und Seiten passen in ${g.width.round()} x ${g.height.round()}', (t) async {
+  for (final (g, sprache) in [for (final s in ['de', 'en']) for (final g in const [Size(840, 600), Size(1080, 760), Size(1280, 860), Size(1700, 1000)]) (g, s)]) {
+    testWidgets('Alle Bauformen, Reiter und Seiten passen in ${g.width.round()} x ${g.height.round()}, Sprache $sprache', (t) async {
+      aktiveSprache.value = sprachen[sprache]!;
       final a = await starte(t, g);
       for (final k in bauformen.keys) {
         a.wechsleTyp(k);
@@ -193,7 +197,8 @@ void main() {
     expect(find.text('Hyperbel'), findsNothing);
   });
 
-  testWidgets('Alle Dialoge öffnen bei jeder Fensterbreite', (t) async {
+  for (final sprache in ['de', 'en']) testWidgets('Alle Dialoge öffnen bei jeder Fensterbreite, Sprache $sprache', (t) async {
+    aktiveSprache.value = sprachen[sprache]!;
     for (final g in const [Size(840, 600), Size(1280, 860)]) {
       final a = await starte(t, g), c = t.element(find.text('Open Horn Designer'));
       for (final k in ['horn', 'ch', 'br', 'ph', 'dbr']) {
@@ -203,10 +208,10 @@ void main() {
           await t.pump();
           await t.pump(const Duration(milliseconds: 300));
           expect(t.takeException(), isNull, reason: '$k ${d.runtimeType}');
-          await t.tap(find.text('Schließen'));
+          await t.tap(find.text(tr('Schließen')));
           await t.pump();
           await t.pump(const Duration(milliseconds: 300));
-          expect(find.text('Schließen'), findsNothing, reason: '${d.runtimeType}');
+          expect(find.text(tr('Schließen')), findsNothing, reason: '${d.runtimeType}');
         }
       }
     }
@@ -354,7 +359,7 @@ void main() {
   test('Schaltbild und 3D-Bild zeigen jede Bauform vollständig', () {
     for (final t in bauformen.keys) {
       final r = rein(neuerEntwurf('x', t, db.first.drv)), n = netz(r), b = Schaltbild(r), text = b.texte.join('|');
-      for (final o in n.teile.whereType<Oeffnung>()) expect(text, contains(deutsch(o.name)), reason: t);
+      for (final o in n.teile.whereType<Oeffnung>()) expect(text, contains(kernwort(o.name)), reason: t);
       expect('Kammer'.allMatches(text).length, greaterThanOrEqualTo(n.teile.whereType<Kammer>().length), reason: t);
       for (final (kasten, breite) in b.kaesten) expect(breite, lessThanOrEqualTo(kasten.width - 16), reason: t);
       final (k, _) = koerper(r);

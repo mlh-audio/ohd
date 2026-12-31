@@ -12,4 +12,5 @@ export 'src/komplex.dart';
 export 'src/loeser.dart';
 export 'src/netzbau.dart';
 export 'src/tabellen.dart';
+export 'src/text.dart' show deutscheMeldung, fuelle, uebersetzer;
 export 'src/treiber.dart';

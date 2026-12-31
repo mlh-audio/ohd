@@ -21,13 +21,13 @@ List<Widget> werkzeugmenue(BuildContext c, App a, VoidCallback zu) {
   final d = a.entwurf;
   return [
     for (final (n, w) in [
-      ('Optimieren', const OptimierDialog()),
-      if (auslegbar.containsKey(d['type'])) ('Auf den Treiber auslegen', const AuslegDialog()),
-      ('Größe ändern', const GroesseDialog()),
-      if (segmente(d).isNotEmpty) ('Flächenverlauf und Maße', const VerlaufDialog()),
-      ('Volumen vor der Membran', const KegelDialog()),
+      (tr('Optimieren'), const OptimierDialog()),
+      if (auslegbar.containsKey(d['type'])) (tr('Auf den Treiber auslegen'), const AuslegDialog()),
+      (tr('Größe ändern'), const GroesseDialog()),
+      if (segmente(d).isNotEmpty) (tr('Flächenverlauf und Maße'), const VerlaufDialog()),
+      (tr('Volumen vor der Membran'), const KegelDialog()),
       // DreiDDialog ist fertig, steht aber nicht im Menue. Zurueck kommt es mit: ('3D-Bild', const DreiDDialog()),
-      ('Schaltbild', const SchaltbildDialog()),
+      (tr('Schaltbild'), const SchaltbildDialog()),
     ])
       Menuepunkt(n, onTap: () {
         zu();
@@ -63,13 +63,13 @@ void _nimmMasse(Json d, Json neu) {
   auffuellen(d);
 }
 
-const _auslegung = {
-  'closed': 'Volumen für Qtc 0,71 (nach Small)',
-  'br': 'Volumen und Abstimmung nach Margolis und Small',
-  'horn': 'Exponentialhorn nach Keele, Rückkammer gleicht den Hals aus (Leach)',
-  'tl': 'Viertelwelle auf Fs, Fläche 1,25 Sd',
-  'od': 'Horn mit Treiber seitlich, Viertelwelle auf die Zielfrequenz',
-  'th': 'Tapped Horn, Viertelwelle auf die Zielfrequenz',
+Map<String, String> get _auslegung => {
+  'closed': tr('Volumen für Qtc 0,71 (nach Small)'),
+  'br': tr('Volumen und Abstimmung nach Margolis und Small'),
+  'horn': tr('Exponentialhorn nach Keele, Rückkammer gleicht den Hals aus (Leach)'),
+  'tl': tr('Viertelwelle auf Fs, Fläche 1,25 Sd'),
+  'od': tr('Horn mit Treiber seitlich, Viertelwelle auf die Zielfrequenz'),
+  'th': tr('Tapped Horn, Viertelwelle auf die Zielfrequenz'),
 };
 
 class AuslegDialog extends StatefulWidget {
@@ -84,21 +84,21 @@ class _AuslegDialogState extends State<AuslegDialog> with _Felder {
   Map<String, String> anfang(Json d) => {'f': fmt(m.max(30, thieleSmall(d['drv'], c: hole(d, 'env.c'), rho: hole(d, 'env.rho')).fs.round()), 0)};
   void _ok() {
     final a = App.lese(context), v = _mitF.contains(a.entwurf['type']) ? w('f') : 40.0;
-    if (v == null || v < 10 || v > 500) return setState(() => fehler = 'Die Frequenz geht von 10 bis 500 Hz.');
-    final x = a.aendere('Auf den Treiber ausgelegt', (d) => _nimmMasse(d, auslegen(rein(d), v)));
+    if (v == null || v < 10 || v > 500) return setState(() => fehler = tr('Die Frequenz geht von 10 bis 500 Hz.'));
+    final x = a.aendere(tr('Auf den Treiber ausgelegt'), (d) => _nimmMasse(d, auslegen(rein(d), v)));
     if (x != null) return setState(() => fehler = x);
     Navigator.of(context).pop();
-    a.sage('Maße als Startpunkt gesetzt', rueckgaengig: true);
+    a.sage(tr('Maße als Startpunkt gesetzt'), rueckgaengig: true);
   }
 
   @override
   Widget build(BuildContext context) {
     final d = App.von(context).entwurf, t = d['type'];
-    return Dialograhmen('Auf den Treiber auslegen',
-        text: '${_auslegung[t]}. Das ist ein Startpunkt nach Lehrbuch, danach feinstellen oder optimieren. Die jetzigen Maße werden ersetzt, Rückgängig holt sie zurück.',
+    return Dialograhmen(tr('Auf den Treiber auslegen'),
+        text: tr('{0}. Das ist ein Startpunkt nach Lehrbuch, danach feinstellen oder optimieren. Die jetzigen Maße werden ersetzt, Rückgängig holt sie zurück.', [_auslegung[t]]),
         fehler: fehler,
-        kinder: [const SizedBox(height: 12), if (_mitF.contains(t)) Align(alignment: Alignment.centerLeft, child: SizedBox(width: 200, child: feld('Untere Grenzfrequenz', 'f', 'Hz', fertig: _ok))) else kennwertfelder(d)],
-        knoepfe: [abbrechen(context), Knopf('Auslegen', art: Art.haupt, onTap: _ok)]);
+        kinder: [const SizedBox(height: 12), if (_mitF.contains(t)) Align(alignment: Alignment.centerLeft, child: SizedBox(width: 200, child: feld(tr('Untere Grenzfrequenz'), 'f', 'Hz', fertig: _ok))) else kennwertfelder(d)],
+        knoepfe: [abbrechen(context), Knopf(tr('Auslegen'), art: Art.haupt, onTap: _ok)]);
   }
 }
 
@@ -113,19 +113,19 @@ class _GroesseDialogState extends State<GroesseDialog> with _Felder {
   Map<String, String> anfang(Json d) => {'k': '100'};
   void _ok() {
     final a = App.lese(context), v = w('k');
-    if (v == null || v < 20 || v > 500) return setState(() => fehler = 'Möglich sind 20 bis 500 %.');
-    final x = a.aendere('Größe auf ${knapp(v)} %', (d) => _nimmMasse(d, skaliere(rein(d), v / 100)));
+    if (v == null || v < 20 || v > 500) return setState(() => fehler = tr('Möglich sind 20 bis 500 %.'));
+    final x = a.aendere(tr('Größe auf {0} %', [knapp(v)]), (d) => _nimmMasse(d, skaliere(rein(d), v / 100)));
     if (x != null) return setState(() => fehler = x);
     Navigator.of(context).pop();
-    a.sage('Größe geändert', rueckgaengig: true);
+    a.sage(tr('Größe geändert'), rueckgaengig: true);
   }
 
   @override
-  Widget build(BuildContext context) => Dialograhmen('Größe ändern',
-      text: 'Zieht alle Maße der Box gemeinsam größer oder kleiner. Flächen und Volumen gehen mit, der Treiber bleibt.',
+  Widget build(BuildContext context) => Dialograhmen(tr('Größe ändern'),
+      text: tr('Zieht alle Maße der Box gemeinsam größer oder kleiner. Flächen und Volumen gehen mit, der Treiber bleibt.'),
       fehler: fehler,
-      kinder: [const SizedBox(height: 12), Align(alignment: Alignment.centerLeft, child: SizedBox(width: 200, child: feld('Längen auf', 'k', '%', fertig: _ok))), const Hinweis('Mit 200 % rutscht die Abstimmung etwa eine Oktave tiefer, das Volumen wird achtmal so groß.')],
-      knoepfe: [abbrechen(context), Knopf('Ändern', art: Art.haupt, onTap: _ok)]);
+      kinder: [const SizedBox(height: 12), Align(alignment: Alignment.centerLeft, child: SizedBox(width: 200, child: feld(tr('Längen auf'), 'k', '%', fertig: _ok))), Hinweis(tr('Mit 200 % rutscht die Abstimmung etwa eine Oktave tiefer, das Volumen wird achtmal so groß.'))],
+      knoepfe: [abbrechen(context), Knopf(tr('Ändern'), art: Art.haupt, onTap: _ok)]);
 }
 
 class VerlaufDialog extends StatefulWidget {
@@ -137,10 +137,10 @@ class VerlaufDialog extends StatefulWidget {
 /// Masstabelle mit Tabulatoren: Flaeche an jeder Stelle, Hoehe bei fester Breite [breite], Durchmesser bei rundem Querschnitt.
 String masstabelle(Json rein, double breite, double schritt) {
   final b = rein[rein['type']] as Map, o = StringBuffer();
-  for (final (n, li) in [if (b['segs2'] != null) ...[('Horn vorn', 'segs'), ('Horn hinten', 'segs2')] else ('', 'segs')]) {
+  for (final (n, li) in [if (b['segs2'] != null) ...[(tr('Horn vorn'), 'segs'), (tr('Horn hinten'), 'segs2')] else ('', 'segs')]) {
     final v = verlauf(rein, liste: li, jeAbschnitt: 60), L = v.last.$1;
     if (n.isNotEmpty) o.writeln(n);
-    o.writeln('Weg cm\tFläche cm²\tHöhe cm\tDurchmesser cm');
+    o.writeln(tr('Weg cm\tFläche cm²\tHöhe cm\tDurchmesser cm'));
     var x = 0.0;
     final stellen = <double>{for (var i = 0; i <= m.min(2000, (L / schritt + 1e-9).floor()); i++) double.parse((i * schritt).toStringAsFixed(3))};
     for (final s in b[li] as List) stellen.add(double.parse((x += s['l'] as num).toStringAsFixed(3)));
@@ -172,19 +172,19 @@ class _VerlaufDialogState extends State<VerlaufDialog> with _Felder {
   Widget build(BuildContext context) {
     final a = App.von(context), d = a.rechner.entwurf(a.entwurf), b = w('b'), s = w('s'), gut = b != null && b > 0 && s != null && s >= .5;
     if (gut) _t.text = masstabelle(d, b, s);
-    return Dialograhmen('Flächenverlauf und Maße',
+    return Dialograhmen(tr('Flächenverlauf und Maße'),
         breit: true,
-        text: 'Für den Bau: Fläche an jeder Stelle, dazu die Höhe bei fester innerer Breite und der Durchmesser bei rundem Querschnitt.',
-        fehler: gut ? null : 'Breite über null und Schrittweite ab 0,5 cm eingeben.',
+        text: tr('Für den Bau: Fläche an jeder Stelle, dazu die Höhe bei fester innerer Breite und der Durchmesser bei rundem Querschnitt.'),
+        fehler: gut ? null : tr('Breite über null und Schrittweite ab 0,5 cm eingeben.'),
         kinder: [
           const SizedBox(height: 12),
-          Raster([feld('Innere Breite', 'b', 'cm'), feld('Schrittweite', 's', 'cm')]),
+          Raster([feld(tr('Innere Breite'), 'b', 'cm'), feld(tr('Schrittweite'), 's', 'cm')]),
           const SizedBox(height: 12),
           Container(height: 170, decoration: BoxDecoration(color: F.tief, border: Border.all(color: F.linie), borderRadius: rund(6)), child: Wegbild([verlauf(d), if (d[d['type']]['segs2'] != null) verlauf(d, liste: 'segs2')])),
           const SizedBox(height: 10),
           Container(height: 200, decoration: BoxDecoration(color: F.tief, border: Border.all(color: F.linie), borderRadius: rund(6)), child: _Tabelle(_t.text)),
         ],
-        knoepfe: [Knopf('Tabelle kopieren', symbol: 'copy', art: Art.haupt, onTap: gut ? () => kopiere(a, _t.text) : null)]);
+        knoepfe: [Knopf(tr('Tabelle kopieren'), symbol: 'copy', art: Art.haupt, onTap: gut ? () => kopiere(a, _t.text) : null)]);
   }
 }
 
@@ -228,19 +228,19 @@ class _KegelDialogState extends State<KegelDialog> with _Felder {
   @override
   Widget build(BuildContext context) {
     final a = App.von(context), t = a.entwurf['type'], geht = t == 'horn' || t == 'ch', v = _v;
-    return Dialograhmen('Volumen vor der Membran', text: 'Der Konus bildet vorn einen Hohlraum. Beim Horn wirkt er als Vorkammer und dämpft die Höhen.', fehler: fehler, kinder: [
+    return Dialograhmen(tr('Volumen vor der Membran'), text: tr('Der Konus bildet vorn einen Hohlraum. Beim Horn wirkt er als Vorkammer und dämpft die Höhen.'), fehler: fehler, kinder: [
       const SizedBox(height: 12),
-      Raster([feld('Durchmesser außen', 'a', 'cm'), feld('Durchmesser Staubkappe', 'b', 'cm'), feld('Tiefe des Konus', 'h', 'cm'), feld('Dicke der Schallwand davor', 'p', 'cm')], mindestens: 200),
+      Raster([feld(tr('Durchmesser außen'), 'a', 'cm'), feld(tr('Durchmesser Staubkappe'), 'b', 'cm'), feld(tr('Tiefe des Konus'), 'h', 'cm'), feld(tr('Dicke der Schallwand davor'), 'p', 'cm')], mindestens: 200),
       const SizedBox(height: 12),
-      Wertfeld('Volumen vor der Membran', fmt(v, 2), 'L', gross: true),
+      Wertfeld(tr('Volumen vor der Membran'), fmt(v, 2), 'L', gross: true),
     ], knoepfe: [
-      abbrechen(context, geht ? 'Abbrechen' : 'Fertig'),
+      abbrechen(context, geht ? tr('Abbrechen') : tr('Fertig')),
       if (geht)
-        Knopf('Als Vorkammer eintragen', art: Art.haupt, onTap: v == null || v <= 0 ? null : () {
-          final x = a.aendere('Vorkammer ${fmt(v, 2)} L', (d) => d[t]['vtc'] = (v * 100).round() / 100);
+        Knopf(tr('Als Vorkammer eintragen'), art: Art.haupt, onTap: v == null || v <= 0 ? null : () {
+          final x = a.aendere(tr('Vorkammer {0} L', [fmt(v, 2)]), (d) => d[t]['vtc'] = (v * 100).round() / 100);
           if (x != null) return setState(() => fehler = x);
           Navigator.of(context).pop();
-          a.sage('Als Vorkammer eingetragen', rueckgaengig: true);
+          a.sage(tr('Als Vorkammer eingetragen'), rueckgaengig: true);
         }),
     ]);
   }
@@ -257,12 +257,12 @@ class _DreiDDialogState extends State<DreiDDialog> {
   @override
   Widget build(BuildContext context) {
     final a = App.von(context);
-    return Dialograhmen('3D-Bild', breit: true, text: 'Maßstäblich, alle Wege gerade gezogen: vorn nach rechts, hinten nach links. Ziehen oder Pfeiltasten drehen das Bild.', kinder: [
+    return Dialograhmen(tr('3D-Bild'), breit: true, text: tr('Maßstäblich, alle Wege gerade gezogen: vorn nach rechts, hinten nach links. Ziehen oder Pfeiltasten drehen das Bild.'), kinder: [
       const SizedBox(height: 12),
-      Segment(const [(false, 'Rund'), (true, 'Eckig')], _eckig, (v) => setState(() => _eckig = v)),
+      Segment([(false, tr('Rund')), (true, tr('Eckig'))], _eckig, (v) => setState(() => _eckig = v)),
       const SizedBox(height: 12),
       Container(height: m.min(420, MediaQuery.sizeOf(context).height * .52), clipBehavior: Clip.antiAlias, decoration: BoxDecoration(color: F.tief, border: Border.all(color: F.linie), borderRadius: rund(6)), child: DreiD(a.rechner.entwurf(a.entwurf), eckig: _eckig)),
-      Hinweis('Blau sind Kanäle und Hörner, grau Kammern, weiß die Membran. Kammern ohne Tiefe sind als Würfel gezeichnet. Berechnetes Luftvolumen: ${fmt(a.ergebnis.z.volumen, 1)} L.'),
+      Hinweis(tr('Blau sind Kanäle und Hörner, grau Kammern, weiß die Membran. Kammern ohne Tiefe sind als Würfel gezeichnet. Berechnetes Luftvolumen: {0} L.', [fmt(a.ergebnis.z.volumen, 1)])),
     ]);
   }
 }
@@ -272,7 +272,7 @@ class SchaltbildDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = App.von(context);
-    return Dialograhmen('Schaltbild', breit: true, text: 'So hängen Treiber, Kammern, Kanäle und Öffnungen in der Rechnung zusammen. Gleiche Buchstaben sind derselbe Punkt. Portlängen enthalten die Endkorrektur.', kinder: [
+    return Dialograhmen(tr('Schaltbild'), breit: true, text: tr('So hängen Treiber, Kammern, Kanäle und Öffnungen in der Rechnung zusammen. Gleiche Buchstaben sind derselbe Punkt. Portlängen enthalten die Endkorrektur.'), kinder: [
       const SizedBox(height: 12),
       Container(
         padding: const EdgeInsets.all(8),
@@ -289,8 +289,10 @@ enum Ziel {
   glatt('Gleichmäßiger', 'Weniger Welligkeit von 60 bis 150 Hz, Tiefgang bleibt'),
   laut('Lauter', 'Mehr Maximalpegel von 45 bis 120 Hz');
 
-  final String titel, text;
-  const Ziel(this.titel, this.text);
+  final String titelvorlage, textvorlage;
+  const Ziel(this.titelvorlage, this.textvorlage);
+  String get titel => tr(titelvorlage);
+  String get text => tr(textvorlage);
 }
 
 final class Suche {
@@ -355,7 +357,7 @@ class _OptimierDialogState extends State<OptimierDialog> with _Felder {
 
   Future<void> _los() async {
     final v = w('v');
-    if (v == null || v <= 0) return setState(() => fehler = 'Bitte ein Volumen in Litern eingeben.');
+    if (v == null || v <= 0) return setState(() => fehler = tr('Bitte ein Volumen in Litern eingeben.'));
     final s = Suche(App.lese(context).entwurf, _ziel, v), zeit = Stopwatch();
     setState(() {
       _suche = s;
@@ -382,7 +384,7 @@ class _OptimierDialogState extends State<OptimierDialog> with _Felder {
   @override
   Widget build(BuildContext context) {
     final a = App.von(context), s = _suche, fertig = s != null && !_laeuft && fehler == null, neu = fertig ? s.geaendert : const <Regler>[];
-    return Dialograhmen('Optimieren', text: 'Probiert die Regler durch und rechnet jede Variante. Der Treiber bleibt gleich.', fehler: fehler, kinder: [
+    return Dialograhmen(tr('Optimieren'), text: tr('Probiert die Regler durch und rechnet jede Variante. Der Treiber bleibt gleich.'), fehler: fehler, kinder: [
       for (final z in Ziel.values)
         Padding(
           padding: const EdgeInsets.only(top: 6),
@@ -393,22 +395,22 @@ class _OptimierDialogState extends State<OptimierDialog> with _Felder {
               })),
         ),
       const SizedBox(height: 12),
-      Align(alignment: Alignment.centerLeft, child: SizedBox(width: 220, child: feld('Luftvolumen höchstens', 'v', 'L', fertig: _laeuft ? null : _los))),
+      Align(alignment: Alignment.centerLeft, child: SizedBox(width: 220, child: feld(tr('Luftvolumen höchstens'), 'v', 'L', fertig: _laeuft ? null : _los))),
       if (_laeuft) ...[
         const SizedBox(height: 14),
-        Semantics(label: 'Fortschritt', child: ClipRRect(borderRadius: rund(4), child: LinearProgressIndicator(value: s!.n / Suche.schritte, minHeight: 8, color: F.blau, backgroundColor: F.tief))),
+        Semantics(label: tr('Fortschritt'), child: ClipRRect(borderRadius: rund(4), child: LinearProgressIndicator(value: s!.n / Suche.schritte, minHeight: 8, color: F.blau, backgroundColor: F.tief))),
       ],
-      if (fertig && neu.isEmpty) const Hinweis('Nichts Besseres gefunden. Mit mehr Volumen oder einem anderen Ziel geht vielleicht noch etwas.', rand: EdgeInsets.only(top: 14)),
+      if (fertig && neu.isEmpty) Hinweis(tr('Nichts Besseres gefunden. Mit mehr Volumen oder einem anderen Ziel geht vielleicht noch etwas.'), rand: EdgeInsets.only(top: 14)),
       if (neu.isNotEmpty) ..._ergebnis(a, s!, neu),
     ], knoepfe: [
       abbrechen(context),
-      Knopf(fertig ? 'Nochmal suchen' : _laeuft ? 'Sucht …' : 'Suchen', art: neu.isEmpty ? Art.haupt : Art.normal, onTap: _laeuft ? null : _los),
+      Knopf(fertig ? tr('Nochmal suchen') : _laeuft ? tr('Sucht …') : tr('Suchen'), art: neu.isEmpty ? Art.haupt : Art.normal, onTap: _laeuft ? null : _los),
       if (neu.isNotEmpty)
-        Knopf('Übernehmen', art: Art.haupt, onTap: () {
-          final x = a.aendere('Optimiert: ${_ziel.titel}', (d) => _nimmMasse(d, kopie(s!.beste) as Json));
+        Knopf(tr('Übernehmen'), art: Art.haupt, onTap: () {
+          final x = a.aendere(tr('Optimiert: {0}', [_ziel.titel]), (d) => _nimmMasse(d, kopie(s!.beste) as Json));
           if (x != null) return setState(() => fehler = x);
           Navigator.of(context).pop();
-          a.sage('Vorschlag übernommen', rueckgaengig: true);
+          a.sage(tr('Vorschlag übernommen'), rueckgaengig: true);
         }),
     ]);
   }
@@ -429,11 +431,11 @@ class _OptimierDialogState extends State<OptimierDialog> with _Felder {
         child: Kurvenbild([Linie(a.rechner.linien(s.start, r, k).first.$2, const Color(0xFF949499), breite: 1.6), Linie(a.rechner.linien(s.beste, r, k).first.$2, F.blau)], k, r, still: true),
       ),
       const SizedBox(height: 6),
-      zeile('', 'Vorher (grau)', 'Vorschlag (blau)', kopf: true),
-      zeile('Unten bis', w(x.z.f3, 'Hz', 0), w(y.z.f3, 'Hz', 0)),
-      zeile('Welligkeit', w(x.z.welligkeit, 'dB', 1), w(y.z.welligkeit, 'dB', 1)),
-      zeile('Maximal bei 50 Hz', w(x.max50, 'dB', 0), w(y.max50, 'dB', 0)),
-      zeile('Luftvolumen', w(x.z.volumen, 'L', 0), w(y.z.volumen, 'L', 0)),
+      zeile('', tr('Vorher (grau)'), tr('Vorschlag (blau)'), kopf: true),
+      zeile(tr('Unten bis'), w(x.z.f3, 'Hz', 0), w(y.z.f3, 'Hz', 0)),
+      zeile(tr('Welligkeit'), w(x.z.welligkeit, 'dB', 1), w(y.z.welligkeit, 'dB', 1)),
+      zeile(tr('Maximal bei 50 Hz'), w(x.max50, 'dB', 0), w(y.max50, 'dB', 0)),
+      zeile(tr('Luftvolumen'), w(x.z.volumen, 'L', 0), w(y.z.volumen, 'L', 0)),
       for (final q in neu) zeile(q.name, '${knapp(q.wert(s.start))} ${q.einheit}', '${knapp(q.wert(s.beste))} ${q.einheit}'),
     ];
   }

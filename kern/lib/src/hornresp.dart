@@ -31,13 +31,13 @@ Map<String, List<_Feld>> _zerlege(String text) {
     }
     if (zeile.firstMatch(z) case final t?) (out[ab] ??= []).add((t[1]!.trim(), t[2]!.trim()));
   }
-  if (!['HORN', 'TRADITIONAL', 'CHAMBER'].every(out.containsKey)) throw const Fehler('Das ist keine Hornresp-Exportdatei.');
+  if (!['HORN', 'TRADITIONAL', 'CHAMBER'].every(out.containsKey)) throw Fehler(meldung('Das ist keine Hornresp-Exportdatei.'));
   return out;
 }
 
 double _z(Map<String, String> o, String k, [double sonst = 0]) {
   final v = o.containsKey(k) ? double.tryParse(o[k]!) : sonst;
-  if (v == null || !v.isFinite) throw Fehler('Hornresp-Datei: $k = ${pyRepr(o[k])} ist keine Zahl');
+  if (v == null || !v.isFinite) throw Fehler(meldung('Hornresp-Datei: {0} = {1} ist keine Zahl', [k, pyRepr(o[k])]));
   return v;
 }
 
@@ -51,15 +51,15 @@ double _z(Map<String, String> o, String k, [double sonst = 0]) {
   final T = teil('TRADITIONAL'), C = teil('CHAMBER'), X = teil('MAXIMUM'), A = teil('RADIATION,'), S = teil('STATUS');
 
   final (cfg, zv) = R['TRADITIONAL']!.last;
-  if (!_bekannt.contains(cfg)) throw Fehler('Der Aufbau "$cfg" wird noch nicht gelesen. Moeglich: ${_bekannt.join(', ')}');
+  if (!_bekannt.contains(cfg)) throw Fehler(meldung('Der Aufbau "{0}" wird noch nicht gelesen. Moeglich: {1}', [cfg, _bekannt.join(', ')]));
   final anzahl = RegExp(r'^([1-9])([SP]?)$').firstMatch(zv.isEmpty || zv == cfg ? '1' : zv);
-  if (anzahl == null) throw Fehler('Die Treiberanordnung "$zv" wird noch nicht gelesen');
-  for (final k in ['Sd', 'Bl', 'Cms', 'Mmd', 'Re']) if (!(_z(T, k) > 0)) throw Fehler('Hornresp-Datei: Treiberwert $k fehlt oder ist 0');
+  if (anzahl == null) throw Fehler(meldung('Die Treiberanordnung "{0}" wird noch nicht gelesen', [zv]));
+  for (final k in ['Sd', 'Bl', 'Cms', 'Mmd', 'Re']) if (!(_z(T, k) > 0)) throw Fehler(meldung('Hornresp-Datei: Treiberwert {0} fehlt oder ist 0', [k]));
 
   final zu = _z(S, 'Closed Mouth Flag') != 0;
   // Dinge, die das Ergebnis aendern und hier fehlen
   final nein = <String>[
-    if (zu && !(cfg == 'Nd' || cfg.startsWith('OD'))) 'geschlossene Muendung bei dieser Bauform',
+    if (zu && !(cfg == 'Nd' || cfg.startsWith('OD'))) meldung('geschlossene Muendung bei dieser Bauform'),
   ];
   final fuell = teil('ABSORBENT'), fuellung = [for (var i = 1; i < 5; i++) (_z(fuell, 'Fr$i'), _z(fuell, 'Tal$i', 100))];
   final sp = C.keys.where(RegExp(r'^Sp[1-9]$').hasMatch).firstOrNull;
@@ -69,9 +69,9 @@ double _z(Map<String, String> o, String k, [double sonst = 0]) {
       if (cfg.startsWith('CH')) ...['Ap1', 'Lp'] else if (sp != null && cfg == 'Nd') ...[sp, 'Cmp', 'Mmp', 'Rmp'],
     };
     final fremd = [for (final k in C.keys) if (!eigen.contains(k) && _z(C, k) != 0) k]..sort();
-    if (fremd.isNotEmpty) nein.add('Kammerwerte ${fremd.join(', ')}');
+    if (fremd.isNotEmpty) nein.add(meldung('Kammerwerte {0}', [fremd.join(', ')]));
   }
-  if (nein.isNotEmpty) throw Fehler('Diese Datei nutzt etwas, das dieses Programm noch nicht kann: ${nein.join('; ')}');
+  if (nein.isNotEmpty) throw Fehler(meldung('Diese Datei nutzt etwas, das dieses Programm noch nicht kann: {0}', [nein.join('; ')]));
 
   // Hornabschnitte, je vier Zeilen
   final seg = _familie.containsKey(cfg) ? const <_Feld>[] : R['HORN']!, ss = <Json>[], tw = teil('HORN')['T'];
@@ -79,9 +79,9 @@ double _z(Map<String, String> o, String k, [double sonst = 0]) {
   double? a0, vor;
   for (var i = 0; i < seg.length - 3; i += 4) {
     final s1 = double.tryParse(seg[i].$2), s2 = double.tryParse(seg[i + 1].$2), form = seg[i + 2].$1, l = double.tryParse(seg[i + 2].$2);
-    if (s1 == null || s2 == null || l == null) throw const Fehler('Hornresp-Datei: Hornabschnitt nicht lesbar');
+    if (s1 == null || s2 == null || l == null) throw Fehler(meldung('Hornresp-Datei: Hornabschnitt nicht lesbar'));
     if (l <= 0) continue;
-    final k = const {'Con': 'con', 'Exp': 'exp', 'Par': 'par', 'Hyp': 'hyp'}[form] ?? (throw Fehler('Die Hornform "$form" wird noch nicht gelesen'));
+    final k = const {'Con': 'con', 'Exp': 'exp', 'Par': 'par', 'Hyp': 'hyp'}[form] ?? (throw Fehler(meldung('Die Hornform "{0}" wird noch nicht gelesen', [form])));
     final (fr, fa) = fuellung[i ~/ 4];
     final s = <String, dynamic>{'s': s2, 'l': l, 'form': k, if (k == 'hyp') 't': double.tryParse(tw ?? '$hypT') ?? hypT, if (fr != 0) 'fr': fr, if (fr != 0) 'fa': fa};
     if (cfg.startsWith('CH') && i == 12) {
@@ -99,39 +99,39 @@ double _z(Map<String, String> o, String k, [double sonst = 0]) {
   final belegt = !port && vrc > 0 && _z(C, 'Fr') > 0 && _z(C, 'Tal') > 0;
   // ohne Muendung fragt Hornresp nicht nach "masked" und rechnet die Kammer mit Port als Rohr
   final lrc = rohr || belegt || zu && port ? _z(C, 'Lrc') : 0.0;
-  final ang = double.tryParse((A['Ang'] ?? '2.0 x Pi').split('x').first.trim()) ?? (throw Fehler('Abstrahlwinkel "${A['Ang']}" wird nicht gelesen'));
-  if (port && cfg != 'Nd') throw const Fehler('Einen Port der Rueckkammer (Ap, Lpt) gibt es hier nur beim Bassreflex und beim Horn mit Treiber am Hals');
-  if (vtc > 0 && !(const ['Nd', 'CH', 'CH1'].contains(cfg) && ss.isNotEmpty)) throw const Fehler('Vorkammer Vtc wird nur beim Horn mit Treiber am Hals gelesen');
+  final ang = double.tryParse((A['Ang'] ?? '2.0 x Pi').split('x').first.trim()) ?? (throw Fehler(meldung('Abstrahlwinkel "{0}" wird nicht gelesen', [A['Ang']])));
+  if (port && cfg != 'Nd') throw Fehler(meldung('Einen Port der Rueckkammer (Ap, Lpt) gibt es hier nur beim Bassreflex und beim Horn mit Treiber am Hals'));
+  if (vtc > 0 && !(const ['Nd', 'CH', 'CH1'].contains(cfg) && ss.isNotEmpty)) throw Fehler(meldung('Vorkammer Vtc wird nur beim Horn mit Treiber am Hals gelesen'));
   final String typ;
   final Json b;
   if (_familie[cfg] case final t?) {
     typ = t;
     final h = teil('HORN');
     const ql = 7;
-    if ((_z(A, 'QL', 7) - 7).abs() > .005) hin.add('QL ist als 7 gelesen: Damit rechnet Hornresp Bandpaesse immer, egal was in der Datei steht.');
-    if (!h.containsKey('Vc1')) throw Fehler('Die Datei nennt den Aufbau "$cfg", enthaelt aber keine Kammerwerte (Vc1 ...)');
+    if ((_z(A, 'QL', 7) - 7).abs() > .005) hin.add(meldung('QL ist als 7 gelesen: Damit rechnet Hornresp Bandpaesse immer, egal was in der Datei steht.'));
+    if (!h.containsKey('Vc1')) throw Fehler(meldung('Die Datei nennt den Aufbau "{0}", enthaelt aber keine Kammerwerte (Vc1 ...)', [cfg]));
     b = typ == 'bp'
         ? {'vf': _z(h, 'Vc1'), 'vr': _z(h, 'Vc2'), 'np': 1, 'd': m.sqrt(4 * _z(h, 'Ap1') / m.pi), 'lp': _z(h, 'Lp1'), 'ek': .6133, 'ql': ql}
         : {for (final k in typen[typ]!.felder.keys) k: k == 'ql' ? ql : _z(h, '${const {'v': 'Vc', 'a': 'Ap', 'l': 'Lp'}[k[0]]}${k[1]}')};
     if (const ['bpa', 'bpc', 'abc'].contains(typ)) {
-      hin.add('Bei diesem Aufbau rechnet Hornresp selbst widerspruechlich: Pegel und Hub passen dort nicht zu seiner eigenen Impedanz. Dieses Programm weicht deshalb ab.');
+      hin.add(meldung('Bei diesem Aufbau rechnet Hornresp selbst widerspruechlich: Pegel und Hub passen dort nicht zu seiner eigenen Impedanz. Dieses Programm weicht deshalb ab.'));
     }
   } else if (sp != null && cfg == 'Nd' && _z(C, sp) > 0) {
-    if (ss.isNotEmpty || vrc <= 0) throw const Fehler('Passivmembran wird nur im Gehaeuse ohne Horn gelesen');
+    if (ss.isNotEmpty || vrc <= 0) throw Fehler(meldung('Passivmembran wird nur im Gehaeuse ohne Horn gelesen'));
     typ = 'pm';
     b = {'vb': vrc, 'np': int.parse(sp[2]), 'sp': _z(C, sp), 'mmp': _z(C, 'Mmp'), 'mz': _z(teil('PASSIVE'), 'Added Mass'), 'cmp': _z(C, 'Cmp') * 1e3, 'rmp': _z(C, 'Rmp')};
   } else if (cfg.startsWith('CH')) {
-    if (ss.isEmpty || horn2 == null) throw const Fehler('Compound Horn ohne vollstaendige Hoerner wird nicht gelesen');
-    if (lrc != 0) throw const Fehler('Compound Horn: Kammer hinten nur als reines Volumen (rueckkammer "volumen")');
+    if (ss.isEmpty || horn2 == null) throw Fehler(meldung('Compound Horn ohne vollstaendige Hoerner wird nicht gelesen'));
+    if (lrc != 0) throw Fehler(meldung('Compound Horn: Kammer hinten nur als reines Volumen (rueckkammer "volumen")'));
     typ = 'ch';
     b = {'tap': cfg == 'CH1' ? 1 : 0, 'vtc': vtc, 'vrc': vrc, ...horn2, if (vtc > 0 && _z(C, 'Ap1') > 0) 'ap': _z(C, 'Ap1'), if (vtc > 0 && _z(C, 'Ap1') > 0) 'lp': _z(C, 'Lp')};
   } else if (ss.isEmpty) {
-    if (vrc <= 0 || cfg != 'Nd') throw const Fehler('Ohne Horn und ohne Rueckkammer (Schallwand) wird noch nicht gelesen');
+    if (vrc <= 0 || cfg != 'Nd') throw Fehler(meldung('Ohne Horn und ohne Rueckkammer (Schallwand) wird noch nicht gelesen'));
     typ = port ? 'br' : 'closed';
     if (port) {
       // innere Endkorrektur wie Hornresp: 0,1952 pi r, auf den Raumwinkel umgerechnet. Guete QL steckt im Feld Cir
       final cir = _z(A, 'Cir', -170), ql = cir <= -300.5 ? 0.0 : rund((-cir - 100) / 10, 2)!;
-      if (!(ql >= 0 && ql <= 20)) throw const Fehler('Hornresp-Datei: Guete QL nicht lesbar');
+      if (!(ql >= 0 && ql <= 20)) throw Fehler(meldung('Hornresp-Datei: Guete QL nicht lesbar'));
       b = {
         'vb': vrc, 'np': 1, 'd': m.sqrt(4 * _z(C, 'Ap') / m.pi), 'lp': _z(C, 'Lpt'), 'ql': ql, //
         'ek': _z(S, 'End Correction Flag', 1) != 0 ? rund(.1952 * m.pi * m.sqrt(2 / ang), 6) : 0,
@@ -146,12 +146,12 @@ double _z(Map<String, String> o, String k, [double sonst = 0]) {
     typ = 'od';
     b = {'vrc': vrc, 'lrc': lrc, 'tap': const {'OD': 1, 'OD1': 2, 'OD2': 3}[cfg]};
   } else if (cfg.startsWith('TH')) {
-    if (vrc > 0) throw const Fehler('Tapped Horn mit Kammer wird noch nicht gelesen');
+    if (vrc > 0) throw Fehler(meldung('Tapped Horn mit Kammer wird noch nicht gelesen'));
     typ = 'th';
     b = {'tap1': 1, 'tap2': cfg == 'TH1' || ss.length == 3 ? 2 : 3};
   } else {
     final w = R['CHAMBER']!.take(6).toList(), k = [for (final x in w) x.$1];
-    if (k.join(' ') != 'S6 Con S8 Con S9 Con') throw const Fehler('Diese Paraflex-Variante (Form der Abschnitte 5 bis 7) wird noch nicht gelesen');
+    if (k.join(' ') != 'S6 Con S8 Con S9 Con') throw Fehler(meldung('Diese Paraflex-Variante (Form der Abschnitte 5 bis 7) wird noch nicht gelesen'));
     typ = 'ph';
     b = {for (final (i, n) in const ['s6', 'l5', 's8', 'l6', 's9', 'l7'].indexed) n: _z({n: w[i].$2}, n), 'art': int.parse(cfg[2])};
   }
@@ -159,12 +159,12 @@ double _z(Map<String, String> o, String k, [double sonst = 0]) {
   if (zu && (typ == 'horn' || typ == 'od')) b['zu'] = 1;
   if (port && typ == 'horn') b.addAll({'pa': _z(C, 'Ap'), 'pl': _z(C, 'Lpt'), 'pq': 0});
   if (belegt) {
-    if (!const ['closed', 'horn', 'od'].contains(typ)) throw const Fehler('Eine Rueckkammer mit Daemmstoff (Fr, Tal) wird bei dieser Bauform noch nicht gelesen');
+    if (!const ['closed', 'horn', 'od'].contains(typ)) throw Fehler(meldung('Eine Rueckkammer mit Daemmstoff (Fr, Tal) wird bei dieser Bauform noch nicht gelesen'));
     b.addAll({'fr': _z(C, 'Fr'), 'tal': _z(C, 'Tal'), 'lrc': lrc});
-    hin.add('Die belegte Rueckwand rechnet dieses Programm als echte Daemmstoffschicht, Hornresp nur grob und nur ohne "Masked". Oberhalb von 100 Hz koennen die Kurven abweichen.');
+    hin.add(meldung('Die belegte Rueckwand rechnet dieses Programm als echte Daemmstoffschicht, Hornresp nur grob und nur ohne "Masked". Oberhalb von 100 Hz koennen die Kurven abweichen.'));
   }
   if (ss.any((s) => s.containsKey('fr'))) {
-    hin.add('Daemmstoff in Hornabschnitten uebernommen. Hornresp selbst rechnet ihn nur im Loudspeaker Wizard mit eingeschalteter Fuellung.');
+    hin.add(meldung('Daemmstoff in Hornabschnitten uebernommen. Hornresp selbst rechnet ihn nur im Loudspeaker Wizard mit eingeschalteter Fuellung.'));
   }
   double oder(double x, double sonst) => x == 0 ? sonst : x;
   final semi = _z(S, 'Semi-Inductance Model Flag') != 0, daempf = _z(S, 'Damping Model Flag') != 0, V = teil('ADVANCED'), T2 = semi ? V : T;
@@ -185,10 +185,10 @@ double _z(Map<String, String> o, String k, [double sonst = 0]) {
   _leseFilter(teil('ACTIVE'), teil('EQUALISER'), teil('PASSIVE'), teil('OTHER'), R['LE'] ?? const [], d['env'], hin);
   final out = pruefe(d);
   if (vrc > 0 && !belegt && !(zu && port) && (typ == 'horn' || typ == 'od')) {
-    hin.add('Rueckkammer als ${rohr ? 'rohr' : 'volumen'} gelesen. Die Hornresp-Datei sagt nicht, welche Einstellung (masked/unmasked) aktiv war.');
+    hin.add(meldung('Rueckkammer als {0} gelesen. Die Hornresp-Datei sagt nicht, welche Einstellung (masked/unmasked) aktiv war.', [rohr ? meldung('rohr') : meldung('volumen')]));
   }
-  for (final k in ['Xmax', 'Pmax', 'Vamp']) if (_z(X, k) == 0) hin.add('$k fehlt in der Datei, Standardwert genommen. Maximalpegel nicht belastbar.');
-  if (!endstufe) hin.add('Verstaerkergrenzen Pamp und Iamp aus der Datei werden nicht uebernommen.');
+  for (final k in ['Xmax', 'Pmax', 'Vamp']) if (_z(X, k) == 0) hin.add(meldung('{0} fehlt in der Datei, Standardwert genommen. Maximalpegel nicht belastbar.', [k]));
+  if (!endstufe) hin.add(meldung('Verstaerkergrenzen Pamp und Iamp aus der Datei werden nicht uebernommen.'));
   return (entwurf: out, hinweise: hin);
 }
 
@@ -208,13 +208,13 @@ void _leseFilter(Map<String, String> A, Map<String, String> E, Map<String, Strin
     if (aktiv && !schalter) continue;
     final a = _filterArt[ali - 1], n = a == 'q' ? (ali == 5 ? 4 : 2) : z(A, '${_filterFeld[a]} $w Pass Order', 2).round();
     if (!filterArten[a]!.$2.contains(n)) {
-      hin.add('Den $wort aus der Datei gibt es hier nicht, er fehlt im Entwurf.');
+      hin.add(meldung('Den {0} aus der Datei gibt es hier nicht, er fehlt im Entwurf.', [meldung(wort)]));
       continue;
     }
     if (a == 'be') f = rund(k == 'lp' ? f * besselFaktor(n) : f / besselFaktor(n), 4)!;
     F[k] = {'f': f, 'art': a, 'n': n, 'q': a == 'q' ? z(A, '${n == 4 ? '4th' : '2nd'} Order $w Pass Q', .5) : .71};
   }
-  if (da && aktiv && !schalter) hin.add('Hoch- und Tiefpass sind in der Datei ausgeschaltet und nicht uebernommen.');
+  if (da && aktiv && !schalter) hin.add(meldung('Hoch- und Tiefpass sind in der Datei ausgeschaltet und nicht uebernommen.'));
   for (var i = 1; i <= 6; i++) {
     final t = z(E, 'Band $i Type', -1), f = z(E, 'Band $i Frequency'), g = z(E, 'Band $i Gain'), q = z(E, 'Band $i Q Factor', 1);
     final name = _eqArt.entries.where((e) => e.value == t).firstOrNull?.key;
@@ -222,14 +222,14 @@ void _leseFilter(Map<String, String> A, Map<String, String> E, Map<String, Strin
   }
   if (filterWirkt(F)) {
     env['filter'] = F;
-    if (!aktiv) hin.add('Die aktiven Filter sind in der Datei ausgeschaltet, hier auch.');
+    if (!aktiv) hin.add(meldung('Die aktiven Filter sind in der Datei ausgeschaltet, hier auch.'));
   }
   final teile = [
     for (var i = 1; i <= 4; i++)
       {'wo': i.isOdd ? 's' : 'p', 'innen': P['Series / Parallel $i'] == 'P' ? 'p' : 'r', 'r': z(P, 'Passive R$i'), 'l': z(P, 'Passive L$i'), 'c': z(P, 'Passive C$i')},
   ].where((e) => ['r', 'l', 'c'].any((k) => (e[k] as double) > 0)).toList();
-  if (teile.isNotEmpty) art == 3 ? env['passiv'] = teile : hin.add('Die passive Weiche ist in der Datei ausgeschaltet und nicht uebernommen.');
-  if (lc.any((x) => (double.tryParse(x.$2) ?? 0) != 0)) hin.add('Die Weiche nach Le Cleac\'h ist nicht uebernommen. Trag ihre Bauteile als env.passiv ein.');
+  if (teile.isNotEmpty) art == 3 ? env['passiv'] = teile : hin.add(meldung('Die passive Weiche ist in der Datei ausgeschaltet und nicht uebernommen.'));
+  if (lc.any((x) => (double.tryParse(x.$2) ?? 0) != 0)) hin.add(meldung('Die Weiche nach Le Cleac\'h ist nicht uebernommen. Trag ihre Bauteile als env.passiv ein.'));
 }
 
 /// Zahl ohne ueberfluessige Nullen, hoechstens [n] Stellen.
@@ -350,13 +350,13 @@ double? grenzfrequenz(double s1, double s2, double cm, String form, {double t = 
   Never stop(String x) => throw Fehler(x);
   final fam = {for (final e in _familie.entries) e.value: e.key};
   final n = zahl(D, 'n').toInt(), seriell = D['wiring'] == 'seriell', ang = raumwinkel(d);
-  if (t == 'pf') stop('Die vereinfachte Paraflex gibt es in Hornresp nicht. Nimm dafuer die Bauform ph (PH1 bis PH4).');
-  if (n > 9) stop('Hornresp nimmt hoechstens 9 Treiber.');
+  if (t == 'pf') stop(meldung('Die vereinfachte Paraflex gibt es in Hornresp nicht. Nimm dafuer die Bauform ph (PH1 bis PH4).'));
+  if (n > 9) stop(meldung('Hornresp nimmt hoechstens 9 Treiber.'));
   List<Json> kette(String li, String an) {
     final out = <Json>[];
     num a = b[an] ?? 0;
     for (final s in (b[li] ?? const []) as List) {
-      if (s['form'] == 'tra' || s['form'] == 'os') stop('Traktrix und OS-Waveguide lassen sich nicht in eine Hornresp-Datei schreiben. Nimm dafuer eine andere Form.');
+      if (s['form'] == 'tra' || s['form'] == 'os') stop(meldung('Traktrix und OS-Waveguide lassen sich nicht in eine Hornresp-Datei schreiben. Nimm dafuer eine andere Form.'));
       out.add({...s as Json, 'a': s['von'] ?? a});
       a = s['s'];
     }
@@ -364,17 +364,17 @@ double? grenzfrequenz(double s1, double s2, double cm, String form, {double t = 
   }
 
   final seg = kette('segs', 'a0'), seg2 = kette('segs2', 'a5'), hoechstens = t == 'ch' ? 3 : 4;
-  if (seg.length > hoechstens) stop('Hornresp nimmt hier hoechstens $hoechstens Abschnitte, dieser Entwurf hat ${seg.length}.');
-  if (seg2.length > 1) stop('Hornresp nimmt beim hinteren Horn nur einen Abschnitt.');
+  if (seg.length > hoechstens) stop(meldung('Hornresp nimmt hier hoechstens {0} Abschnitte, dieser Entwurf hat {1}.', [hoechstens, seg.length]));
+  if (seg2.length > 1) stop(meldung('Hornresp nimmt beim hinteren Horn nur einen Abschnitt.'));
   final hyp = [for (final s in [...seg, ...seg2]) if (s['form'] == 'hyp') zahl(s, 't', hypT)];
-  if (hyp.isNotEmpty && (seg.length > 1 || t == 'ch')) stop('Hornresp nimmt die Hyperbelform nur fuer ein Horn aus einem einzigen Abschnitt.');
+  if (hyp.isNotEmpty && (seg.length > 1 || t == 'ch')) stop(meldung('Hornresp nimmt die Hyperbelform nur fuer ein Horn aus einem einzigen Abschnitt.'));
   final tap = w('tap').toInt();
   String tapped() {
-    if (w('tap1') != 1) stop('In Hornresp sitzt der Treiber beim Tapped Horn vorn immer nach Abschnitt 1.');
+    if (w('tap1') != 1) stop(meldung('In Hornresp sitzt der Treiber beim Tapped Horn vorn immer nach Abschnitt 1.'));
     return switch ((w('tap2').toInt(), seg.length)) {
       (2, 3) || (3, 4) => 'TH',
       (2, 4) => 'TH1',
-      _ => stop('Diese Aufteilung kennt Hornresp nicht. Noetig sind 3 oder 4 Abschnitte, der Treiber hinten vor dem letzten.'),
+      _ => stop(meldung('Diese Aufteilung kennt Hornresp nicht. Noetig sind 3 oder 4 Abschnitte, der Treiber hinten vor dem letzten.')),
     };
   }
 
@@ -383,13 +383,13 @@ double? grenzfrequenz(double s1, double s2, double cm, String form, {double t = 
         'od' => const ['', 'OD', 'OD1', 'OD2'][tap],
         'th' => tapped(),
         'ph' => 'PH${b['art']}',
-        'ch' => tap > 1 ? stop('Hornresp kennt den Treiber beim Compound Horn nur am Hals oder nach Abschnitt 1.') : (tap == 1 ? 'CH1' : 'CH'),
+        'ch' => tap > 1 ? stop(meldung('Hornresp kennt den Treiber beim Compound Horn nur am Hals oder nach Abschnitt 1.')) : (tap == 1 ? 'CH1' : 'CH'),
         _ => 'Nd',
       };
   double drv(String k) => zahl(D, k);
   var W = {for (final k in ['re', 'le', 'leb', 'ke', 'rss', 'bl', 'mmd', 'cms', 'rms', 'ams', 'sd', 'pe', 'xmax']) k: drv(k)};
   if (cfg != 'Nd' && n > 1) {
-    note.add('Mehrere Treiber sind als ein gleichwertiger Treiber eingetragen.');
+    note.add(meldung('Mehrere Treiber sind als ein gleichwertiger Treiber eingetragen.'));
     final el = seriell ? n.toDouble() : 1 / n;
     W = {
       ...W, for (final k in ['re', 'le', 'leb', 'ke', 'rss']) k: drv(k) * el, 'bl': drv('bl') * (seriell ? n : 1), //
@@ -405,7 +405,7 @@ double? grenzfrequenz(double s1, double s2, double cm, String form, {double t = 
   double quer(double v, [double l = 0]) => l > 0 ? l : m.pow(v * 1000, 1 / 3).toDouble();
   final schicht = w('fr') > 0 && w('tal') > 0;
   void ohneDaemmung([bool port = false]) {
-    if (w('fill') > 0 || w('fr') > 0 && (port || !schicht)) note.add('Daemmung der Kammer ist nicht enthalten.');
+    if (w('fill') > 0 || w('fr') > 0 && (port || !schicht)) note.add(meldung('Daemmung der Kammer ist nicht enthalten.'));
   }
 
   List<(String, Object)> kam(int i, double v, [double? ap, double? lp]) =>
@@ -413,12 +413,12 @@ double? grenzfrequenz(double s1, double s2, double cm, String form, {double t = 
   final flaeche = w('np') * m.pi * w('d') * w('d') / 4, H = <(String, Object)>[], K = <(String, Object)>[];
   final vtc = [('Vtc', _n2(w('vtc') * 1000)), ('Atc', _n2(w('vtc') > 0 ? (w('atc') > 0 ? w('atc') : drv('sd') * n) : 0))];
   void portHinweis(double ek) {
-    if (w('np') > 1) note.add('Die Ports sind zu einem gleich grossen zusammengefasst.');
-    if ((w('ek') - ek).abs() > .01) note.add('Hornresp rechnet mit seiner eigenen Endkorrektur des Ports.');
+    if (w('np') > 1) note.add(meldung('Die Ports sind zu einem gleich grossen zusammengefasst.'));
+    if ((w('ek') - ek).abs() > .01) note.add(meldung('Hornresp rechnet mit seiner eigenen Endkorrektur des Ports.'));
   }
 
   List<(String, Object)> belag() {
-    if (schicht) note.add('Die belegte Rueckwand rechnet Hornresp nur grob und nur ohne "Masked".');
+    if (schicht) note.add(meldung('Die belegte Rueckwand rechnet Hornresp nur grob und nur ohne "Masked".'));
     return [('Fr', _n2(schicht ? w('fr') : 0)), ('Tal', _n2(schicht ? w('tal') : 0))];
   }
 
@@ -470,12 +470,12 @@ double? grenzfrequenz(double s1, double s2, double cm, String form, {double t = 
         K.addAll([('S6', _n2(w('s6'))), ('Con', _n2(w('l5'))), ('S8', _n2(w('s8'))), ('Con', _n2(w('l6'))), ('S9', _n2(w('s9'))), ('Con', _n2(w('l7')))]);
       default:
         final v = rueckOffen(b) ? 0.0 : w('vrc'), port = v > 0 && w('pa') > 0;
-        if (v == 0 && w('vrc') > 0) note.add('Die Rueckkammer fehlt in der Datei, bei geschlossener Muendung strahlt die Rueckseite frei.');
+        if (v == 0 && w('vrc') > 0) note.add(meldung('Die Rueckkammer fehlt in der Datei, bei geschlossener Muendung strahlt die Rueckseite frei.'));
         K.addAll([('Vrc', _n2(v)), ('Lrc', _n2(v > 0 ? quer(v, w('lrc')) : 0))]);
         if (port) {
           K.addAll([('Ap', _n2(w('pa'))), ('Lpt', _n2(zahl(b, 'pl', 20)))]);
           cir = '-301.00';
-          if (w('pq') > 0) note.add('Hornresp rechnet das Horn mit Port ohne Undichtigkeit.');
+          if (w('pq') > 0) note.add(meldung('Hornresp rechnet das Horn mit Port ohne Undichtigkeit.'));
         } else {
           K.addAll(v > 0 ? belag() : const [('Fr', '0.00'), ('Tal', '0.00')]);
         }
@@ -486,13 +486,13 @@ double? grenzfrequenz(double s1, double s2, double cm, String form, {double t = 
   final (filter, filterTyp, filterIndex) = _schreibeFilter(E, (x) {
     if (!note.contains(x)) note.add(x);
   });
-  if (zahl(E, 'raumf') > 0) note.add('Der Raum ist nicht enthalten.');
-  if (zahl(E, 'weg') != 0) note.add('Der Mehrweg der Oeffnungen zum Hoerer (weg) ist nicht enthalten.');
-  if ((zahl(E, 'c') - hornrespC).abs() > .05) note.add('Hornresp rechnet ab Werk mit 344 m/s.');
-  if (fam.containsKey(t) && (w('ql') - 7).abs() > .005) note.add('Hornresp rechnet Bandpaesse immer mit der Undichtigkeit QL 7, das glaettet schmale Spitzen.');
-  if (t == 'br' && w('ql') > 20) note.add('QL ueber 20 kennt die Datei nicht, geschrieben ist eine dichte Box.');
-  if (zahl(E, 'boxen', 1) > 1) note.add('Mehrere Boxen sind ueber den Raumwinkel eingerechnet.');
-  if ([...seg, ...seg2].any((s) => zahl(s, 'fr') > 0 && zahl(s, 'fa', 100) < 0)) note.add('Pruefe die Fuellung, der negative Anteil heisst vom Ende her.');
+  if (zahl(E, 'raumf') > 0) note.add(meldung('Der Raum ist nicht enthalten.'));
+  if (zahl(E, 'weg') != 0) note.add(meldung('Der Mehrweg der Oeffnungen zum Hoerer (weg) ist nicht enthalten.'));
+  if ((zahl(E, 'c') - hornrespC).abs() > .05) note.add(meldung('Hornresp rechnet ab Werk mit 344 m/s.'));
+  if (fam.containsKey(t) && (w('ql') - 7).abs() > .005) note.add(meldung('Hornresp rechnet Bandpaesse immer mit der Undichtigkeit QL 7, das glaettet schmale Spitzen.'));
+  if (t == 'br' && w('ql') > 20) note.add(meldung('QL ueber 20 kennt die Datei nicht, geschrieben ist eine dichte Box.'));
+  if (zahl(E, 'boxen', 1) > 1) note.add(meldung('Mehrere Boxen sind ueber den Raumwinkel eingerechnet.'));
+  if ([...seg, ...seg2].any((s) => zahl(s, 'fr') > 0 && zahl(s, 'fa', 100) < 0)) note.add(meldung('Pruefe die Fuellung, der negative Anteil heisst vom Ende her.'));
   const um = {'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'Ä': 'Ae', 'Ö': 'Oe', 'Ü': 'Ue', 'ß': 'ss'};
   z.addAll(['Comment = ${kuerze((d['name'] as String).replaceAllMapped(RegExp(r'[^\x20-\x7e]'), (x) => um[x[0]] ?? ' '), 45)}', '']);
   final fta = cfg.startsWith('OD') || cfg.startsWith('PH') || cfg.startsWith('CH');
