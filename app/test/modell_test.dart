@@ -76,7 +76,7 @@ void main() {
     expect(fmt(-3.25), '−3,3');
     expect(lies('−3,5'), -3.5);
     expect(lies('abc'), isNull);
-    expect(deutsch('Muendung groesser, ausserhalb, Quelle, neue Hoerner, Frequenz, aktuell, Daemmstoff fuellt'), 'Mündung größer, außerhalb, Quelle, neue Hörner, Frequenz, aktuell, Dämmstoff füllt');
+    expect(deutscheMeldung('Muendung groesser, ausserhalb, Quelle, neue Hoerner, Frequenz, aktuell, Daemmstoff fuellt'), 'Mündung größer, außerhalb, Quelle, neue Hörner, Frequenz, aktuell, Dämmstoff füllt');
     expect(leseKurve('* x\n20  78,5\n25  83,1\n31,5  88,0'), [[20, 78.5], [25, 83.1], [31.5, 88]]);
     expect(() => leseKurve('abc'), throwsA(isA<Fehler>()));
   });

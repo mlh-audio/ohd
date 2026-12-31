@@ -2,7 +2,7 @@
 
 Rechnet Basshörner und Lautsprechergehäuse, bevor du sie baust. Freie App für Windows und Mac, Teil der Open Speaker Tools.
 
-*English: a free 1D simulator for bass horns and loudspeaker enclosures (Windows, macOS). It reads and writes Hornresp files. The app and the documentation are in German for now.*
+*English: [README.en.md](README.en.md). The app is available in English and German.*
 
 ![Entwurfsseite mit Pegelkurve](docs/bilder/entwurf.png)
 
@@ -12,6 +12,7 @@ Rechnet Basshörner und Lautsprechergehäuse, bevor du sie baust. Freie App für
 - Pegel, Maximalpegel, Impedanz, Auslenkung, Luftgeschwindigkeit, Gruppenlaufzeit und mehr
 - Filter, passive Weiche, Dämmstoff, mehrere Treiber und Boxen
 - Maße automatisch optimieren und Entwürfe vergleichen
+- Oberfläche auf Deutsch und Englisch, [weitere Sprachen](docs/SPRACHEN.md) lassen sich ergänzen
 - Treiberdatenbank mit Datenblattwerten und Quelle
 - Hornresp-Dateien lesen und schreiben, Export als FRD, ZMA, CSV und AKABAK-Skript
 
@@ -23,6 +24,7 @@ Laden und Installieren: [Anleitung](docs/ANLEITUNG.md). Fertige Pakete liegen un
 
 ## Mitmachen
 
+- Sprache ergänzen: [docs/SPRACHEN.md](docs/SPRACHEN.md), ohne Programmieren
 - Treiber ergänzen: [docs/TREIBER.md](docs/TREIBER.md)
 - Fehler und Wünsche: [Issues](https://github.com/mlh-audio/open-horn-designer/issues)
 
@@ -32,7 +34,7 @@ Laden und Installieren: [Anleitung](docs/ANLEITUNG.md). Fertige Pakete liegen un
 |---|---|
 | [`app`](app/README.md) | die Oberfläche (Flutter) |
 | [`kern`](kern/README.md) | Rechenkern, Befehlszeile `ohd` und MCP-Server (Dart) |
-| `docs` | Anleitung, Treiber ergänzen, fremde Bestandteile |
+| `docs` | Anleitung (deutsch und englisch), Sprachen und Treiber ergänzen, fremde Bestandteile |
 
 Selbst bauen: siehe [app/README.md](app/README.md).
 

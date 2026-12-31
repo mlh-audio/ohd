@@ -1,5 +1,8 @@
 /// Beschriftungen und Grenzen der Bedienoberflaeche: Bauformen, Erklaersaetze, Eingabefelder.
+/// Die Texte stehen hier deutsch und werden erst beim Anzeigen mit [tr] uebersetzt.
 library;
+
+import 'sprache.dart';
 
 /// Ein Eingabefeld: Kuerzel, Name, Pfad im Entwurf, Einheit, Nachkommastellen, kleinster und groesster Wert.
 typedef Wert = ({String kurz, String name, String pfad, String einheit, int stellen, double min, double max});
@@ -26,6 +29,9 @@ const bauformen = <String, String>{
   'ch': 'Compound Horn',
   'ph': 'Paraflex PH1 bis PH4',
 };
+
+/// Name der Bauform in der aktiven Sprache.
+String formName(String typ) => tr(bauformen[typ]!);
 
 /// So viele stehen direkt in der Leiste, der Rest unter "Weitere".
 const hauptformen = 7;

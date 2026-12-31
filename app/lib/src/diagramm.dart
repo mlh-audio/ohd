@@ -136,7 +136,7 @@ class Kurvenbild extends StatelessWidget {
   final bool vergleich, still;
   const Kurvenbild(this.linien, this.ansicht, this.bereich, {super.key, this.xmax, this.f3, this.grenze, this.glaettung = 0, this.vergleich = false, this.still = false});
   @override
-  Widget build(BuildContext context) => _Zeigerfeld((z) => _Kurvenmaler(this, z), '${ansichten[ansicht]!.name} über der Frequenz', still: still);
+  Widget build(BuildContext context) => _Zeigerfeld((z) => _Kurvenmaler(this, z), tr('{0} über der Frequenz', [ansichten[ansicht]!.name]), still: still);
 }
 
 class _Kurvenmaler extends CustomPainter {
@@ -232,11 +232,11 @@ class _Kurvenmaler extends CustomPainter {
     c.restore();
 
     // Kopfstreifen
-    final kopf = a.achse + (b.glaettung > 0 && dB ? ', 1/${b.glaettung} Okt.' : ''), kopfEnde = 6 + _breite(kopf) + 10;
+    final kopf = a.achse + (b.glaettung > 0 && dB ? tr(', 1/{0} Okt.', [b.glaettung]) : ''), kopfEnde = 6 + _breite(kopf) + 10;
     void Function()? marke;
     var markeEnde = 0.0;
     if (b.ansicht == 'x' && b.xmax != null && b.xmax! <= hi) {
-      final s = 'Xmax ${fmt(b.xmax, 1)} mm';
+      final s = tr('Xmax {0} mm', [fmt(b.xmax, 1)]);
       markeEnde = kopfEnde + 18 + _breite(s);
       marke = () {
         _strecke(c, kopfEnde, 17, kopfEnde + 12, 17, _strich(F.gelb), luecke: (5, 2));
@@ -244,7 +244,7 @@ class _Kurvenmaler extends CustomPainter {
       };
     }
     if (f3 != null) {
-      final x = X(f3), s = '−3 dB bei ${fmt(f3, 0)} Hz', w = _breite(s, fett), y = haupt.isEmpty ? null : _wert(haupt.last.p, f3), x0 = m.max(kopfEnde, m.min(rechts - w, x - w / 2));
+      final x = X(f3), s = tr('−3 dB bei {0} Hz', [fmt(f3, 0)]), w = _breite(s, fett), y = haupt.isEmpty ? null : _wert(haupt.last.p, f3), x0 = m.max(kopfEnde, m.min(rechts - w, x - w / 2));
       _strecke(c, x, _t, x, unten, _strich(F.t2), luecke: (3, 4));
       if (y != null) {
         c.drawCircle(Offset(x, Y(klemm(y))), 3.5, Paint()..color = _tinte);
@@ -258,7 +258,7 @@ class _Kurvenmaler extends CustomPainter {
     }
     // Was begrenzt den Maximalpegel: eigene Spur unter dem Raster
     if (lim != null) {
-      const farben = [F.gelb, F.waerme, F.grau], namen = ['Hub', 'Wärme', 'Endstufe'];
+      final farben = [F.gelb, F.waerme, F.grau], namen = [tr('Hub'), tr('Wärme'), tr('Endstufe')];
       final (f, g) = lim;
       for (var i = 0; i < f.length;) {
         var j = i;
@@ -311,7 +311,7 @@ class Zeitbild extends StatelessWidget {
   final ({List<double> t, List<double> impuls, List<double> sprung}) q;
   const Zeitbild(this.q, {super.key});
   @override
-  Widget build(BuildContext context) => _Zeigerfeld((z) => _Zeitmaler(q, z), 'Impuls- und Sprungantwort über der Zeit');
+  Widget build(BuildContext context) => _Zeigerfeld((z) => _Zeitmaler(q, z), tr('Impuls- und Sprungantwort über der Zeit'));
 }
 
 class _Zeitmaler extends CustomPainter {
@@ -353,12 +353,12 @@ class _Zeitmaler extends CustomPainter {
     c.restore();
     final h = zeiger.value?.dx;
     if (h == null || h < _l || h > rechts) {
-      _text(c, 'Antwort in % vom Höchstwert', 6, 21);
+      _text(c, tr('Antwort in % vom Höchstwert'), 6, 21);
       return;
     }
     final t = t0 + (h - _l) / (rechts - _l) * (t1 - t0), i = q.t.indexWhere((x) => x >= t);
     if (i < 0) return;
-    _text(c, '${fmt(t, 1)} ms: Impuls ${fmt(q.impuls[i], 0)} %, Sprung ${fmt(q.sprung[i], 0)} %', 6, 21, farbe: F.t1, staerke: fett);
+    _text(c, tr('{0} ms: Impuls {1} %, Sprung {2} %', [fmt(t, 1), fmt(q.impuls[i], 0), fmt(q.sprung[i], 0)]), 6, 21, farbe: F.t1, staerke: fett);
     c.drawLine(Offset(h, _t), Offset(h, unten), _strich(F.t1.withValues(alpha: .55)));
   }
 }
@@ -458,7 +458,7 @@ class Wegbild extends StatelessWidget {
   final List<List<(double, double, int)>> verlaeufe;
   const Wegbild(this.verlaeufe, {super.key});
   @override
-  Widget build(BuildContext context) => Semantics(label: 'Fläche über dem Weg', image: true, child: CustomPaint(size: Size.infinite, painter: _Wegmaler(verlaeufe)));
+  Widget build(BuildContext context) => Semantics(label: tr('Fläche über dem Weg'), image: true, child: CustomPaint(size: Size.infinite, painter: _Wegmaler(verlaeufe)));
 }
 
 class _Wegmaler extends CustomPainter {
@@ -477,7 +477,7 @@ class _Wegmaler extends CustomPainter {
       _text(c, fmt(y, 0), 48, Y(y) + 4, an: _An.rechts);
     }
     for (var x = 0.0; x <= xm * 1.001; x += sx) _text(c, fmt(x, 0), X(x), H - 7, an: _An.mitte);
-    _text(c, 'Fläche in cm² über dem Weg in cm', 6, 16);
+    _text(c, tr('Fläche in cm² über dem Weg in cm'), 6, 16);
     for (final (i, l) in v.indexed) c.drawPath(Path()..addPolygon([for (final p in l) Offset(X(p.$1), Y(p.$2))], false), _strich(kurvenFarben[i], 2));
   }
 }

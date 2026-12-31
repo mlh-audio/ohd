@@ -41,7 +41,7 @@ bool gleich(dynamic a, dynamic b) {
   return a == b;
 }
 
-Never _typFehlt(Object? typ) => throw Fehler('Typ "${pyStr(typ)}" gibt es nicht. Moeglich: ${typen.keys.join(', ')}');
+Never _typFehlt(Object? typ) => throw Fehler(meldung('Typ "{0}" gibt es nicht. Moeglich: {1}', [pyStr(typ), typen.keys.join(', ')]));
 
 List<dynamic> standardSegs(List<(num, num, String)> l) => [for (final (s, w, f) in l) <String, dynamic>{'s': s, 'l': w, 'form': f}];
 
@@ -105,20 +105,20 @@ void _setzeVirtuell(Json d, String pfad, double wert) {
   final [typ, k] = pfad.split('.');
   final b = d[typ] as Map;
   if (k == 'fb') {
-    if (wert <= 0) throw const Fehler('Abstimmung muss groesser als 0 Hz sein');
+    if (wert <= 0) throw Fehler(meldung('Abstimmung muss groesser als 0 Hz sein'));
     final v = portKammer(d), lp = portlaenge(d, wert);
     if (lp < .5) {
-      throw Fehler('${g6(wert)} Hz geht mit ${b['np']} x ${g6(b['d'] as num)} cm Port in ${g6(v)} L nicht: der Port waere kuerzer als 0,5 cm. Groesserer Port oder kleinere Abstimmung.');
+      throw Fehler(meldung('{0} Hz geht mit {1} x {2} cm Port in {3} L nicht: der Port waere kuerzer als 0,5 cm. Groesserer Port oder kleinere Abstimmung.', [g6(wert), b['np'], g6(b['d'] as num), g6(v)]));
     }
     b['lp'] = lp;
   } else if (wert <= 0) {
-    throw Fehler('$pfad muss groesser als 0 sein');
+    throw Fehler(meldung('{0} muss groesser als 0 sein', [pfad]));
   } else if (k == 'laenge') {
     final segs = b['segs'] as List, q = wert / segs.fold<num>(0, (a, s) => a + (s['l'] as num));
     for (final s in segs) s['l'] = s['l'] * q;
   } else {
     final segs = b['segs'] as List, a0 = b['a0'] as num, e = segs.last['s'] as num;
-    if ((e / a0 - 1).abs() < 1e-9) throw const Fehler('Mundflaeche skalieren geht nur, wenn Anfang und Ende verschieden sind. Setze die Abschnitte einzeln.');
+    if ((e / a0 - 1).abs() < 1e-9) throw Fehler(meldung('Mundflaeche skalieren geht nur, wenn Anfang und Ende verschieden sind. Setze die Abschnitte einzeln.'));
     final q = m.log(wert / a0) / m.log(e / a0);
     for (final s in segs) {
       s['s'] = a0 * m.pow(s['s'] / a0, q);
@@ -135,13 +135,13 @@ Json setze(Json d0, Map<String, dynamic>? werte) {
   final spaeter = <(String, double)>[];
   for (final MapEntry(key: pfad, value: w) in werte.entries) {
     final teile = pfad.split('.');
-    if (typen.containsKey(teile[0]) && teile[0] != d['type']) throw Fehler('"$pfad" passt nicht: der Entwurf ist vom Typ ${d['type']}', feldFehlt: true);
+    if (typen.containsKey(teile[0]) && teile[0] != d['type']) throw Fehler(meldung('"{0}" passt nicht: der Entwurf ist vom Typ {1}', [pfad, d['type']]), feldFehlt: true);
     if (virtuell.containsKey(pfad)) {
-      if (w is! num || !w.isFinite) throw Fehler('$pfad ist keine Zahl: ${pyRepr(w)}');
+      if (w is! num || !w.isFinite) throw Fehler(meldung('{0} ist keine Zahl: {1}', [pfad, pyRepr(w)]));
       spaeter.add((pfad, w.toDouble()));
       continue;
     }
-    Never gibtsNicht() => throw Fehler('Feld "$pfad" gibt es in diesem Entwurf nicht. Felder zeigt der Befehl "typen".', feldFehlt: true);
+    Never gibtsNicht() => throw Fehler(meldung('Feld "{0}" gibt es in diesem Entwurf nicht. Felder zeigt der Befehl "typen".', [pfad]), feldFehlt: true);
     int stelle(List l, String k) {
       var i = int.tryParse(k) ?? gibtsNicht();
       if (i < 0) i += l.length;
@@ -175,11 +175,11 @@ Json setze(Json d0, Map<String, dynamic>? werte) {
 
 num _feld(Map o, String k, Feld s, String wo) {
   final v = o.containsKey(k) ? o[k] : s.standard;
-  if (v == null) throw Fehler('$wo.$k (${s.name}) fehlt');
-  if (v is! num || !v.isFinite) throw Fehler('$wo.$k ist keine Zahl: ${pyRepr(v)}');
-  if (!(s.min <= v && v <= s.max)) throw Fehler('$wo.$k = ${g6(v)} ${s.einheit} liegt ausserhalb von ${g6(s.min)} bis ${g6(s.max)}');
+  if (v == null) throw Fehler(meldung('{0}.{1} ({2}) fehlt', [wo, k, meldung(s.name)]));
+  if (v is! num || !v.isFinite) throw Fehler(meldung('{0}.{1} ist keine Zahl: {2}', [wo, k, pyRepr(v)]));
+  if (!(s.min <= v && v <= s.max)) throw Fehler(meldung('{0}.{1} = {2} {3} liegt ausserhalb von {4} bis {5}', [wo, k, g6(v), s.einheit, g6(s.min), g6(s.max)]));
   if (ganz.contains(k)) {
-    if (v != v.truncateToDouble()) throw Fehler('$wo.$k muss ganzzahlig sein');
+    if (v != v.truncateToDouble()) throw Fehler(meldung('{0}.{1} muss ganzzahlig sein', [wo, k]));
     return v.toInt();
   }
   return v;
@@ -187,35 +187,35 @@ num _feld(Map o, String k, Feld s, String wo) {
 
 void _fremd(Map o, Set<String> erlaubt, String wo) {
   final f = [for (final k in o.keys) if (!erlaubt.contains(k)) '$k']..sort();
-  if (f.isNotEmpty) throw Fehler('Unbekannte Felder in $wo: ${f.join(', ')}');
+  if (f.isNotEmpty) throw Fehler(meldung('Unbekannte Felder in {0}: {1}', [wo, f.join(', ')]));
 }
 
 int _schalter(Object? v, String wo) => switch (v) {
       true => 1,
       false => 0,
       num() when v == 0 || v == 1 => v.toInt(),
-      _ => throw Fehler('$wo muss 0 oder 1 sein'),
+      _ => throw Fehler(meldung('{0} muss 0 oder 1 sein', [wo])),
     };
 
 Json _pruefeFilter(Object? x) {
   const wo = 'env.filter';
-  if (x is! Map) throw const Fehler('$wo muss ein JSON-Objekt sein');
+  if (x is! Map) throw Fehler(meldung('{0} muss ein JSON-Objekt sein', [wo]));
   _fremd(x, {'an', 'hp', 'lp', 'eq', 'lt', 'gain'}, wo);
   final std = neuerFilter();
   Json pass(String k) {
     final p = x[k] ?? std[k];
-    if (p is! Map) throw Fehler('$wo.$k muss ein JSON-Objekt sein');
+    if (p is! Map) throw Fehler(meldung('{0}.{1} muss ein JSON-Objekt sein', [wo, k]));
     _fremd(p, {...passFelder.keys, 'art'}, '$wo.$k');
     final art = p['art'] ?? std[k]['art'];
-    if (!filterArten.containsKey(art)) throw Fehler('$wo.$k.art: moeglich sind ${filterArten.keys.join(', ')}');
+    if (!filterArten.containsKey(art)) throw Fehler(meldung('{0}.{1}.art: moeglich sind {2}', [wo, k, filterArten.keys.join(', ')]));
     final f = _feld(p, 'f', passFelder['f']!, '$wo.$k'), n = _feld(p, 'n', passFelder['n']!, '$wo.$k'), ordnungen = filterArten[art]!.$2;
-    if (f > 0 && !ordnungen.contains(n)) throw Fehler('$wo.$k.n: bei ${filterArten[art]!.$1} moeglich sind ${ordnungen.join(', ')}');
+    if (f > 0 && !ordnungen.contains(n)) throw Fehler(meldung('{0}.{1}.n: bei {2} moeglich sind {3}', [wo, k, filterArten[art]!.$1, ordnungen.join(', ')]));
     return {'f': f, 'art': art, 'n': n, 'q': _feld(p, 'q', passFelder['q']!, '$wo.$k')};
   }
 
   final eq = x['eq'] ?? const [], lt = x['lt'] ?? const {};
-  if (eq is! List || eq.length > 10) throw const Fehler('$wo.eq: Liste mit hoechstens 10 Baendern erwartet');
-  if (lt is! Map) throw const Fehler('$wo.lt muss ein JSON-Objekt sein');
+  if (eq is! List || eq.length > 10) throw Fehler(meldung('{0}.eq: Liste mit hoechstens 10 Baendern erwartet', [wo]));
+  if (lt is! Map) throw Fehler(meldung('{0}.lt muss ein JSON-Objekt sein', [wo]));
   _fremd(lt, ltFelder.keys.toSet(), '$wo.lt');
   return {
     'an': _schalter(x['an'] ?? 1, '$wo.an'),
@@ -225,10 +225,10 @@ Json _pruefeFilter(Object? x) {
       for (final (i, b) in eq.indexed)
         () {
           final w = '$wo.eq.$i';
-          if (b is! Map) throw Fehler('$w muss ein JSON-Objekt sein');
+          if (b is! Map) throw Fehler(meldung('{0} muss ein JSON-Objekt sein', [w]));
           _fremd(b, {...eqFelder.keys, 'art'}, w);
           final art = b['art'] ?? 'glocke';
-          if (!const ['glocke', 'tief', 'hoch'].contains(art)) throw Fehler('$w.art: moeglich sind glocke, tief, hoch');
+          if (!const ['glocke', 'tief', 'hoch'].contains(art)) throw Fehler(meldung('{0}.art: moeglich sind glocke, tief, hoch', [w]));
           return <String, dynamic>{'art': art, for (final e in eqFelder.entries) e.key: _feld(b, e.key, e.value, w)};
         }(),
     ],
@@ -239,16 +239,16 @@ Json _pruefeFilter(Object? x) {
 
 List<Json> _pruefeWeiche(Object? x) {
   const wo = 'env.passiv';
-  if (x is! List || x.length > 8) throw const Fehler('$wo: Liste mit hoechstens 8 Bauteilen erwartet, von der Endstufe zur Box');
+  if (x is! List || x.length > 8) throw Fehler(meldung('{0}: Liste mit hoechstens 8 Bauteilen erwartet, von der Endstufe zur Box', [wo]));
   return [
     for (final (i, e) in x.indexed)
       () {
         final w = '$wo.$i';
-        if (e is! Map) throw Fehler('$w muss ein JSON-Objekt sein');
+        if (e is! Map) throw Fehler(meldung('{0} muss ein JSON-Objekt sein', [w]));
         _fremd(e, {...weichenFelder.keys, 'wo', 'innen'}, w);
         final lage = e['wo'] ?? 's', innen = e['innen'] ?? 'r';
-        if (lage != 's' && lage != 'p') throw Fehler('$w.wo: s = in Reihe zur Box, p = parallel zur Box');
-        if (innen != 'r' && innen != 'p') throw Fehler('$w.innen: r = untereinander in Reihe, p = parallel');
+        if (lage != 's' && lage != 'p') throw Fehler(meldung('{0}.wo: s = in Reihe zur Box, p = parallel zur Box', [w]));
+        if (innen != 'r' && innen != 'p') throw Fehler(meldung('{0}.innen: r = untereinander in Reihe, p = parallel', [w]));
         return <String, dynamic>{'wo': lage, 'innen': innen, for (final k in weichenFelder.entries) k.key: _feld(e, k.key, k.value, w)};
       }(),
   ];
@@ -256,19 +256,19 @@ List<Json> _pruefeWeiche(Object? x) {
 
 /// Vollstaendig und plausibel? Gibt eine bereinigte Kopie zurueck. Unbekannte Felder in drv, env und im Typblock sind ein Fehler.
 Json pruefe(Object? ein) {
-  if (ein is! Map) throw const Fehler('Der Entwurf muss ein JSON-Objekt sein');
+  if (ein is! Map) throw Fehler(meldung('Der Entwurf muss ein JSON-Objekt sein'));
   Map d = ein;
   if (d.containsKey('design') && d.containsKey('app')) {
     final x = d['design'];
-    if (x is! Map) throw const Fehler('Der Entwurf muss ein JSON-Objekt sein');
+    if (x is! Map) throw Fehler(meldung('Der Entwurf muss ein JSON-Objekt sein'));
     d = x;
   }
-  if (d.containsKey('format') && d['format'] != format) throw Fehler('Unbekanntes Format ${pyRepr(d['format'])}, erwartet $format');
+  if (d.containsKey('format') && d['format'] != format) throw Fehler(meldung('Unbekanntes Format {0}, erwartet {1}', [pyRepr(d['format']), format]));
   final typ = d['type'], T = typen[typ] ?? _typFehlt(typ);
   typ as String;
-  for (final teil in ['drv', typ]) if (d[teil] is! Map) throw Fehler('Der Teil "$teil" fehlt im Entwurf');
+  for (final teil in ['drv', typ]) if (d[teil] is! Map) throw Fehler(meldung('Der Teil "{0}" fehlt im Entwurf', [teil]));
   final envEin = d['env'] ?? const {}, drvEin = d['drv'] as Map, bEin = d[typ] as Map;
-  if (envEin is! Map) throw const Fehler('Der Teil "env" muss ein JSON-Objekt sein');
+  if (envEin is! Map) throw Fehler(meldung('Der Teil "env" muss ein JSON-Objekt sein'));
   final tz = typZusatz[typ] ?? const <String, Feld>{};
   _fremd(bEin, {...T.felder.keys, ...tz.keys, if (T.segs != null) 'segs', if (T.segs2 != null) 'segs2'}, typ);
   _fremd(envEin, {...envFelder.keys, ...envZusatz.keys, 'filter', 'passiv'}, 'env');
@@ -284,12 +284,12 @@ Json pruefe(Object? ein) {
   }
 
   final nm = d['name'], drv = block(drvEin, drvFelder, 'drv'), wiring = drvEin.containsKey('wiring') ? drvEin['wiring'] : 'parallel';
-  if (wiring != 'parallel' && wiring != 'seriell') throw const Fehler('drv.wiring muss parallel oder seriell sein');
+  if (wiring != 'parallel' && wiring != 'seriell') throw Fehler(meldung('drv.wiring muss parallel oder seriell sein'));
   drv['wiring'] = wiring;
   final q = drvEin['quelle'];
   if (q != null && (q is! Map || q['hinweise'] != null && (q['hinweise'] is! List || (q['hinweise'] as List).any((x) => x is! String))) ||
       ['label', 'xmax_art'].any((k) => drvEin[k] != null && drvEin[k] is! String)) {
-    throw const Fehler('drv.label und drv.xmax_art muessen Text sein, drv.quelle ein JSON-Objekt');
+    throw Fehler(meldung('drv.label und drv.xmax_art muessen Text sein, drv.quelle ein JSON-Objekt'));
   }
   for (final k in ['label', 'quelle', 'xmax_art']) if (drvEin.containsKey(k)) drv[k] = kopie(drvEin[k]);
   zusatz(drv, drvEin, drvZusatz, 'drv');
@@ -310,16 +310,16 @@ Json pruefe(Object? ein) {
   if (!b.containsKey('pa')) b.removeWhere((k, _) => k == 'pl' || k == 'pq');
   for (final liste in [if (T.segs != null) 'segs', if (T.segs2 != null) 'segs2']) {
     final ss = bEin[liste];
-    if (ss is! List || ss.isEmpty || ss.length > 12) throw Fehler('$typ.$liste braucht 1 bis 12 Abschnitte');
+    if (ss is! List || ss.isEmpty || ss.length > 12) throw Fehler(meldung('{0}.{1} braucht 1 bis 12 Abschnitte', [typ, liste]));
     b[liste] = [
       for (final (i, s) in ss.indexed)
         () {
           final wo = '$typ.$liste.$i';
           if (s is! Map || s.keys.any((k) => k != 'form' && !segFelder.containsKey(k) && !segZusatz.containsKey(k))) {
-            throw Fehler('$wo: erlaubt sind s (Endflaeche cm²), l (Laenge cm), form, t (nur hyp), fr und fa (Daemmstoff), von (Anfangsflaeche nach einem Sprung)');
+            throw Fehler(meldung('{0}: erlaubt sind s (Endflaeche cm²), l (Laenge cm), form, t (nur hyp), fr und fa (Daemmstoff), von (Anfangsflaeche nach einem Sprung)', [wo]));
           }
           final form = s.containsKey('form') ? s['form'] : 'con';
-          if (!formen.contains(form)) throw Fehler('$wo.form: moeglich sind ${formen.join(', ')}');
+          if (!formen.contains(form)) throw Fehler(meldung('{0}.form: moeglich sind {1}', [wo, formen.join(', ')]));
           final fr = s['fr'], mitFr = fr != null && fr != 0 && fr != false && fr != '';
           final von = s['von'] == null ? 0 : _feld(s, 'von', segZusatz['von']!, wo);
           return <String, dynamic>{
@@ -334,14 +334,14 @@ Json pruefe(Object? ein) {
         }(),
     ];
   }
-  if ((b['fr'] ?? 0) != 0 && (b['fill'] ?? 0) != 0) throw Fehler('$typ: entweder fr (Stoffwert) oder fill (Schaetzung) angeben, nicht beides');
+  if ((b['fr'] ?? 0) != 0 && (b['fill'] ?? 0) != 0) throw Fehler(meldung('{0}: entweder fr (Stoffwert) oder fill (Schaetzung) angeben, nicht beides', [typ]));
   if (T.segs != null) {
     final n = (b['segs'] as List).length;
-    if (typ == 'od' && b['tap'] >= n) throw const Fehler('od.tap muss vor dem letzten Abschnitt liegen');
-    if (typ == 'th' && !(b['tap1'] < b['tap2'] && b['tap2'] <= n)) throw const Fehler('th: tap1 < tap2 <= Anzahl der Abschnitte');
-    if (typ == 'ch' && b['tap'] >= n) throw const Fehler('ch.tap muss vor dem letzten Abschnitt liegen');
-    if (typ == 'ch' && b['ap'] > 0 && !(b['vtc'] > 0)) throw const Fehler('ch.ap braucht eine Vorkammer ch.vtc');
-    if (typ == 'ph' && n != 4) throw const Fehler('ph braucht genau 4 Abschnitte (S1 bis S5)');
+    if (typ == 'od' && b['tap'] >= n) throw Fehler(meldung('od.tap muss vor dem letzten Abschnitt liegen'));
+    if (typ == 'th' && !(b['tap1'] < b['tap2'] && b['tap2'] <= n)) throw Fehler(meldung('th: tap1 < tap2 <= Anzahl der Abschnitte'));
+    if (typ == 'ch' && b['tap'] >= n) throw Fehler(meldung('ch.tap muss vor dem letzten Abschnitt liegen'));
+    if (typ == 'ch' && b['ap'] > 0 && !(b['vtc'] > 0)) throw Fehler(meldung('ch.ap braucht eine Vorkammer ch.vtc'));
+    if (typ == 'ph' && n != 4) throw Fehler(meldung('ph braucht genau 4 Abschnitte (S1 bis S5)'));
   }
   final name = nm == null || nm == '' || nm == 0 || nm == false ? 'ohne Namen' : pyStr(nm);
   return {'format': format, 'name': kuerze(name, 80), 'type': typ, 'drv': drv, 'env': env, typ: b};

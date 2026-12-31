@@ -26,8 +26,12 @@ Future<void> main() async {
   } catch (_) {
     // Ohne lesbaren Speicher beginnt die App mit den Beispielen
   }
+  // Beispiele und Meldungen entstehen in der Systemsprache, danach gilt die gespeicherte Wahl
+  await ladeSprachen(rootBundle);
+  setzeSprache('');
   final app = App(db, sichere: schreibeZustand);
-  if (alt != null && !app.lade(alt)) app.sage('Die gespeicherten Entwürfe waren nicht lesbar. Die App beginnt neu.');
+  if (alt != null && !app.lade(alt)) app.sage(tr('Die gespeicherten Entwürfe waren nicht lesbar. Die App beginnt neu.'));
+  setzeSprache(app.sprache);
   // Beim Schliessen den letzten Stand noch schreiben
   AppLifecycleListener(onExitRequested: () async {
     await app.sichereJetzt();
@@ -42,14 +46,28 @@ class OpenHornDesigner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppUmgebung(
         app: app,
-        child: MaterialApp(
-          title: 'Open Horn Designer',
-          debugShowCheckedModeBanner: false,
-          theme: erscheinung(),
-          home: const _Tasten(child: Fenster()),
-          builder: (_, kind) => Stack(children: [kind!, _Meldung(app)]),
+        child: ValueListenableBuilder(
+          valueListenable: aktiveSprache,
+          // Der Schluessel baut beim Wechsel alles neu auf, auch unveraenderliche Teile
+          builder: (_, s, _) => MaterialApp(
+            key: ValueKey(s.kennung),
+            locale: _systemteile(s.kennung),
+            supportedLocales: [_systemteile(s.kennung)],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            title: 'Open Horn Designer',
+            debugShowCheckedModeBanner: false,
+            theme: erscheinung(),
+            home: const _Tasten(child: Fenster()),
+            builder: (_, kind) => Stack(children: [kind!, _Meldung(app)]),
+          ),
         ),
       );
+
+  /// Texte, die Flutter selbst mitbringt (Kopieren, Einfügen). Kennt es die Sprache nicht, sind sie englisch.
+  static Locale _systemteile(String kennung) {
+    final t = kennung.split('-'), l = Locale.fromSubtags(languageCode: t.first, countryCode: t.length > 1 && t.last.length == 2 ? t.last : null);
+    return GlobalMaterialLocalizations.delegate.isSupported(l) ? l : const Locale('en');
+  }
 }
 
 /// Rueckgaengig und Wiederholen ueber die Tastatur. In einem Textfeld gehoeren die Tasten dem Feld.
@@ -91,7 +109,7 @@ class _Meldung extends StatelessWidget {
                         Flexible(child: Text(x.text, style: schrift())),
                         if (x.zurueck case final z?) ...[
                           const SizedBox(width: 14),
-                          GestureDetector(onTap: z, child: MouseRegion(cursor: SystemMouseCursors.click, child: Text('Rückgängig', style: schrift(14, F.link, mittel)))),
+                          GestureDetector(onTap: z, child: MouseRegion(cursor: SystemMouseCursors.click, child: Text(tr('Rückgängig'), style: schrift(14, F.link, mittel)))),
                         ],
                       ]),
                     ),

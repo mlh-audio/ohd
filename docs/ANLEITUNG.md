@@ -1,5 +1,7 @@
 # Anleitung
 
+*English: [Manual](MANUAL.md)*
+
 Der Open Horn Designer rechnet, wie eine Bassbox oder ein Horn klingen wird, bevor du sie baust. Du wählst Bauform und Treiber, stellst die Maße ein und siehst sofort den Pegel.
 
 Alle Ergebnisse sind **gerechnet, nicht gemessen**. Die Rechnung ist eindimensional: Sie passt gut im Bass, solange die Kanäle schmal gegen die Wellenlänge sind. Miss die fertige Box nach, bevor du sie voll belastest.
@@ -24,6 +26,12 @@ Ist die „Intelligente App-Steuerung“ von Windows 11 eingeschaltet, kann Wind
 3. Die App öffnen. macOS blockiert sie. Schließ das Fenster, aber nicht mit „In den Papierkorb legen“.
 4. Systemeinstellungen öffnen, „Datenschutz & Sicherheit“ wählen, nach unten scrollen und „Dennoch öffnen“ klicken.
 5. Noch einmal bestätigen. Danach startet die App normal.
+
+## Sprache
+
+Die App startet in der Sprache deines Systems, wenn es sie gibt, sonst auf Englisch. Umstellen kannst du sie unter „Einstellungen“ bei „Sprache“. Namen deiner Entwürfe und der bisherige Verlauf bleiben, wie sie sind.
+
+Eine weitere Sprache ergänzen: [Sprachen](SPRACHEN.md).
 
 ## Der erste Entwurf
 

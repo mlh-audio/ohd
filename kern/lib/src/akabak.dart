@@ -4,6 +4,7 @@ library;
 import 'dart:math' as m;
 
 import 'entwurf.dart';
+import 'text.dart';
 import 'filter.dart';
 import 'kanal.dart';
 import 'kennzahlen.dart';
@@ -24,7 +25,7 @@ String _rein(String s) => s.replaceAllMapped(
 
 /// Geprueften Entwurf als Skript. Hinweise nennen alles, was es nicht enthaelt.
 ({String text, List<String> hinweise}) schreibeAkabak(Json d) {
-  if (d['type'] == 'pm') throw const Fehler('Eine Passivmembran laesst sich nicht in ein AKABAK-Skript schreiben, das kann Hornresp auch nicht.');
+  if (d['type'] == 'pm') throw Fehler(meldung('Eine Passivmembran laesst sich nicht in ein AKABAK-Skript schreiben, das kann Hornresp auch nicht.'));
   final N = netz(d), D = ersatztreiber(d['drv']), E = d['env'] as Map, note = <String>{}, z = <String>[], n = zahl(D, 'n').toInt();
   double w(String k) => zahl(D, k);
   String u(double v, [int st = 2]) => v.toStringAsFixed(st);
@@ -32,15 +33,15 @@ String _rein(String s) => s.replaceAllMapped(
   int kn(int i) => 10 + i;
   var nr = 0, frei = 10 + N.n, oeffnung = 0;
 
-  if (w('leb') > 0 || w('ke') > 0 || w('rss') > 0) note.add('Die genauere Schwingspule ist nicht enthalten, nur Le.');
-  if (w('vl') > 0) note.add('Die Verluste der Spule sind nicht enthalten.');
-  if (w('ams') > 0) note.add('Die Daempfung der Einspannung ist nicht enthalten.');
-  if (N.teile.any((e) => e is Kammer && (e.fr > 0 || e.eta > 0) || e is Kanal && e.st.any((p) => p.fr > 0))) note.add('Daemmstoff ist nicht enthalten.');
-  if (N.teile.any((e) => e is Leck)) note.add('Die Undichtigkeit ist nicht enthalten.');
-  if (zahl(E, 'rg') > 0) note.add('Der Kabelwiderstand ist nicht enthalten.');
-  if (filterAus(E['filter'] as Map?) != null || weichenteile(d).any((p) => p.wirkt)) note.add('Filter und Weiche sind nicht enthalten.');
-  if (zahl(E, 'raumf') > 0) note.add('Der Raum ist nicht enthalten.');
-  if (n > 1) note.add('$n Treiber stehen einzeln im Skript.');
+  if (w('leb') > 0 || w('ke') > 0 || w('rss') > 0) note.add(meldung('Die genauere Schwingspule ist nicht enthalten, nur Le.'));
+  if (w('vl') > 0) note.add(meldung('Die Verluste der Spule sind nicht enthalten.'));
+  if (w('ams') > 0) note.add(meldung('Die Daempfung der Einspannung ist nicht enthalten.'));
+  if (N.teile.any((e) => e is Kammer && (e.fr > 0 || e.eta > 0) || e is Kanal && e.st.any((p) => p.fr > 0))) note.add(meldung('Daemmstoff ist nicht enthalten.'));
+  if (N.teile.any((e) => e is Leck)) note.add(meldung('Die Undichtigkeit ist nicht enthalten.'));
+  if (zahl(E, 'rg') > 0) note.add(meldung('Der Kabelwiderstand ist nicht enthalten.'));
+  if (filterAus(E['filter'] as Map?) != null || weichenteile(d).any((p) => p.wirkt)) note.add(meldung('Filter und Weiche sind nicht enthalten.'));
+  if (zahl(E, 'raumf') > 0) note.add(meldung('Der Raum ist nicht enthalten.'));
+  if (n > 1) note.add(meldung('{0} Treiber stehen einzeln im Skript.', [n]));
 
   z.addAll([
     '|${_rein(d['name'])}', '|Geschrieben vom Open Horn Designer', //
@@ -90,7 +91,7 @@ String _rein(String s) => s.replaceAllMapped(
         rohrstueck('Kammer ${u(v * 1000, 1)} L', frei++, kn(e.i), a * a, a);
       case Kanal(:final st):
         if (st.isEmpty) continue;
-        if (st.any((p) => p.par && (p.a - p.b).abs() > 1e-9 * p.a) || st.length > 40) note.add('Parabolische Abschnitte, Traktrix und OS-Waveguide sind aus kurzen Stuecken zusammengesetzt.');
+        if (st.any((p) => p.par && (p.a - p.b).abs() > 1e-9 * p.a) || st.length > 40) note.add(meldung('Parabolische Abschnitte, Traktrix und OS-Waveguide sind aus kurzen Stuecken zusammengesetzt.'));
         var i = e.um ? frei++ : kn(e.i);
         final ziel = e.um ? kn(e.i) : (e.j < 0 ? frei++ : kn(e.j));
         for (final (k, p) in st.indexed) {
@@ -103,6 +104,6 @@ String _rein(String s) => s.replaceAllMapped(
       case Leck():
     }
   }
-  note.add('Kammern stehen als Rohr mit gleichem Inhalt im Skript. Mit AKABAK selbst ist das Skript nicht geprueft, nur gegen die Schreibweise von Hornresp.');
+  note.add(meldung('Kammern stehen als Rohr mit gleichem Inhalt im Skript. Mit AKABAK selbst ist das Skript nicht geprueft, nur gegen die Schreibweise von Hornresp.'));
   return (text: z.join('\r\n'), hinweise: note.toList());
 }

@@ -18,13 +18,15 @@ Entwickelt mit Flutter 3.50.4 (Dart 3.14.4). Der Ordner `kern` muss neben `app` 
 
 `test/modell_test.dart` vergleicht Kennzahlen, Regler und Hinweise aller 20 Bauformen mit gespeicherten Sollwerten.
 `test/treiberdatenbank_test.dart` prüft jeden Eintrag der Treiberdatenbank.
-`test/oberflaeche_test.dart` bedient die Oberfläche in vier Fensterbreiten (840 bis 1700 Punkte).
+`test/oberflaeche_test.dart` bedient die Oberfläche in vier Fensterbreiten (840 bis 1700 Punkte), Seiten und Dialoge auf Deutsch und Englisch.
+`test/sprachen_test.dart` prüft die Sprachdateien und findet Texte, die ohne Übersetzung eingebaut sind.
 
 ## Aufbau
 
 | Datei in `lib/src` | Aufgabe |
 | --- | --- |
 | `modell.dart` | Entwurf, Regler, Hinweise, Verbindung zum Kern |
+| `sprache.dart` | Übersetzung, Sprachdateien in `assets/sprachen`, siehe [SPRACHEN.md](../docs/SPRACHEN.md) |
 | `ansichten.dart` | Diagramme und Zwischenspeicher der Ergebnisse |
 | `zustand.dart`, `speicher*.dart` | Entwürfe, Rückgängig, automatisches Speichern |
 | `aussehen.dart`, `bausteine.dart` | Farben, Schrift, Tasten, Felder, Dialograhmen |
