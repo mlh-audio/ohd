@@ -6,7 +6,9 @@ Das Programm `ohd` rechnet ohne die App: im Terminal, in Skripten oder als Werkz
 
 ## Installieren
 
-`ohd-windows.zip` oder `ohd-mac-arm64.zip` (Mac mit Apple-Chip) unter [Releases](https://github.com/mlh-audio/open-horn-designer/releases) laden und auspacken. Die Treiberdatenbank `treiberdatenbank.json` muss neben dem Programm liegen bleiben.
+`ohd-windows.zip` oder `ohd-mac.zip` unter [Releases](https://github.com/mlh-audio/open-horn-designer/releases) laden und auspacken. Die Treiberdatenbank `treiberdatenbank.json` muss neben dem Programm liegen bleiben.
+
+Das Mac-Paket von `ohd` ist für Intel gebaut. Auf einem Mac mit Apple-Chip braucht es Rosetta 2 von Apple. Meldet das Terminal „Bad CPU type in executable“, fehlt es noch: `softwareupdate --install-rosetta` richtet es ein. Ohne Rosetta läuft `ohd`, wenn du es selbst baust. Die App läuft auf beiden Arten direkt.
 
 Windows und macOS warnen beim ersten Start wie bei der App. Was dann zu tun ist, steht in der [Anleitung](anleitung.md#installieren).
 
