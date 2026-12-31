@@ -94,9 +94,9 @@ Auf der Seite „Vergleich“ hakst du Entwürfe an. Ihre Kurven liegen dann üb
 
 Die Datenbank enthält Datenblattwerte mit Quelle. Mit „Eigener Treiber“ trägst du einen weiteren ein, entweder mit Grundwerten oder mit Thiele-Small-Werten. Vergleiche die Werte vor dem Bau mit dem aktuellen Datenblatt des Herstellers.
 
-Jeder Treiber ist als HiFi oder PA eingeordnet. Mit den Knöpfen über der Liste zeigst du nur eine der beiden Gruppen.
+Bei jedem Treiber steht, wofür ihn der Hersteller anbietet: HiFi, PA, Car-HiFi oder Instrumente (Gitarre, Bass). Manche gehören zu mehreren Bereichen, ein PA-Tieftöner zum Beispiel auch in Bassboxen. Mit den Knöpfen über der Liste zeigst du nur einen Bereich.
 
-**Automatische Suche:** Die Häkchen legen fest, welche Treiber die Suche mit [`ohd` und KI-Assistenten](automatisierung.md) durchprobiert. Schalte HiFi oder PA ganz ab, einen Hersteller oder einzelne Treiber. Ein einzeln geschalteter Treiber geht vor. Von Hand kannst du weiter jeden Treiber wählen. „Optimieren“ in der App ändert nur die Maße, nicht den Treiber.
+**Automatische Suche:** Die Häkchen legen fest, welche Treiber die Suche mit [`ohd` und KI-Assistenten](automatisierung.md) durchprobiert. Schalte ganze Bereiche ab, einen Hersteller oder einzelne Treiber. Ein Treiber mit mehreren Bereichen bleibt dabei, solange einer davon an ist. Ein einzeln geschalteter Treiber geht vor. Von Hand kannst du weiter jeden Treiber wählen. „Optimieren“ in der App ändert nur die Maße, nicht den Treiber.
 
 ## Dateien
 

@@ -81,9 +81,9 @@ Regel _regel(String text, List<String> felder) {
   return (feld: t[1]!, passt: switch (t[2]) { '<' => (x) => x < z, '<=' => (x) => x <= z, '>' => (x) => x > z, '>=' => (x) => x >= z, _ => (x) => x == z });
 }
 
-/// [bereich] der Angaben: hifi oder pa gilt statt der Bereichsschalter, alle uebergeht die ganze Auswahl.
+/// [bereich] der Angaben: hifi, pa, car oder instrumente gilt statt der Bereichsschalter, alle uebergeht die ganze Auswahl.
 ({List<Datenblatt> an, int aus}) _sucheTreiber(Map a, {String? text, String? blatt = 'Konus', bool rechenbar = true, required List<Regel> regeln}) {
-  final b = switch (a['bereich']) { 'hifi' => bereichHifi, 'pa' => bereichPa, _ => null };
+  final b = bereichswoerter[a['bereich']];
   final l = treiberdb.suche(text: text, zoll: a['zoll'], hersteller: a['hersteller'], blatt: blatt, bereich: b, rechenbar: rechenbar, regeln: [for (final r in regeln) _alsFilter(r)]);
   if (a['bereich'] == 'alle') return (an: l, aus: 0);
   final w = ladeTreiberauswahl(), x = b == null ? w : Treiberauswahl(herstellerAus: w.herstellerAus, einzeln: w.einzeln), an = [for (final t in l) if (t.inSuche(x)) t];
@@ -96,26 +96,26 @@ Json _treiberauswahl(Map a) {
   final db = treiberdb;
   // Zuruecksetzen geht auch, wenn die Datei kaputt ist
   var w = a['zuruecksetzen'] == true ? const Treiberauswahl() : ladeTreiberauswahl();
-  if (a['bereich'] case final String b) w = w.mitBereich(bereichHifi, b != 'pa').mitBereich(bereichPa, b != 'hifi');
+  if (a['bereich'] case final String b) w = w.nurBereich(bereichswoerter[b]);
   for (final (l, an) in [(a['aus'], false), (a['an'], true)]) {
     for (final String x in l ?? const []) {
-      final b = bereichsnamen.where((b) => b.toLowerCase() == x.trim().toLowerCase()).firstOrNull;
+      final wort = x.trim().toLowerCase(), b = bereichswoerter[wort] ?? bereichsnamen.where((b) => b.toLowerCase() == wort).firstOrNull;
       if (b != null) {
         w = w.mitBereich(b, an);
       } else if (db.hersteller(x) case final h?) {
         w = w.mitHersteller(h, an);
       } else {
         final t = db.finde(x);
-        w = w.mitTreiber(t.id, t.hersteller, t.bereich, an);
+        w = w.mitTreiber(t.id, t.hersteller, t.bereiche, an);
       }
     }
   }
   final aendern = a['zuruecksetzen'] == true || const ['bereich', 'aus', 'an'].any((k) => a[k] != null), alle = [for (final t in db.alle) if (t.rechenbar) t], an = [for (final t in alle) if (t.inSuche(w)) t];
   return {
-    for (final b in bereichsnamen) b.toLowerCase(): w.bereicheAus.contains(b) ? 'aus' : 'an', //
+    for (final b in bereichswoerter.entries) b.key: w.bereicheAus.contains(b.value) ? 'aus' : 'an', //
     'hersteller_aus': [...w.herstellerAus]..sort(),
     'treiber_an': [for (final e in w.einzeln.entries) if (e.value) e.key]..sort(), 'treiber_aus': [for (final e in w.einzeln.entries) if (!e.value) e.key]..sort(),
-    'in_der_suche': an.length, 'davon_hifi': an.where((t) => t.bereich == bereichHifi).length, 'davon_pa': an.where((t) => t.bereich == bereichPa).length, 'rechenbar': alle.length,
+    'in_der_suche': an.length, for (final b in bereichswoerter.entries) 'davon_${b.key}': an.where((t) => t.bereiche.contains(b.value)).length, 'rechenbar': alle.length,
     if (an.isEmpty) 'hinweis': 'Alle Treiber sind abgeschaltet, die Suche findet nichts.',
     if (aendern) 'datei': speichereTreiberauswahl(w),
   };

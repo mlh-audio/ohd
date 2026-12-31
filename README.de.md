@@ -80,7 +80,7 @@ Leg deine Entwürfe übereinander oder lade eine Messung aus REW über die Rechn
 | Wavecor | 82 | Tang Band | 36 | Mark Audio | 2 |
 | Sica | 81 | Fostex | 29 |  |  |
 
-Bei jedem Treiber stehen die Datenblattwerte und ihre Quelle, dazu die Einordnung als HiFi (679) oder PA (1290). Was du nicht brauchst, schaltest du ab, dann übergeht es die automatische Suche. **Die Datenbank wächst weiter.** Eigene Treiber kannst du in der App anlegen oder [für alle ergänzen](docs/de/treiber.md).
+Bei jedem Treiber stehen die Datenblattwerte und ihre Quelle, dazu, wofür der Hersteller ihn anbietet: HiFi (687), PA (1282), Car-HiFi (161) oder Instrumente (87). Manche Treiber gehören zu mehreren Bereichen. Was du nicht brauchst, schaltest du ab, dann übergeht es die automatische Suche. **Die Datenbank wächst weiter.** Eigene Treiber kannst du in der App anlegen oder [für alle ergänzen](docs/de/treiber.md).
 
 ### Dateien austauschen
 

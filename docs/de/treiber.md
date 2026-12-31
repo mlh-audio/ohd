@@ -16,7 +16,7 @@
 - `Quelle` ist Pflicht: Name und Jahr des Katalogs oder Datenblatts, möglichst mit Seite.
 - Nichts raten. Was im Datenblatt fehlt, bleibt weg.
 - Pflicht sind `Hersteller`, `Modell`, `Bereich`, `Größe (Zoll)` und `Quelle`.
-- `Bereich` ist `HiFi` oder `PA`, je nachdem, wofür der Hersteller den Treiber anbietet. `HiFi` schließt Studio, Heimkino und Auto ein, `PA` auch Instrumente und Beschallung.
+- `Bereich` nennt, wofür der Hersteller den Treiber anbietet: `HiFi` (auch Studio und Heimkino), `PA` (auch Beschallung), `Car-HiFi` oder `Instrumente` (Gitarre, Bass). Nennt er mehrere, stehen sie in dieser Reihenfolge mit Komma: `"PA, Instrumente"`. Nur eintragen, was Datenblatt oder Produktseite wirklich sagen.
 - Gibt es ein Modell mit mehreren Impedanzen, bekommt jede eine eigene Zeile. Die 8-Ohm-Fassung behält den Modellnamen, die anderen heißen zum Beispiel `18LW2600 4 Ohm`.
 - Konustreiber stehen unter `Konus`, Koaxialtreiber unter `Koax`.
 

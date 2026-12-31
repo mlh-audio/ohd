@@ -47,11 +47,12 @@ ohd varianten sub18 --raster br.vb=100,250 --raster br.d=10,30 --raster br.fb=25
 ohd varianten sub18 --zoll 18 --raster br.vb=100:250:25 --raster br.fb=28:45:1 --regeln "welligkeit_db<=4" --sortieren=-max_spl_db
 ```
 
-**Only hi-fi or only PA:** `--bereich` applies to this one search, `treiberauswahl` permanently and in the app too. You can turn off `HiFi`, `PA`, manufacturers and single drivers.
+**Only hi-fi, PA, car audio or instruments:** `--bereich` (`hifi`, `pa`, `car`, `instrumente`) applies to this one search, `treiberauswahl` permanently and in the app too. You can turn off these uses, manufacturers and single drivers. A driver with more than one use stays in as long as one of them is on.
 
 ```sh
 ohd varianten sub18 --bereich hifi --zoll 12 --raster br.vb=40:120:10
 ohd treiberauswahl --bereich hifi --aus "Dayton Audio" --an "B&C 12NDL88ND"
+ohd treiberauswahl --aus car instrumente
 ohd treiberauswahl --zuruecksetzen
 ```
 
@@ -110,7 +111,7 @@ Other programs that support local MCP servers need the same two details: the pat
 |---|---|
 | `typen` | enclosure types with all fields, units and limits |
 | `treiber-suchen`, `treiber-zeigen` | search the driver database, show one driver |
-| `treiberauswahl` | turn hi-fi, PA, manufacturers or single drivers on and off for searches |
+| `treiberauswahl` | turn uses (hi-fi, PA, car audio, instruments), manufacturers or single drivers on and off for searches |
 | `entwurf-neu`, `entwurf-aendern`, `entwuerfe` | create, change and list designs |
 | `rechnen` | calculate one design |
 | `vergleichen` | 2 to 6 designs side by side |

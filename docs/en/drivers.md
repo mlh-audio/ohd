@@ -26,7 +26,7 @@ The other columns use the usual parameter names.
 - `Quelle` is required: name and year of the catalog or datasheet, with the page if possible.
 - Do not guess. Leave out what the datasheet does not say.
 - Required: `Hersteller`, `Modell`, `Bereich`, `Größe (Zoll)` and `Quelle`.
-- `Bereich` (field of use) is `HiFi` or `PA`, depending on what the manufacturer offers the driver for. `HiFi` includes studio, home cinema and car, `PA` includes instruments and public address.
+- `Bereich` (use) says what the manufacturer offers the driver for: `HiFi` (also studio and home cinema), `PA` (also public address), `Car-HiFi` (car audio) or `Instrumente` (guitar, bass). If there are several, list them in this order with a comma: `"PA, Instrumente"`. Only enter what the datasheet or product page really says.
 - If a model comes in several impedances, each gets its own line. The 8 ohm version keeps the model name, the others are named like `18LW2600 4 Ohm`.
 - Cone drivers belong under `Konus`, coaxial drivers under `Koax`.
 

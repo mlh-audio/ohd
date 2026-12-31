@@ -406,7 +406,7 @@ class App extends ChangeNotifier {
     sage(tr('Für alle Entwürfe übernommen'));
   }
 
-  bool inSuche(TreiberEintrag t) => !t.eigen && auswahl.nimmt(t.id, t.hersteller, t.bereich);
+  bool inSuche(TreiberEintrag t) => !t.eigen && auswahl.nimmt(t.id, t.hersteller, t.bereiche);
 
   Future<void> waehleFuerSuche(Treiberauswahl neu) async {
     auswahl = neu;

@@ -24,9 +24,9 @@ final class Datenblatt {
 
   String get hersteller => pyStr(d['Hersteller']);
 
-  /// HiFi oder PA, null ohne Angabe.
-  String? get bereich => bereichsnamen.contains(d['Bereich']) ? d['Bereich'] as String : null;
-  bool inSuche(Treiberauswahl a) => a.nimmt(id, hersteller, bereich);
+  /// Wofuer der Hersteller den Treiber anbietet, leer ohne Angabe.
+  late final List<String> bereiche = [if (d['Bereich'] case final String b) for (final x in b.split(',')) if (bereichsnamen.contains(x.trim())) x.trim()];
+  bool inSuche(Treiberauswahl a) => a.nimmt(id, hersteller, bereiche);
 
   Json einbau() => {
         for (final e in const {
@@ -66,7 +66,7 @@ final class Datenblatt {
   bool get rechenbar => (blatt == 'Konus' || blatt == 'Koax') && luecken(_lem.werte).isEmpty;
 
   Json kurz() => {
-        'treiber': id, 'blatt': blatt, 'bereich': bereich, 'zoll': d['Größe (Zoll)'], 'impedanz_ohm': d['Nennimpedanz (Ohm)'], 'fs_hz': d['fs (Hz)'], 'qts': d['Qts'], 'vas_l': d['Vas (Liter)'], //
+        'treiber': id, 'blatt': blatt, 'bereich': bereiche, 'zoll': d['Größe (Zoll)'], 'impedanz_ohm': d['Nennimpedanz (Ohm)'], 'fs_hz': d['fs (Hz)'], 'qts': d['Qts'], 'vas_l': d['Vas (Liter)'], //
         'bl_tm': d['Bl (Tm)'], 'sd_cm2': d['Sd (cm²)'], 'xmax_mm': d['Xmax (mm)'], 'xmax_vergleich_mm': d['Xmax zum Vergleichen (mm)'], 'aes_w': d['AES-Leistung (W)'],
         'rechenbar': rechenbar,
       };
@@ -135,7 +135,7 @@ final class Treiberdb {
         for (final t in text == null || text.isEmpty ? alle : enthaelt(text))
           if ((blatt == null || t.blatt == blatt) &&
               (zoll == null || t.d['Größe (Zoll)'] == zoll) &&
-              (bereich == null || t.bereich == bereich) &&
+              (bereich == null || t.bereiche.contains(bereich)) &&
               (!rechenbar || t.rechenbar) &&
               (hersteller == null || hersteller.isEmpty || pyStr(t.d['Hersteller']).toLowerCase().contains(hersteller.toLowerCase())) &&
               regeln.every((r) => r(t.kurz())))

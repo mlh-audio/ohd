@@ -783,7 +783,7 @@ class _Vergleich extends StatelessWidget {
 }
 
 // ---- Treiber
-String _bereichText(String b) => b == bereichHifi ? tr('HiFi') : tr('PA');
+String _bereichText(String b) => switch (b) { 'HiFi' => tr('HiFi'), 'PA' => tr('PA'), 'Car-HiFi' => tr('Car-HiFi'), _ => tr('Instrumente') };
 
 /// Kaestchen mit Text, schaltet etwas fuer die automatische Suche.
 class _Suchschalter extends StatelessWidget {
@@ -835,7 +835,7 @@ class _TreiberseiteState extends State<_Treiberseite> {
     final (k, auf) = a.sortierung;
     final l = <_T>[
       for (final t in a.treiber)
-        if (_passt(t.zoll, a.zoll) && (a.treiberbereich.isEmpty || t.bereich == a.treiberbereich) && worte.every('${t.hersteller} ${t.name}'.toLowerCase().contains))
+        if (_passt(t.zoll, a.zoll) && (a.treiberbereich.isEmpty || t.bereiche.contains(a.treiberbereich)) && worte.every('${t.hersteller} ${t.name}'.toLowerCase().contains))
           () {
             final x = thieleSmall(t.drv, c: c.toDouble(), rho: rho.toDouble());
             return (e: t, fs: x.fs, qts: x.qts, vas: x.vas);
@@ -871,7 +871,7 @@ class _TreiberseiteState extends State<_Treiberseite> {
                 decoration: const BoxDecoration(color: F.kopf, border: Border(bottom: BorderSide(color: F.linie))),
                 child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   SizedBox(width: 220, child: Textzeile(_suche, name: tr('Treiber suchen'), leertext: tr('Treiber oder Hersteller'), onChanged: (t) => a.stelle(() => a.suche = t))),
-                  Segment<String>([('', tr('HiFi und PA')), for (final b in bereichsnamen) (b, _bereichText(b))], a.treiberbereich, (b) => a.stelle(() => a.treiberbereich = b)),
+                  Segment<String>([('', tr('Alle Bereiche')), for (final b in bereichsnamen) (b, _bereichText(b))], a.treiberbereich, (b) => a.stelle(() => a.treiberbereich = b)),
                   Segment<double>([for (final z in _groessen) (z, z == 0 ? tr('Alle') : z == 8 ? tr('bis 8″') : '${fmt(z, 0)}″')], a.zoll, (z) => a.stelle(() => a.zoll = z)),
                 ]),
               ),
@@ -947,7 +947,7 @@ class _TreiberseiteState extends State<_Treiberseite> {
   }
 }
 
-void _schalte(App a, TreiberEintrag t) => a.waehleFuerSuche(a.auswahl.mitTreiber(t.id, t.hersteller, t.bereich, !a.inSuche(t)));
+void _schalte(App a, TreiberEintrag t) => a.waehleFuerSuche(a.auswahl.mitTreiber(t.id, t.hersteller, t.bereiche, !a.inSuche(t)));
 
 class _Datenblatt extends StatelessWidget {
   final App a;
@@ -968,13 +968,14 @@ class _Datenblatt extends StatelessWidget {
     Widget titel(String s) => Padding(padding: const EdgeInsets.only(top: 14, bottom: 6), child: Text(s, style: schrift(12.5, F.t2, fett)));
     return Kasten(
       kopfRand: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      kopf: Treiberkopf(t.name, tr('{0}, {1} Zoll{2}', [t.eigen ? tr('Eigener Treiber') : t.hersteller, knapp(t.zoll), '${t.ohm == null ? '' : ', ${knapp(t.ohm!)} Ω'}${t.bereich == null ? '' : ', ${_bereichText(t.bereich!)}'}'])),
+      kopf: Treiberkopf(t.name, tr('{0}, {1} Zoll{2}', [t.eigen ? tr('Eigener Treiber') : t.hersteller, knapp(t.zoll), t.ohm == null ? '' : ', ${knapp(t.ohm!)} Ω'])),
       kinder: [
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final h in t.hinweise)
               Padding(padding: const EdgeInsets.only(top: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [const Zeichen('warn', farbe: F.gelb, groesse: 16), const SizedBox(width: 8), Expanded(child: Text(h, style: schrift(13, F.gelb)))])),
+            if (t.bereiche.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: Text(tr('Für {0}', [t.bereiche.map(_bereichText).join(', ')]), style: schrift(13, F.t2))),
             titel(t.eigen ? tr('Eigene Angaben') : tr('Datenblatt')),
             Raster([
               wert('Re', fmt(t.w('re'), 2), 'Ω'), wert('Le', fmt(t.w('le'), 2), 'mH'), wert('Bl', fmt(t.w('bl'), 1), 'Tm'), wert('Sd', fmt(t.w('sd'), 0), 'cm²'), wert('Xmax', fmt(t.w('xmax'), 1), 'mm'), wert('Pe', fmt(t.w('pe'), 0), 'W'), //
@@ -988,7 +989,7 @@ class _Datenblatt extends StatelessWidget {
               titel(tr('Automatische Suche')),
               _Suchschalter(tr('Diesen Treiber mitsuchen'), a.inSuche(t), () => _schalte(a, t), name: tr('Diesen Treiber mitsuchen')),
               _Suchschalter(tr('{0} mitsuchen', [t.hersteller]), !herstellerAus, () => a.waehleFuerSuche(a.auswahl.mitHersteller(t.hersteller, herstellerAus)), name: tr('{0} mitsuchen', [t.hersteller])),
-              if (!a.inSuche(t) && a.auswahl.bereicheAus.contains(t.bereich)) Hinweis(tr('{0} ist für die automatische Suche abgeschaltet.', [_bereichText(t.bereich!)]), rand: const EdgeInsets.only(top: 6)),
+              if (!a.inSuche(t) && t.bereiche.isNotEmpty && a.auswahl.bereicheAus.containsAll(t.bereiche)) Hinweis(tr('Für die automatische Suche abgeschaltet: {0}', [t.bereiche.map(_bereichText).join(', ')]), rand: const EdgeInsets.only(top: 6)),
               Hinweis(tr('Gilt für die Suche mit ohd und mit KI-Assistenten. Von Hand wählen kannst du jeden Treiber.'), rand: const EdgeInsets.only(top: 6)),
             ],
             if (t.quelle.isNotEmpty) Hinweis(tr('Quelle: {0}', [t.quellentext]), rand: const EdgeInsets.only(top: 12)),

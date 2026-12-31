@@ -80,7 +80,7 @@ Overlay your designs, or load a measurement from REW on top of the calculation.
 | Wavecor | 82 | Tang Band | 36 | Mark Audio | 2 |
 | Sica | 81 | Fostex | 29 |  |  |
 
-Each driver has its datasheet values and their source, and is marked as hi-fi (679) or PA (1290). Turn off what you do not need, and the automatic search skips it. **The database keeps growing.** You can add your own drivers in the app or [contribute them for everyone](docs/en/drivers.md).
+Each driver has its datasheet values and their source, and what the manufacturer offers it for: hi-fi (687), PA (1282), car audio (161) or instruments (87). Some drivers belong to more than one. Turn off what you do not need, and the automatic search skips it. **The database keeps growing.** You can add your own drivers in the app or [contribute them for everyone](docs/en/drivers.md).
 
 ### Exchange files
 

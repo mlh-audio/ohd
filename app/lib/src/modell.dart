@@ -252,8 +252,8 @@ final class TreiberEintrag {
       }, eigen: true);
   String get id => eigen ? 'eigen:$name' : '$hersteller $name';
 
-  /// HiFi oder PA, null bei eigenen Treibern.
-  String? get bereich => _blatt?.bereich;
+  /// HiFi, PA, Car-HiFi, Instrumente. Leer bei eigenen Treibern.
+  List<String> get bereiche => _blatt?.bereiche ?? const [];
   Json alsEigener(String neu) => {'name': neu, 'zoll': zoll, for (final k in const ['re', 'le', 'bl', 'mmd', 'cms', 'rms', 'sd', 'xmax', 'pe']) k: drv[k]};
   double w(String k) => zahl(drv, k);
 }
