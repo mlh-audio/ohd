@@ -1,6 +1,6 @@
 """Baut die Webseite: python3 website/bauen.py ZIEL [VERSIONSMARKE]
 
-Ohne Versionsmarke (z. B. v0.1.0) sagt die Seite, dass der Download noch vorbereitet wird. Braucht nur Python.
+Ohne Versionsmarke (z. B. v0.1.0) verweist die Seite auf GitHub statt auf einen Download. Braucht nur Python.
 """
 import html, json, re, shutil, sys
 from pathlib import Path
