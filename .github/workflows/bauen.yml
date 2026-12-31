@@ -2,9 +2,13 @@ name: Prüfen und bauen
 
 # Tests laufen bei jeder Änderung auf main und bei Pull Requests.
 # Gebaut wird nur auf Knopfdruck (Actions, „Run workflow“) oder bei einer Versionsmarke wie v0.1.0.
-# Eine Versionsmarke legt einen Release-ENTWURF an. Veröffentlicht wird er von Hand.
+# Eine Versionsmarke oder die Angabe „version“ beim Knopfdruck legt einen Release-ENTWURF an. Veröffentlicht wird er von Hand.
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version für einen Release-Entwurf, z. B. 0.1.0. Leer heißt nur bauen.
+        default: ''
   pull_request:
   push:
     branches: [main]
@@ -71,10 +75,21 @@ jobs:
           $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
           if (-not $crt) { throw 'Laufzeit von Visual C++ nicht gefunden' }
           foreach ($d in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') { Copy-Item "$($crt.FullName)\$d" $ziel -ErrorAction Stop }
-      - name: Startprobe
+      - name: Installationsprogramm bauen
         shell: pwsh
         run: |
-          $p = Start-Process 'app/build/windows/x64/runner/Release/open_horn_designer.exe' -PassThru
+          $version = ((Select-String app/pubspec.yaml -Pattern '^version: ([\d.]+)').Matches[0].Groups[1].Value)
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp "/DVersion=$version" app/windows/setup.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Installationsprogramm nicht gebaut' }
+      - name: Installieren und Startprobe
+        shell: pwsh
+        run: |
+          $i = Start-Process pakete/open-horn-designer-setup.exe '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER' -PassThru -Wait
+          if ($i.ExitCode -ne 0) { throw "Installation fehlgeschlagen, Code $($i.ExitCode)" }
+          $ordner = "$env:LOCALAPPDATA\Programs\Open Horn Designer"
+          $start = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Open Horn Designer.lnk"
+          if (-not (Test-Path $start)) { throw 'Eintrag im Startmenü fehlt' }
+          $p = Start-Process "$ordner\open_horn_designer.exe" -PassThru
           Start-Sleep -Seconds 20
           if ($p.HasExited) { throw "Die App hat sich beendet, Code $($p.ExitCode)" }
           try {
@@ -85,12 +100,17 @@ jobs:
             $bild.Save("$PWD\startprobe.png")
           } catch { Write-Host "::warning::Kein Bild von der Startprobe: $_" }
           Stop-Process -Id $p.Id
+          Wait-Process -Id $p.Id -ErrorAction SilentlyContinue
+          $d = Start-Process "$ordner\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru -Wait
+          if ($d.ExitCode -ne 0) { throw "Deinstallation fehlgeschlagen, Code $($d.ExitCode)" }
+          for ($n = 0; $n -lt 20 -and (Test-Path "$ordner\open_horn_designer.exe"); $n++) { Start-Sleep 1 }
+          if ((Test-Path "$ordner\open_horn_designer.exe") -or (Test-Path $start)) { throw 'Nach der Deinstallation sind noch Dateien da' }
           & core/ohd.exe rechnen core/test/beispiele/br.json --no-speichern
           if ($LASTEXITCODE -ne 0) { throw 'ohd rechnet nicht' }
       - name: Packen
         shell: pwsh
         run: |
-          New-Item -ItemType Directory pakete, 'paket/Open Horn Designer', 'paket/ohd' | Out-Null
+          New-Item -ItemType Directory 'paket/Open Horn Designer', 'paket/ohd' | Out-Null
           Copy-Item app/build/windows/x64/runner/Release/* 'paket/Open Horn Designer' -Recurse
           Copy-Item core/ohd.exe, app/assets/daten/treiberdatenbank.json paket/ohd
           foreach ($o in 'paket/Open Horn Designer', 'paket/ohd') { Copy-Item LICENSE "$o/LICENSE.txt"; Copy-Item docs/THIRD-PARTY.md $o }
@@ -99,7 +119,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: windows
-          path: pakete/*.zip
+          path: pakete/*
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: always()
@@ -133,17 +153,30 @@ jobs:
           core/ohd rechnen core/test/beispiele/br.json --no-speichern
           mkdir -p pakete paket/ohd
           cp LICENSE docs/THIRD-PARTY.md core/ohd app/assets/daten/treiberdatenbank.json paket/ohd/
-          ditto -c -k --keepParent "$app" pakete/open-horn-designer-mac.zip
+          mkdir abbild
+          ditto "$app" "abbild/Open Horn Designer.app"
+          ln -s /Applications abbild/Applications
+          # hdiutil meldet auf GitHub manchmal „Resource busy“, darum bis zu fünf Versuche
+          for n in 1 2 3 4 5; do
+            hdiutil create -volname "Open Horn Designer" -srcfolder abbild -fs HFS+ -format UDZO -ov pakete/open-horn-designer.dmg && break
+            [ "$n" -lt 5 ] || exit 1
+            sleep 5
+          done
+          hdiutil verify pakete/open-horn-designer.dmg
+          hdiutil attach pakete/open-horn-designer.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg"
+          codesign --verify --deep --strict "$RUNNER_TEMP/dmg/Open Horn Designer.app"
+          test "$(readlink "$RUNNER_TEMP/dmg/Applications")" = /Applications
+          hdiutil detach "$RUNNER_TEMP/dmg"
           ditto -c -k --keepParent paket/ohd pakete/ohd-mac.zip
       - uses: actions/upload-artifact@v7
         with:
           name: mac
-          path: pakete/*.zip
+          path: pakete/*
           if-no-files-found: error
 
   release:
     name: Release-Entwurf
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.version != ''
     needs: [windows, mac]
     runs-on: ubuntu-latest
     permissions:
@@ -157,10 +190,12 @@ jobs:
       - name: Entwurf anlegen
         env:
           GH_TOKEN: ${{ github.token }}
+          MARKE: ${{ inputs.version && format('v{0}', inputs.version) || github.ref_name }}
+        # Ein Entwurf ist nur für Mitwirkende sichtbar. Fehlt die Marke noch, entsteht sie erst beim Veröffentlichen.
         run: |
           cd pakete
-          sha256sum *.zip > SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --prerelease \
-            --title "Open Horn Designer ${GITHUB_REF_NAME#v}" \
-            --notes "Preview. All results are calculated (1D), not measured. Installing and first steps: [English](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/en/manual.md) | [Deutsch](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/de/anleitung.md)" \
-            *.zip SHA256SUMS.txt
+          sha256sum -- * > ../SHA256SUMS.txt
+          gh release create "$MARKE" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease \
+            --title "Open Horn Designer ${MARKE#v}" \
+            --notes "Preview. All results are calculated (1D), not measured. Installing and first steps: [English](https://github.com/$GITHUB_REPOSITORY/blob/$MARKE/docs/en/manual.md) | [Deutsch](https://github.com/$GITHUB_REPOSITORY/blob/$MARKE/docs/de/anleitung.md)" \
+            * ../SHA256SUMS.txt

@@ -29,7 +29,12 @@
 
 ## Laden
 
-Pakete für Windows (64 Bit) und Mac (ab macOS 12) liegen unter [Releases](https://github.com/mlh-audio/open-horn-designer/releases). Ist dort noch keines, kannst du die App [selbst bauen](app/README.md).
+Unter [Releases](https://github.com/mlh-audio/open-horn-designer/releases):
+
+- **Windows (64 Bit):** `open-horn-designer-setup.exe` öffnen und dem Installationsprogramm folgen
+- **Mac (ab macOS 12):** `open-horn-designer.dmg` öffnen und die App in „Programme“ ziehen
+
+Gibt es dort noch nichts, kannst du die App [selbst bauen](app/README.md).
 
 Die App ist noch nicht bei Microsoft oder Apple angemeldet. Darum warnen beide Systeme beim ersten Start. Die [Anleitung](docs/de/anleitung.md#installieren) zeigt, was du anklickst.
 
