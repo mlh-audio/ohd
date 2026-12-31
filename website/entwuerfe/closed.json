@@ -1,0 +1,47 @@
+{
+ "format": "hornlab-entwurf/1",
+ "name": "Sealed 18 inch",
+ "type": "closed",
+ "drv": {
+  "re": 5.3,
+  "le": 1.9,
+  "bl": 30.3,
+  "mmd": 250.711,
+  "cms": 0.08995,
+  "rms": 9.874,
+  "sd": 1210.0,
+  "leb": 0,
+  "ke": 0,
+  "rss": 0,
+  "ams": 0,
+  "xmax": 14.0,
+  "pe": 1700.0,
+  "n": 1,
+  "wiring": "parallel",
+  "label": "B&C 18SW115ND",
+  "quelle": {
+   "art": "datenblatt",
+   "text": "B&C Katalog 2023, gedruckte Seite 85",
+   "abgeleitet": {
+    "Mmd": "abgeleitet: Mms - 1 x 8/3 rho a^3",
+    "Cms": "abgeleitet (Datenbank-Spalte \"gerechnet\")",
+    "Rms": "abgeleitet (Datenbank-Spalte \"gerechnet\")"
+   },
+   "hinweise": []
+  },
+  "xmax_art": "katalog"
+ },
+ "env": {
+  "ang": 2,
+  "u": 2.83,
+  "rg": 0,
+  "umax": 60,
+  "c": 343,
+  "rho": 1.205
+ },
+ "closed": {
+  "vb": 90,
+  "fill": 0,
+  "fr": 0
+ }
+}

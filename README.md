@@ -1,10 +1,14 @@
 <div align="center">
 
+### [Website: mlh-audio.github.io/open-horn-designer](https://mlh-audio.github.io/open-horn-designer/)
+
 <img src="docs/images/logo.svg" width="96" alt="">
 
 # Open Horn Designer
 
 **Design bass horns and speaker enclosures before you build them.**
+
+Bass horns, tapped horns, Paraflex and subwoofers. A free Hornresp alternative for Mac and Windows.
 
 **English** | [Deutsch](README.de.md)
 
@@ -69,6 +73,16 @@ Each driver has its datasheet values and their source. **The database keeps grow
 ### Exchange files
 
 Reads and writes Hornresp files. Exports SPL (FRD) and impedance (ZMA) for VituixCAD and REW, curves as CSV, and an AKABAK script.
+
+### Paraflex
+
+The four Paraflex layouts PH1 to PH4 are built in as in Hornresp, with every segment and length. There is also a simplified Paraflex for a first idea. The [website](https://mlh-audio.github.io/open-horn-designer/paraflex/) explains the layouts and shows an example with one 18-inch driver.
+
+The name and the designs come from Matthew Morgan J. and the [High Order Quarterwave Society](https://github.com/High-Order-Quarterwave-Society). Their building plans are not part of this project.
+
+## Looking for Hornresp on a Mac?
+
+Hornresp is Windows software, there is no Mac version. Open Horn Designer is an independent alternative that runs directly on macOS, without Windows. It opens your Hornresp export files and writes them too. [More about Hornresp on a Mac](https://mlh-audio.github.io/open-horn-designer/hornresp-mac/)
 
 ## A million variants in seconds
 
@@ -146,6 +160,7 @@ Bugs, ideas, drivers and translations are welcome, in English or German. Drivers
 | [`app`](app/README.md) | the app (Flutter) |
 | [`core`](core/README.md) | calculation engine, command line tool `ohd` and MCP server (Dart) |
 | [`docs`](docs) | manuals in English and German |
+| [`website`](website/README.md) | the website |
 
 What changed: [CHANGELOG.md](CHANGELOG.md)
 

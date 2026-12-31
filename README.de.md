@@ -1,10 +1,14 @@
 <div align="center">
 
+### [Webseite: mlh-audio.github.io/open-horn-designer](https://mlh-audio.github.io/open-horn-designer/de/)
+
 <img src="docs/images/logo.svg" width="96" alt="">
 
 # Open Horn Designer
 
 **Basshörner und Lautsprechergehäuse entwerfen, bevor du sie baust.**
+
+Basshörner, Tapped Horns, Paraflex und Subwoofer. Eine kostenlose Hornresp-Alternative für Mac und Windows.
 
 [English](README.md) | **Deutsch**
 
@@ -69,6 +73,16 @@ Bei jedem Treiber stehen die Datenblattwerte und ihre Quelle. **Die Datenbank w�
 ### Dateien austauschen
 
 Liest und schreibt Hornresp-Dateien. Exportiert Pegel (FRD) und Impedanz (ZMA) für VituixCAD und REW, Kurven als CSV und ein AKABAK-Skript.
+
+### Paraflex
+
+Die vier Paraflex-Arten PH1 bis PH4 sind wie in Hornresp eingebaut, mit jedem Abschnitt und jeder Länge. Für eine erste Idee gibt es auch eine vereinfachte Paraflex. Die [Webseite](https://mlh-audio.github.io/open-horn-designer/de/paraflex/) erklärt die Arten und zeigt ein Beispiel mit einem 18-Zöller.
+
+Name und Konstruktionen stammen von Matthew Morgan J. und der [High Order Quarterwave Society](https://github.com/High-Order-Quarterwave-Society). Ihre Baupläne sind nicht Teil dieses Projekts.
+
+## Du suchst Hornresp für den Mac?
+
+Hornresp ist ein Windows-Programm, eine Mac-Version gibt es nicht. Open Horn Designer ist eine unabhängige Alternative, die direkt auf macOS läuft, ohne Windows. Deine Exportdateien aus Hornresp kann die App öffnen und auch schreiben. [Mehr zu Hornresp auf dem Mac](https://mlh-audio.github.io/open-horn-designer/de/hornresp-mac/)
 
 ## Eine Million Varianten in Sekunden
 
@@ -146,6 +160,7 @@ Fehler, Ideen, Treiber und Übersetzungen sind willkommen, auf Deutsch oder Engl
 | [`app`](app/README.md) | die App (Flutter) |
 | [`core`](core/README.md) | Rechenkern, Befehlszeile `ohd` und MCP-Server (Dart) |
 | [`docs`](docs) | Anleitungen auf Deutsch und Englisch |
+| [`website`](website/README.md) | die Webseite |
 
 Was sich geändert hat: [CHANGELOG.md](CHANGELOG.md)
 
