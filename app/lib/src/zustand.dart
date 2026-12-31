@@ -1,0 +1,402 @@
+/// Zustand der App: Entwuerfe mit Verlauf, Auswahl und Einstellungen. Jede Aenderung laeuft ueber [App.aendere].
+library;
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:horn_kern/horn_kern.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'ansichten.dart';
+import 'beschriftung.dart';
+import 'modell.dart';
+
+final class Eintrag {
+  String text, stand;
+  final String? taste;
+  DateTime zeit;
+  Eintrag(this.text, this.stand, {this.taste, DateTime? zeit}) : zeit = zeit ?? DateTime.now();
+}
+
+/// Verlauf eines Entwurfs, [stelle] zeigt auf den aktuellen Stand.
+final class Verlauf {
+  List<Eintrag> liste;
+  int stelle;
+  Verlauf(this.liste, [this.stelle = 0]);
+}
+
+/// Kurze Meldung, [zurueck] macht den Schritt rueckgaengig.
+typedef Meldung = ({String text, VoidCallback? zurueck});
+
+/// Geloeschter Entwurf mit allem, was zum Zurueckholen noetig ist.
+typedef Geloescht = ({Json entwurf, Verlauf verlauf, int stelle, bool imVergleich});
+
+class App extends ChangeNotifier {
+  App(this.datenbank, {this.sichere}) {
+    _anfang();
+  }
+
+  /// Rechenbare Treiber aus der mitgelieferten Datenbank.
+  final List<TreiberEintrag> datenbank;
+  final Future<void> Function(String)? sichere;
+  final rechner = Rechenspeicher();
+
+  List<Json> entwuerfe = [];
+  Map<String, Verlauf> verlaeufe = {};
+  List<Json> eigeneTreiber = [];
+  String aktuell = '', seite = 'design', reiter = 'slider', ansicht = 'spl', vergleichAnsicht = 'spl', suche = '', treiberwahl = '';
+  int bereich = 2, glaettung = 0;
+  double zoll = 0;
+  (String, bool) sortierung = ('zoll', true);
+  Json? festgehalten;
+  List<String> vergleich = [];
+  Json luft = {'c': 343, 'rho': 1.205};
+  Map<String, bool> offen = {};
+
+  /// Geloeschte Entwuerfe dieser Sitzung, der letzte zuerst zurueck.
+  final papierkorb = <Geloescht>[];
+
+  /// Loeschen war der letzte Schritt, "Rueckgaengig" holt dann den Entwurf zurueck.
+  bool _geradeGeloescht = false;
+
+  final meldung = ValueNotifier<Meldung?>(null);
+  final speicherFehler = ValueNotifier<bool>(false);
+  Timer? _meldungsUhr, _sicherUhr;
+
+  static App von(BuildContext c) => c.dependOnInheritedWidgetOfExactType<AppUmgebung>()!.notifier!;
+  static App lese(BuildContext c) => c.getInheritedWidgetOfExactType<AppUmgebung>()!.notifier!;
+
+  // ---- Anfang, Laden, Sichern
+  List<TreiberEintrag> get treiber => [for (final j in eigeneTreiber) TreiberEintrag.eigen(j), ...datenbank];
+  TreiberEintrag treiberNach(String modell) => datenbank.firstWhere((t) => t.name == modell, orElse: () => datenbank.first);
+
+  void _anfang() {
+    final a = neuerEntwurf('Basshorn 15 Zoll', 'horn', treiberNach('15LEX1600ND').drv),
+        b = neuerEntwurf('Reflexbox 12 Zoll', 'br', treiberNach('12NDL88ND').drv, masse: {'vb': 60, 'np': 2, 'd': 10, 'lp': 12}),
+        c = neuerEntwurf('Paraflex-Versuch', 'pf', treiberNach('WAN124.01').drv, masse: {'ls': 80, 'ss': 600, 'vc': 25, 'll': 230, 'sl': 600, 'sm': 2000, 'le': 15});
+    entwuerfe = [a, b, c];
+    verlaeufe = {for (final d in entwuerfe) d['id']: Verlauf([Eintrag('Anfang', jsonEncode(d))])};
+    eigeneTreiber = [];
+    aktuell = a['id'];
+    seite = 'design';
+    reiter = 'slider';
+    ansicht = vergleichAnsicht = 'spl';
+    suche = '';
+    treiberwahl = treiberNach('12NDL88ND').id;
+    bereich = 2;
+    glaettung = 0;
+    zoll = 0;
+    sortierung = ('zoll', true);
+    festgehalten = null;
+    vergleich = [for (final d in entwuerfe) d['id']];
+    luft = {'c': 343, 'rho': 1.205};
+    offen = {};
+    papierkorb.clear();
+    _geradeGeloescht = false;
+  }
+
+  String alsText() => jsonEncode({
+        'v': 1, 'entwuerfe': entwuerfe, 'aktuell': aktuell, 'seite': seite, 'reiter': reiter, 'ansicht': ansicht, 'vergleichAnsicht': vergleichAnsicht, 'bereich': bereich, //
+        'glaettung': glaettung, 'zoll': zoll, 'sortierung': [sortierung.$1, sortierung.$2], 'treiberwahl': treiberwahl, 'festgehalten': festgehalten, 'vergleich': vergleich,
+        'luft': luft, 'offen': offen, 'eigeneTreiber': eigeneTreiber,
+        'verlaeufe': {
+          for (final e in verlaeufe.entries)
+            e.key: {'stelle': e.value.stelle, 'liste': [for (final x in e.value.liste) {'t': x.text, 's': x.stand}]},
+        },
+      });
+
+  /// Gesicherten Zustand uebernehmen. false, wenn er nicht lesbar ist, dann bleibt der Anfang.
+  bool lade(String text) {
+    try {
+      final o = jsonDecode(text) as Json, es = [for (final d in o['entwuerfe'] as List) auffuellen(d as Json)];
+      if (o['v'] != 1) return false;
+      for (final d in es) rein(d);
+      final vs = <String, Verlauf>{};
+      for (final d in es) {
+        final v = (o['verlaeufe'] as Map)[d['id']], l = [for (final x in (v?['liste'] ?? const []) as List) Eintrag(x['t'], x['s'])];
+        vs[d['id']] = l.isEmpty ? Verlauf([Eintrag('Anfang', jsonEncode(d))]) : Verlauf(l, (v['stelle'] as int).clamp(0, l.length - 1));
+      }
+      final eigene = [for (final t in o['eigeneTreiber'] as List) t as Json];
+      for (final t in eigene) TreiberEintrag.eigen(t);
+      T wahl<T>(Object? x, Iterable<T> gibt, T sonst) => gibt.contains(x) ? x as T : sonst;
+      entwuerfe = es;
+      verlaeufe = vs;
+      eigeneTreiber = eigene;
+      aktuell = wahl(o['aktuell'], es.map((d) => d['id'] as String), es.firstOrNull?['id'] as String? ?? '');
+      seite = wahl(o['seite'], const ['design', 'cmp', 'drv', 'set'], 'design');
+      reiter = wahl(o['reiter'], const ['slider', 'all', 'filter'], 'slider');
+      ansicht = wahl(o['ansicht'], ansichten.keys, 'spl');
+      vergleichAnsicht = wahl(o['vergleichAnsicht'], ansichten.keys.where((k) => !bilder.contains(k) && !mehrlinig.contains(k)), 'spl');
+      bereich = wahl(o['bereich'], [for (var i = 0; i < bereiche.length; i++) i], 2);
+      glaettung = wahl(o['glaettung'], const [0, 6, 12], 0);
+      zoll = (o['zoll'] as num).toDouble();
+      sortierung = (o['sortierung'][0], o['sortierung'][1]);
+      treiberwahl = o['treiberwahl'];
+      festgehalten = o['festgehalten'] == null ? null : auffuellen(o['festgehalten']);
+      vergleich = [for (final x in o['vergleich'] as List) if (verlaeufe.containsKey(x)) x as String];
+      luft = o['luft'];
+      offen = {for (final e in (o['offen'] as Map).entries) e.key as String: e.value as bool};
+      papierkorb.clear();
+      _geradeGeloescht = false;
+      for (final d in entwuerfe) {
+        if (!_passeNamenAn(d)) continue;
+        final v = verlaeufe[d['id']]!;
+        v.liste[v.stelle].stand = jsonEncode(d);
+      }
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _melde([bool sichern = true]) {
+    notifyListeners();
+    if (!sichern || sichere == null) return;
+    _sicherUhr?.cancel();
+    _sicherUhr = Timer(const Duration(milliseconds: 400), sichereJetzt);
+  }
+
+  Future<void> sichereJetzt() async {
+    _sicherUhr?.cancel();
+    try {
+      await sichere?.call(alsText());
+      speicherFehler.value = false;
+    } catch (_) {
+      speicherFehler.value = true;
+    }
+  }
+
+  void sage(String text, {bool rueckgaengig = false, VoidCallback? zurueck}) {
+    meldung.value = (text: text, zurueck: zurueck ?? (rueckgaengig ? this.zurueck : null));
+    _meldungsUhr?.cancel();
+    _meldungsUhr = Timer(Duration(milliseconds: zurueck == null ? 4500 : 10000), () => meldung.value = null);
+  }
+
+  void meldungWeg() {
+    _meldungsUhr?.cancel();
+    meldung.value = null;
+  }
+
+  @override
+  void dispose() {
+    _meldungsUhr?.cancel();
+    _sicherUhr?.cancel();
+    super.dispose();
+  }
+
+  // ---- Entwuerfe
+  /// Ohne Entwurf gibt es [entwurf], [verlauf] und [ergebnis] nicht.
+  bool get leer => entwuerfe.isEmpty;
+  Json get entwurf => entwuerfe.firstWhere((d) => d['id'] == aktuell, orElse: () => entwuerfe.first);
+  Verlauf get verlauf => verlaeufe[entwurf['id']]!;
+  Ergebnis get ergebnis => rechner.kennzahlen(entwurf);
+  Json? mitId(String id) => entwuerfe.where((d) => d['id'] == id).firstOrNull;
+  Color? farbeVon(String id, List<Color> farben) => farben[entwuerfe.indexWhere((d) => d['id'] == id) % farben.length];
+
+  void _ersetze(Json neu) => entwuerfe[entwuerfe.indexWhere((d) => d['id'] == aktuell)] = neu;
+
+  void _trageEin(Json d, String text, String? taste) {
+    _geradeGeloescht = false;
+    final v = verlaeufe[d['id']]!, s = jsonEncode(d);
+    if (v.liste[v.stelle].stand == s) return;
+    final o = v.liste[v.stelle], jetzt = DateTime.now();
+    // Gleicher Regler hintereinander ergibt einen Eintrag
+    if (taste != null && o.taste == taste && v.stelle == v.liste.length - 1 && jetzt.difference(o.zeit).inSeconds < 4) {
+      o
+        ..text = text
+        ..stand = s
+        ..zeit = jetzt;
+    } else {
+      v.liste = [...v.liste.take(v.stelle + 1), Eintrag(text, s, taste: taste)];
+      if (v.liste.length > 40) v.liste.removeAt(1);
+      v.stelle = v.liste.length - 1;
+    }
+  }
+
+  /// Aktuellen Entwurf aendern. Laesst er sich danach nicht rechnen, bleibt der alte Stand und der Grund kommt zurueck.
+  String? aendere(String text, void Function(Json) tun, {String? taste}) {
+    if (leer) return 'Leg zuerst einen Entwurf an.';
+    final neu = kopie(entwurf) as Json;
+    try {
+      tun(neu);
+      rechner.kennzahlen(neu);
+    } catch (e) {
+      return fehlertext(e);
+    }
+    _ersetze(neu);
+    _trageEin(neu, text, taste);
+    _melde();
+    return null;
+  }
+
+  /// Wie [aendere], ein Fehler erscheint als Meldung.
+  bool versuche(String text, void Function(Json) tun, {String? taste, bool rueckgaengig = false, String? fertig}) {
+    final f = aendere(text, tun, taste: taste);
+    if (f != null) {
+      sage(f);
+    } else if (fertig != null) {
+      sage(fertig, rueckgaengig: rueckgaengig);
+    }
+    return f == null;
+  }
+
+  void holeStand(int i) {
+    final v = verlauf;
+    if (i < 0 || i >= v.liste.length) return;
+    _geradeGeloescht = false;
+    v.stelle = i;
+    final d = auffuellen(jsonDecode(v.liste[i].stand))..['id'] = aktuell;
+    _passeNamenAn(d);
+    _ersetze(d);
+    _melde();
+  }
+
+  bool get kannZurueck => _geradeGeloescht || !leer && verlauf.stelle > 0;
+  bool get kannVor => !leer && verlauf.stelle < verlauf.liste.length - 1;
+  void zurueck() {
+    if (_geradeGeloescht) return holeGeloeschten();
+    if (seite != 'design' || !kannZurueck) return;
+    meldungWeg();
+    holeStand(verlauf.stelle - 1);
+  }
+
+  void vor() {
+    if (seite == 'design' && kannVor) holeStand(verlauf.stelle + 1);
+  }
+
+  void waehle(String id) {
+    aktuell = id;
+    seite = 'design';
+    _melde();
+  }
+
+  void nimmAuf(Json d) {
+    _geradeGeloescht = false;
+    entwuerfe.add(d);
+    verlaeufe[d['id']] = Verlauf([Eintrag('Anfang', jsonEncode(d))]);
+    aktuell = d['id'];
+    if (seite == 'cmp') {
+      vergleich.add(d['id']);
+    } else {
+      seite = 'design';
+      if (vergleich.length < 6) vergleich.add(d['id']);
+    }
+    _melde();
+  }
+
+  void neu(String typ) {
+    final name = _freierName(typ);
+    final Json d;
+    if (leer) {
+      final t = treiber.firstWhere((t) => t.id == treiberwahl, orElse: () => treiberNach('12NDL88ND'));
+      d = neuerEntwurf(name, typ, t.drv, luft: luft)..['src'] = _herkunft(t);
+    } else {
+      d = neuerEntwurf(name, typ, entwurf['drv'], luft: luft)..['src'] = kopie(entwurf['src']);
+    }
+    nimmAuf(d);
+    sage('„$name“ angelegt');
+  }
+
+  /// Name der Bauform, bei Bedarf mit Nummer. [ausser] zaehlt nicht als vergeben.
+  String _freierName(String typ, [Object? ausser]) {
+    final n = bauformen[typ]!;
+    var name = n, i = 2;
+    while (entwuerfe.any((d) => d['id'] != ausser && d['name'] == name)) name = '$n ${i++}';
+    return name;
+  }
+
+  static final _automatisch = RegExp('^(${bauformen.values.map(RegExp.escape).join('|')})( \\d+)?( \\(Kopie\\))*\$');
+
+  /// Traegt ein Entwurf noch den automatischen Namen einer anderen Bauform, bekommt er den passenden. Selbst vergebene Namen bleiben.
+  bool _passeNamenAn(Json d) {
+    final name = '${d['name']}', form = _automatisch.firstMatch(name)?.group(1);
+    if (form == null || form == bauformen[d['type']] || verlaeufe[d['id']]!.liste.any((e) => e.text == umbenannt(name))) return false;
+    d['name'] = _freierName(d['type'], d['id']);
+    return true;
+  }
+
+  static String umbenannt(String name) => 'Umbenannt in „$name“';
+
+  void dupliziere() {
+    if (leer) return;
+    final d = kopie(entwurf) as Json;
+    d['id'] = neueId();
+    d['name'] = '${d['name']} (Kopie)';
+    nimmAuf(d);
+    sage('Kopie angelegt');
+  }
+
+  /// Loescht den Entwurf [id], ohne Angabe den aktuellen. Es darf auch der letzte sein.
+  void loesche([String? id]) {
+    id ??= aktuell;
+    final i = entwuerfe.indexWhere((d) => d['id'] == id);
+    if (i < 0) return;
+    final weg = (entwurf: entwuerfe.removeAt(i), verlauf: verlaeufe.remove(id)!, stelle: i, imVergleich: vergleich.remove(id));
+    papierkorb.add(weg);
+    _geradeGeloescht = true;
+    if (aktuell == id) aktuell = leer ? '' : entwuerfe[i.clamp(0, entwuerfe.length - 1)]['id'];
+    _melde();
+    sage('„${weg.entwurf['name']}“ gelöscht', zurueck: () => holeGeloeschten(weg));
+  }
+
+  /// Holt einen geloeschten Entwurf samt Verlauf an seine alte Stelle zurueck, ohne Angabe den letzten.
+  void holeGeloeschten([Geloescht? welcher]) {
+    final g = welcher ?? papierkorb.lastOrNull;
+    if (g == null || !papierkorb.remove(g)) return;
+    final id = g.entwurf['id'] as String;
+    entwuerfe.insert(g.stelle.clamp(0, entwuerfe.length), g.entwurf);
+    verlaeufe[id] = g.verlauf;
+    if (g.imVergleich) vergleich.add(id);
+    aktuell = id;
+    if (papierkorb.isEmpty) _geradeGeloescht = false;
+    meldungWeg();
+    _melde();
+  }
+
+  void wechsleTyp(String t) {
+    if (leer || entwurf['type'] == t) return;
+    versuche('Typ: ${bauformen[t]}', (d) {
+      d['type'] = t;
+      _passeNamenAn(d);
+    });
+  }
+
+  static Json _herkunft(TreiberEintrag t) => herkunftDatenblatt()..updateAll((_, v) => t.eigen ? 'e' : v);
+
+  void setzeTreiber(TreiberEintrag t) {
+    final ok = versuche('Treiber: ${t.name}', (d) {
+      final o = d['drv'] as Json;
+      d['drv'] = {...kopie(t.drv) as Json, 'n': o['n'], 'wiring': o['wiring']};
+      d['src'] = _herkunft(t);
+      auffuellen(d);
+    }, fertig: '${t.name} eingesetzt', rueckgaengig: true);
+    if (ok) stelle(() => seite = 'design');
+  }
+
+  void luftAufAlle() {
+    for (final d in entwuerfe) {
+      (d['env'] as Json).addAll(luft);
+      _trageEin(d, 'Luftwerte geändert', null);
+    }
+    _melde();
+    sage('Für alle Entwürfe übernommen');
+  }
+
+  void allesZuruecksetzen() {
+    _anfang();
+    rechner.leere();
+    _melde();
+    sage('Zurückgesetzt');
+  }
+
+  /// Einstellung der Oberflaeche aendern.
+  void stelle(void Function() tun) {
+    tun();
+    _melde();
+  }
+}
+
+class AppUmgebung extends InheritedNotifier<App> {
+  const AppUmgebung({super.key, required App app, required super.child}) : super(notifier: app);
+}

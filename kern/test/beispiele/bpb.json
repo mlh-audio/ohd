@@ -1,0 +1,41 @@
+{
+ "format": "hornlab-entwurf/1",
+ "name": "Beispiel bpb",
+ "type": "bpb",
+ "drv": {
+  "re": 5.1,
+  "le": 1.2,
+  "bl": 22,
+  "mmd": 160,
+  "cms": 0.12,
+  "rms": 6,
+  "sd": 1210,
+  "leb": 0,
+  "ke": 0,
+  "rss": 0,
+  "ams": 0,
+  "xmax": 9,
+  "pe": 1000,
+  "n": 1,
+  "wiring": "parallel",
+  "label": "Beispieltreiber 18 Zoll"
+ },
+ "env": {
+  "ang": 2,
+  "u": 2.83,
+  "rg": 0,
+  "umax": 60,
+  "c": 343,
+  "rho": 1.205
+ },
+ "bpb": {
+  "v1": 60,
+  "v2": 70,
+  "v3": 40,
+  "a1": 300,
+  "l1": 20,
+  "a3": 200,
+  "l3": 15,
+  "ql": 7
+ }
+}

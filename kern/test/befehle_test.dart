@@ -1,0 +1,93 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:horn_kern/befehle.dart';
+import 'package:horn_kern/horn_kern.dart';
+import 'package:horn_kern/src/io/bild.dart';
+import 'package:test/test.dart';
+
+const drv = <String, dynamic>{'re': 5.5, 'le': 1.6, 'bl': 25.7, 'mmd': 159.9, 'cms': .08611, 'rms': 6.83, 'sd': 880, 'xmax': 14.5, 'pe': 1600};
+Matcher fehler(String t) => throwsA(isA<Fehler>().having((e) => e.text, 'text', contains(t)));
+
+void main() {
+  test('pruefen: alle Hornresp-Faelle bestehen', () async {
+    final r = await ausfuehren('pruefen', {});
+    expect(r['faelle'], hasLength(42));
+    expect([for (final x in r['faelle']) if (!x['bestanden']) x], isEmpty);
+  });
+
+  test('rechnen, vergleichen, auswerten fuer jeden Typ', () async {
+    for (final t in typen.keys) {
+      final d = neu('x', t, drv), r = await ausfuehren('rechnen', {'entwurf': d, 'speichern': false});
+      expect(r['kennzahlen']['luftvolumen_l'], greaterThan(0), reason: t);
+      for (final w in ['kurven', 'oeffnungen', 'waerme', 'abstrahlung', 'impuls', 'nachschwingen', if (typen[t]!.segs != null) 'verlauf']) {
+        jsonEncode(await ausfuehren('auswerten', {'entwurf': d, 'was': w, 'punkte': 20, 'fein': w == 'kurven'}));
+      }
+    }
+  });
+
+  test('varianten: unabhaengig von der Zahl der Kerne, beste Variante stimmt', () async {
+    final d = neu('v', 'br', drv);
+    final a = Auftrag(pruefe(d), [d['drv']], {'br.vb': [for (var i = 60; i < 180; i++) i], 'br.lp': [5, 10, 20]}, 0, logRaster(15, 400, 60), standardBezug);
+    final x = await rechneVarianten(a, kerne: 1), y = await rechneVarianten(a, kerne: 4);
+    expect(x.kz, hasLength(360 * kzFelder.length));
+    expect([for (final v in x.kz) '$v'], [for (final v in y.kz) '$v']);
+    final r = await ausfuehren('varianten', {'entwurf': d, 'raster': {'br.vb': [60, 100, 140], 'br.fb': {'von': 30, 'bis': 50, 'schritt': 10}}, 'speichern': false});
+    expect(r['gerechnet'] + r['nicht_baubar'], 9);
+    final einzeln = await ausfuehren('rechnen', {'entwurf': r['bester_entwurf'], 'speichern': false});
+    expect(einzeln['kennzahlen'], r['beste'][0]['kennzahlen']);
+    await expectLater(ausfuehren('varianten', {'entwurf': d, 'raster': {'br.vv': [1, 2]}}), fehler('br.vv'));
+    await expectLater(ausfuehren('varianten', {'entwurf': d, 'raster': {'br.vb': {'von': 1, 'bis': 3000, 'schritt': .01}}}), fehler('zu viele'));
+  });
+
+  test('Zufallsplan: in jedem Fach genau ein Wert', () {
+    final p = zufallsplan({'br.vb': [0, 100], 'br.np': [1, 4]}, 50, 3);
+    expect({for (final x in p['br.vb']!) (x as num) ~/ 2}, hasLength(50));
+    expect(p['br.np']!.every((x) => x is int && x >= 1 && x <= 4), isTrue);
+    expect(zufallsplan({'br.vb': [0, 100]}, 50, 3)['br.vb'], p['br.vb']);
+  });
+
+  test('Eingaben werden streng geprueft', () async {
+    final d = neu('x', 'br', drv);
+    await expectLater(ausfuehren('gibtsnicht', {}), fehler('gibt es nicht'));
+    await expectLater(ausfuehren('rechnen', {}), fehler('entwurf fehlt'));
+    await expectLater(ausfuehren('rechnen', {'entwurf': d, 'qautsch': 1}), fehler('unbekannte'));
+    await expectLater(ausfuehren('rechnen', {'entwurf': d, 'punkte': 2.5}), fehler('punkte'));
+    await expectLater(ausfuehren('rechnen', {'entwurf': d, 'von': double.nan}), fehler('von'));
+    await expectLater(ausfuehren('hornresp_lesen', {'datei': '\x00'}), fehler('nicht lesbar'));
+  });
+
+  test('Kommandozeile', () async {
+    final o = StringBuffer(), e = StringBuffer(), d = jsonEncode(neu('x', 'br', drv));
+    expect(await kommandozeile(['rechnen', d, '--bei', '40', '100', '--no-speichern', '--json'], aus: o, err: e), 0);
+    expect((jsonDecode('$o')['tabelle'] as List).map((x) => x['f_hz']), [40, 100]);
+    expect(await kommandozeile(['rechnen', d, '--punkte', 'x', '--json'], aus: o, err: e), 2);
+    expect(jsonDecode('$e')['fehler'], contains('keine ganze Zahl'));
+  });
+
+  test('MCP: Anmelden, Liste, Aufruf, Fehler', () async {
+    final ein = StreamController<List<int>>(), datei = File('${Directory.systemTemp.createTempSync('ohd_').path}/aus.txt'), aus = datei.openWrite();
+    final fertig = mcpServer(ein.stream, aus);
+    for (final (i, (n, p)) in [('initialize', {'protocolVersion': '2025-06-18'}), ('tools/list', {}), ('tools/call', {'name': 'rechnen', 'arguments': {}}), ('nix', {})].indexed) {
+      ein.add(utf8.encode('${jsonEncode({'jsonrpc': '2.0', 'id': i, 'method': n, 'params': p})}\n'));
+    }
+    ein.add(utf8.encode('{"jsonrpc":"2.0","method":"notifications/initialized"}\nkaputt\n'));
+    await ein.close();
+    await fertig;
+    await aus.close();
+    final a = {for (final z in datei.readAsLinesSync()) jsonDecode(z)['id']: jsonDecode(z)};
+    expect(a[0]['result']['protocolVersion'], '2025-06-18');
+    expect(a[1]['result']['tools'], hasLength(21));
+    expect(a[2]['result']['isError'], isTrue);
+    expect(a[3]['error']['code'], -32601);
+    expect(a[null]['error']['code'], -32700);
+    datei.parent.deleteSync(recursive: true);
+  });
+
+  test('Bild ist ein vollstaendiges PNG', () {
+    final d = neu('Ä', 'br', drv), b = zeichne([('Ä', kurven(d, logRaster(15, 400, 100)))]);
+    expect(b.sublist(1, 4), ascii.encode('PNG'));
+    expect(b.sublist(b.length - 8, b.length - 4), ascii.encode('IEND'));
+  });
+}

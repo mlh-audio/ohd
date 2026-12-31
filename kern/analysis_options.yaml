@@ -1,0 +1,9 @@
+include: package:lints/recommended.yaml
+analyzer:
+  language:
+    strict-raw-types: false
+linter:
+  rules:
+    curly_braces_in_flow_control_structures: false
+    non_constant_identifier_names: false
+    constant_identifier_names: false

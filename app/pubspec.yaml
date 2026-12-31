@@ -1,0 +1,38 @@
+name: open_horn_designer
+description: "1D-Rechner für Hörner und Lautsprechergehäuse."
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  file_selector: ^1.1.0
+  horn_kern:
+    path: ../kern
+  material_ui: ^1.1.0
+  path_provider: ^2.1.7
+  shared_preferences: ^2.5.6
+  # Ab 2.6.0 braucht das Mac-Paket Swift 6.1 (Xcode 16.3), Xcode 16.2 hat Swift 6.0
+  shared_preferences_foundation: '>=2.5.7 <2.6.0'
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: false
+  assets:
+    - assets/daten/treiberdatenbank.json
+    - assets/schrift/Inter-LIZENZ.txt
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/schrift/Inter-Regular.ttf
+        - asset: assets/schrift/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/schrift/Inter-SemiBold.ttf
+          weight: 600

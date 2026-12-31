@@ -1,0 +1,72 @@
+{
+ "wbp6p": {
+  "bis_hz": 1000,
+  "ab_max_db": 40,
+  "grenze_db": 0.1,
+  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Pegel bis 40 dB unter dem Maximum verglichen."
+ },
+ "wbp8s": {
+  "bis_hz": 1000,
+  "ab_max_db": 40,
+  "grenze_db": 0.1,
+  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Pegel bis 40 dB unter dem Maximum verglichen."
+ },
+ "wbpb": {
+  "bis_hz": 1000,
+  "ab_max_db": 40,
+  "grenze_db": 0.1,
+  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Pegel bis 40 dB unter dem Maximum verglichen."
+ },
+ "wdbr": {
+  "bis_hz": 1000,
+  "ab_max_db": 40,
+  "grenze_db": 0.1,
+  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Pegel bis 40 dB unter dem Maximum verglichen."
+ },
+ "vbp1": {
+  "bis_hz": 1000,
+  "ab_max_db": 40,
+  "grenze_db": 0.1,
+  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Pegel bis 40 dB unter dem Maximum verglichen."
+ },
+ "vfill": {
+  "bis_hz": 1000,
+  "ab_max_db": 40,
+  "grenze_db": 0.1,
+  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Pegel bis 40 dB unter dem Maximum verglichen."
+ },
+ "vfillb": {
+  "bis_hz": 1000,
+  "ab_max_db": 40,
+  "grenze_db": 0.1,
+  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Pegel bis 40 dB unter dem Maximum verglichen."
+ },
+ "wbp6s": {
+  "bis_hz": 1000,
+  "ab_max_db": 40,
+  "grenze_db": 0.2,
+  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Groesste Abweichung an einer sehr schmalen Portresonanz bei 496 Hz, bis 300 Hz unter 0,02 dB."
+ },
+ "wbp8p": {
+  "bis_hz": 1000,
+  "ab_max_db": 40,
+  "grenze_db": 0.35,
+  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Groesste Abweichung an einer sehr schmalen Portresonanz bei 986 Hz, bis 300 Hz unter 0,1 dB."
+ },
+ "wabc": {
+  "bis_hz": 20000,
+  "nur_impedanz": true,
+  "grenze_db": 0.1,
+  "warum": "Nur Impedanz: Hornresp widerspricht sich hier selbst, sein Hub und Pegel passen nicht zu seiner eigenen Impedanz."
+ },
+ "wbpc": {
+  "bis_hz": 20000,
+  "nur_impedanz": true,
+  "grenze_db": 0.1,
+  "warum": "Nur Impedanz: Hornresp widerspricht sich hier selbst, sein Hub und Pegel passen nicht zu seiner eigenen Impedanz."
+ },
+ "wbpa": {
+  "ausgelassen": true,
+  "warum": "Kein brauchbarer Vergleich: Hornresp gibt bei 50 Hz einen Impedanz-Realteil von -223 Ohm aus. Das ist physikalisch unmoeglich (der Lautsprecher wuerde Leistung liefern)."
+ }
+}
