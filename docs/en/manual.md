@@ -94,6 +94,10 @@ Tick designs on the “Compare” page to overlay their curves.
 
 The database contains datasheet values with their source. With “Custom driver” you add another one, either with basic parameters or with Thiele-Small parameters. Compare the values with the manufacturer's current datasheet before you build.
 
+Every driver is marked as hi-fi or PA. The buttons above the list show just one of the two groups.
+
+**Automatic search:** the check marks decide which drivers a search with [`ohd` and AI assistants](automation.md) tries. Turn off hi-fi or PA completely, a manufacturer, or single drivers. A driver you set individually takes priority. You can still pick any driver by hand. “Optimize” in the app only changes the dimensions, not the driver.
+
 ## Files
 
 - **Open:** designs from this app (`.json`) and Hornresp export files (`.txt`).

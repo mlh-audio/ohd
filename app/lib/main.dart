@@ -29,14 +29,23 @@ Future<void> main() async {
   // Beispiele und Meldungen entstehen in der Systemsprache, danach gilt die gespeicherte Wahl
   await ladeSprachen(rootBundle);
   setzeSprache('');
-  final app = App(db, sichere: schreibeZustand);
+  final app = App(db, sichere: schreibeZustand, sichereAuswahl: schreibeAuswahl);
+  Future<void> leseAuswahl() async {
+    try {
+      app.auswahlGelesen(await ladeAuswahl());
+    } catch (_) {
+      // Nicht lesbar: Es bleibt bei dem, was gerade gilt
+    }
+  }
+
+  await leseAuswahl();
   if (alt != null && !app.lade(alt)) app.sage(tr('Die gespeicherten Entwürfe waren nicht lesbar. Die App beginnt neu.'));
   setzeSprache(app.sprache);
   // Beim Schliessen den letzten Stand noch schreiben
   AppLifecycleListener(onExitRequested: () async {
     await app.sichereJetzt();
     return AppExitResponse.exit;
-  }, onInactive: () => unawaited(app.sichereJetzt()));
+  }, onInactive: () => unawaited(app.sichereJetzt()), onResume: () => unawaited(leseAuswahl()));
   runApp(OpenHornDesigner(app));
 }
 

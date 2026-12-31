@@ -94,6 +94,10 @@ Auf der Seite „Vergleich“ hakst du Entwürfe an. Ihre Kurven liegen dann üb
 
 Die Datenbank enthält Datenblattwerte mit Quelle. Mit „Eigener Treiber“ trägst du einen weiteren ein, entweder mit Grundwerten oder mit Thiele-Small-Werten. Vergleiche die Werte vor dem Bau mit dem aktuellen Datenblatt des Herstellers.
 
+Jeder Treiber ist als HiFi oder PA eingeordnet. Mit den Knöpfen über der Liste zeigst du nur eine der beiden Gruppen.
+
+**Automatische Suche:** Die Häkchen legen fest, welche Treiber die Suche mit [`ohd` und KI-Assistenten](automatisierung.md) durchprobiert. Schalte HiFi oder PA ganz ab, einen Hersteller oder einzelne Treiber. Ein einzeln geschalteter Treiber geht vor. Von Hand kannst du weiter jeden Treiber wählen. „Optimieren“ in der App ändert nur die Maße, nicht den Treiber.
+
 ## Dateien
 
 - **Öffnen:** Entwürfe dieser App (`.json`) und Hornresp-Exportdateien (`.txt`).
