@@ -23,7 +23,7 @@ Bass horns, tapped horns, Paraflex and subwoofers. A free Hornresp alternative f
 ![Design page with a bass horn and its SPL curve](docs/images/en/design.png)
 
 - **20 enclosure types:** sealed, bass reflex, passive radiator, bandpass, transmission line, bass horn, tapped horn, compound horn, Paraflex and more
-- **420 drivers** from B&C, Beyma, FaitalPRO and Lavoce, ready to use
+- **646 drivers** from 18 Sound, B&C, Beyma, FaitalPRO and Lavoce, ready to use
 - **Checked against Hornresp:** 109 stored comparisons run with every test
 - **A million variants in seconds** on the command line
 - **Works with AI:** a built-in MCP server lets Claude and other assistants calculate boxes for you
@@ -68,12 +68,13 @@ Overlay your designs, or load a measurement from REW on top of the calculation.
 
 | Manufacturer | Drivers ready to use |
 |---|---|
+| 18 Sound | 226 |
 | FaitalPRO | 118 |
 | B&C Speakers | 108 |
 | Beyma | 99 |
 | Lavoce | 95 |
 
-Each driver has its datasheet values and their source. **The database keeps growing.** 18 Sound is in preparation: 68 models are already in the file, but their source lacks some values the calculation needs, so they do not appear in the app yet. You can add your own drivers in the app or [contribute them for everyone](docs/en/drivers.md).
+Each driver has its datasheet values and their source. **The database keeps growing.** You can add your own drivers in the app or [contribute them for everyone](docs/en/drivers.md).
 
 ### Exchange files
 

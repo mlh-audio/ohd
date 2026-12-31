@@ -16,6 +16,7 @@
 - `Quelle` ist Pflicht: Name und Jahr des Katalogs oder Datenblatts, möglichst mit Seite.
 - Nichts raten. Was im Datenblatt fehlt, bleibt weg.
 - Pflicht sind `Hersteller`, `Modell`, `Größe (Zoll)` und `Quelle`.
+- Gibt es ein Modell mit mehreren Impedanzen, bekommt jede eine eigene Zeile. Die 8-Ohm-Fassung behält den Modellnamen, die anderen heißen zum Beispiel `18LW2600 4 Ohm`.
 - Konustreiber stehen unter `Konus`, Koaxialtreiber unter `Koax`.
 
 Rechnen kann die App mit einem Treiber erst, wenn auch `Re`, `Bl`, `Sd`, `Mms` oder `Mmd`, `Cms`, `Rms`, `Xmax` und `AES-Leistung` da sind. Andere Einträge bleiben in der Datei, erscheinen aber nicht in der App. Fehlt `Cms` oder `Rms` im Datenblatt, darf der aus anderen Datenblattwerten berechnete Wert unter `Cms gerechnet (mm/N)` oder `Rms gerechnet (kg/s)` stehen.
