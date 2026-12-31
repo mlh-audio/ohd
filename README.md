@@ -23,7 +23,7 @@ Bass horns, tapped horns, Paraflex and subwoofers. A free Hornresp alternative f
 ![Design page with a bass horn and its SPL curve](docs/images/en/design.png)
 
 - **20 enclosure types:** sealed, bass reflex, passive radiator, bandpass, transmission line, bass horn, tapped horn, compound horn, Paraflex and more
-- **646 drivers** from 18 Sound, B&C, Beyma, FaitalPRO and Lavoce, ready to use
+- **1969 drivers** from 32 manufacturers such as 18 Sound, B&C, Celestion, Dayton Audio, FaitalPRO, RCF, SB Acoustics and Scan-Speak, ready to use
 - **Checked against Hornresp:** 109 stored comparisons run with every test
 - **A million variants in seconds** on the command line
 - **Works with AI:** a built-in MCP server lets Claude and other assistants calculate boxes for you
@@ -66,13 +66,19 @@ Overlay your designs, or load a measurement from REW on top of the calculation.
 
 ![Driver database with datasheet values](docs/images/en/drivers.png)
 
-| Manufacturer | Drivers ready to use |
-|---|---|
-| 18 Sound | 226 |
-| FaitalPRO | 118 |
-| B&C Speakers | 108 |
-| Beyma | 99 |
-| Lavoce | 95 |
+| Manufacturer | Drivers | Manufacturer | Drivers | Manufacturer | Drivers |
+|---|---|---|---|---|---|
+| 18 Sound | 226 | Visaton | 75 | Morel | 28 |
+| Dayton Audio | 141 | Precision Devices | 68 | BMS | 25 |
+| PRV Audio | 132 | RCF | 64 | Purifi | 25 |
+| FaitalPRO | 118 | Scan-Speak | 64 | Fane | 21 |
+| B&C Speakers | 108 | Eminence | 52 | Monacor | 15 |
+| Beyma | 99 | Peerless | 50 | Mivoc | 13 |
+| Lavoce | 95 | SEAS | 46 | Omnes Audio | 8 |
+| SB Acoustics | 86 | Oberton | 44 | Gradient | 7 |
+| Celestion | 82 | SB Audience | 44 | Accuton | 3 |
+| Wavecor | 82 | Tang Band | 36 | Mark Audio | 2 |
+| Sica | 81 | Fostex | 29 |  |  |
 
 Each driver has its datasheet values and their source. **The database keeps growing.** You can add your own drivers in the app or [contribute them for everyone](docs/en/drivers.md).
 
