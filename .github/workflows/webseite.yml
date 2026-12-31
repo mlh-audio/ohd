@@ -1,0 +1,76 @@
+name: Webseite
+
+# Baut die Webseite bei Pull Requests zur Probe und veröffentlicht sie von main aus über GitHub Pages.
+# Einmalig nötig: Settings, Pages, Source „GitHub Actions“.
+on:
+  workflow_dispatch:
+  release:
+    types: [published, unpublished, deleted]
+  push:
+    branches: [main]
+    paths:
+      - website/**
+      - README.md
+      - README.de.md
+      - app/lib/src/zeichenpfade.dart
+      - app/lib/src/beschriftung.dart
+      - app/assets/sprachen/en.json
+      - docs/images/**
+      - .github/workflows/webseite.yml
+  pull_request:
+    paths:
+      - website/**
+      - README.md
+      - README.de.md
+      - app/lib/src/zeichenpfade.dart
+      - app/lib/src/beschriftung.dart
+      - app/assets/sprachen/en.json
+      - docs/images/**
+      - .github/workflows/webseite.yml
+
+permissions:
+  contents: read
+
+jobs:
+  # Ein Release läuft auf seiner Versionsmarke, Pages erlaubt aber nur main. Darum hier nur main neu anstoßen.
+  anstossen:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run webseite.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  bauen:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Bauen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          marke=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // ""')
+          python3 website/bauen.py _site $marke
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  veroeffentlichen:
+    if: github.event_name != 'release' && github.ref == 'refs/heads/main'
+    needs: bauen
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.seite.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - id: seite
+        uses: actions/deploy-pages@v5

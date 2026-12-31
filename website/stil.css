@@ -1,0 +1,97 @@
+@font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url(schrift/inter-regular.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 500; font-display: swap; src: url(schrift/inter-medium.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 600; font-display: swap; src: url(schrift/inter-semibold.woff2) format('woff2'); }
+
+/* Farben wie in der App (app/lib/src/aussehen.dart) */
+:root {
+  color-scheme: dark;
+  --grund: #18181a; --karte: #232326; --kopf: #2a2a2e; --tief: #131315;
+  --linie: #36363b; --t1: #ececee; --t2: #b6b6bd; --blau: #5a93e0; --link: #8ab5ee; --aufblau: #0d131c;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--grund); color: var(--t2); font: 400 1.125rem/1.6 Inter, system-ui, sans-serif; font-feature-settings: 'tnum'; }
+.breit { width: min(1280px, 100% - 3rem); margin-inline: auto; }
+a { color: var(--link); text-underline-offset: .18em; }
+a:hover { color: var(--t1); }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
+h1, h2, th, b { color: var(--t1); font-weight: 600; }
+h1 { font-size: clamp(2.35rem, 6vw, 4.9rem); line-height: 1.03; letter-spacing: -.035em; margin: 0; max-width: 15ch; text-wrap: balance; }
+h2 { font-size: clamp(1.7rem, 3.2vw, 2.6rem); line-height: 1.12; letter-spacing: -.025em; margin: 0 0 .9rem; text-wrap: balance; }
+p { margin: 0 0 1rem; }
+.klein { font-size: .95rem; }
+code, pre { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace; }
+code { font-size: .92em; color: var(--t1); }
+pre { margin: 0; padding: .9rem 1.1rem; overflow-x: auto; color: var(--t1); background: var(--karte); border: 1px solid var(--linie); border-radius: 8px; font-size: .92rem; line-height: 1.6; }
+ul { list-style: none; margin: 0; padding: 0; }
+picture { display: block; min-width: 0; }
+picture img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--linie), 0 30px 70px -20px #000; }
+
+/* Oben: gerechnete Kurven aus der App laufen hinter der Ueberschrift ins Bild */
+.buehne { background: var(--tief) url(kurven.svg) 50% 100% / 100% 82% no-repeat; padding-bottom: clamp(9rem, 22vw, 19rem); position: relative; }
+.buehne::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #131315f2 25%, #13131566 75%), linear-gradient(#0000 55%, var(--grund)); }
+.buehne > * { position: relative; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 2rem; padding-block: 1.3rem; }
+header ul { display: flex; gap: 1.6rem; }
+header li a { color: var(--t2); text-decoration: none; padding-block: .4rem; font-size: 1.05rem; }
+header li a:hover { color: var(--t1); }
+.marke { display: flex; align-items: center; gap: .65rem; color: var(--t1); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.held { padding-top: clamp(2.5rem, 7vw, 6rem); }
+.held p { font-size: clamp(1.125rem, 1.7vw, 1.375rem); line-height: 1.5; margin: 1.5rem 0 0; max-width: 36em; color: #cfcfd5; }
+.tun { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; margin-top: 2rem; }
+.knopf { display: inline-block; padding: .8rem 1.4rem; border-radius: 8px; background: var(--blau); color: var(--aufblau); font-weight: 600; text-decoration: none; }
+.knopf:hover { background: var(--link); color: var(--aufblau); }
+
+.gross { margin-top: calc(-1 * clamp(6.5rem, 19vw, 16rem)); position: relative; }
+.quer { display: grid; grid-template-columns: 2fr 3fr; gap: 0 3rem; margin-top: 2.6rem; }
+section { padding-top: clamp(4.5rem, 10vw, 9rem); }
+.text p { max-width: 38em; }
+.formen { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2.4rem 1.5rem; margin-top: 2.6rem; }
+.formen li { line-height: 1.35; font-size: 1rem; color: var(--t1); }
+.formen svg { display: block; width: 88px; height: 56px; margin: 0 0 .6rem -8px; fill: none; stroke: var(--t2); stroke-width: 1.4; }
+.formen .t { fill: var(--blau); stroke: none; }
+
+.paar { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2rem clamp(2rem, 5vw, 4.5rem); align-items: center; }
+.links { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+.links > .text { order: 2; }
+.tief { margin-top: clamp(4.5rem, 10vw, 9rem); padding-bottom: clamp(4.5rem, 10vw, 9rem); background: var(--tief); }
+.tief .paar { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.tief .links { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.terminal { padding: 1.5rem 1.7rem; color: #a3a3a9; background: var(--grund); border-radius: 12px; font-size: 1rem; }
+.terminal i { color: var(--blau); font-style: normal; }
+.terminal em { color: var(--link); font-style: normal; font-weight: 600; }
+.gespraech { display: grid; gap: 1rem; min-width: 0; }
+.gespraech p { margin: 0; }
+.frage { justify-self: end; max-width: 32em; padding: 1rem 1.3rem; border-radius: 16px 16px 4px 16px; background: #263a57; color: var(--t1); }
+.antwort { padding: 1.2rem 1.3rem .7rem; border: 1px solid var(--linie); border-radius: 16px 16px 16px 4px; background: var(--grund); color: var(--t1); }
+table { width: 100%; margin-top: .7rem; border-collapse: collapse; font-size: 1rem; }
+th, td { padding: .55rem 0 .55rem .8rem; border-top: 1px solid var(--linie); text-align: right; vertical-align: top; }
+th { border: 0; color: var(--t2); font-weight: 400; }
+th:first-child, td:first-child { padding-left: 0; text-align: left; }
+td:not(:first-child) { white-space: nowrap; }
+
+.spalten { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3.5rem clamp(2rem, 7vw, 6rem); padding-bottom: clamp(4.5rem, 10vw, 8rem); }
+.spalten .knopf { margin-top: .6rem; }
+footer { border-top: 1px solid var(--linie); padding-block: 2rem 3rem; font-size: .95rem; }
+footer ul { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-bottom: 1rem; }
+footer p { max-width: 75ch; margin: 0; }
+
+@media (max-width: 960px) {
+  .paar, .links, .tief .paar, .tief .links, .spalten, .quer { grid-template-columns: minmax(0, 1fr); }
+  .links > .text { order: 0; }
+  .formen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  body { font-size: 1.0625rem; }
+  .breit { width: calc(100% - 2.5rem); }
+  .marke { flex-basis: 100%; }
+  .buehne { background-image: none; }
+  .buehne::before { background: linear-gradient(#0000 55%, var(--grund)); }
+  .formen { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem .8rem; }
+  .formen li { font-size: .85rem; hyphens: auto; }
+  .formen svg { width: 66px; height: 42px; margin-left: -6px; }
+  .terminal { padding: 1.1rem; font-size: .8rem; }
+  table { font-size: .9rem; }
+  th, td { padding-left: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
