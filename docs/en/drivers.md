@@ -26,6 +26,7 @@ The other columns use the usual parameter names.
 - `Quelle` is required: name and year of the catalog or datasheet, with the page if possible.
 - Do not guess. Leave out what the datasheet does not say.
 - Required: `Hersteller`, `Modell`, `Größe (Zoll)` and `Quelle`.
+- If a model comes in several impedances, each gets its own line. The 8 ohm version keeps the model name, the others are named like `18LW2600 4 Ohm`.
 - Cone drivers belong under `Konus`, coaxial drivers under `Koax`.
 
 The app can only calculate with a driver once `Re`, `Bl`, `Sd`, `Mms` or `Mmd`, `Cms`, `Rms`, `Xmax` and `AES-Leistung` are there too. Other entries stay in the file but do not appear in the app. If the datasheet lacks `Cms` or `Rms`, you may enter the value calculated from other datasheet values as `Cms gerechnet (mm/N)` or `Rms gerechnet (kg/s)`.

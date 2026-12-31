@@ -19,7 +19,7 @@
 ![Entwurfsseite mit einem Basshorn und seiner Pegelkurve](docs/images/de/design.png)
 
 - **20 Bauformen:** geschlossen, Bassreflex, Passivmembran, Bandpass, Transmission Line, Basshorn, Tapped Horn, Compound Horn, Paraflex und mehr
-- **420 Treiber** von B&C, Beyma, FaitalPRO und Lavoce, sofort benutzbar
+- **646 Treiber** von 18 Sound, B&C, Beyma, FaitalPRO und Lavoce, sofort benutzbar
 - **Gegen Hornresp geprüft:** 109 gespeicherte Vergleiche laufen bei jedem Test mit
 - **Eine Million Varianten in Sekunden** auf der Befehlszeile
 - **Arbeitet mit KI:** Über den eingebauten MCP-Server rechnen Claude und andere Assistenten Boxen für dich
@@ -59,12 +59,13 @@ Leg deine Entwürfe übereinander oder lade eine Messung aus REW über die Rechn
 
 | Hersteller | Sofort benutzbare Treiber |
 |---|---|
+| 18 Sound | 226 |
 | FaitalPRO | 118 |
 | B&C Speakers | 108 |
 | Beyma | 99 |
 | Lavoce | 95 |
 
-Bei jedem Treiber stehen die Datenblattwerte und ihre Quelle. **Die Datenbank wächst weiter.** 18 Sound ist in Vorbereitung: 68 Modelle stehen schon in der Datei. In ihrer Quelle fehlen aber Werte, die die Rechnung braucht, darum erscheinen sie noch nicht in der App. Eigene Treiber kannst du in der App anlegen oder [für alle ergänzen](docs/de/treiber.md).
+Bei jedem Treiber stehen die Datenblattwerte und ihre Quelle. **Die Datenbank wächst weiter.** Eigene Treiber kannst du in der App anlegen oder [für alle ergänzen](docs/de/treiber.md).
 
 ### Dateien austauschen
 
