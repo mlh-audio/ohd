@@ -88,7 +88,7 @@ Reads and writes Hornresp files. Exports SPL (FRD) and impedance (ZMA) for Vitui
 
 ### Paraflex
 
-The four Paraflex layouts PH1 to PH4 are built in as in Hornresp, with every segment and length. There is also a simplified Paraflex for a first idea.
+The four Paraflex layouts PH1 to PH4 are built in as in Hornresp, with every segment and length, all three Hornresp flares and damping material in every segment. There is also a simplified Paraflex for a first idea.
 
 The name and the designs come from Matthew Morgan J. and the [High Order Quarterwave Society](https://github.com/High-Order-Quarterwave-Society). Their building plans are not part of this project.
 
@@ -155,6 +155,8 @@ The engine was validated against [Hornresp](http://www.hornresp.net/), the well-
 | 6th order series and 8th order parallel bandpass | 0.35 dB, at one narrow resonance above 490 Hz |
 
 These are 42 reference cases. Another 67 cover filters, crossover, lossy voice coil and similar extras. Most of those stay within 0.02 dB. The rest stay within 0.45 dB, mainly where Hornresp is known to calculate differently.
+
+The four Paraflex layouts have 28 cases of their own: PH1 to PH4 agree within 0.001 dB, and within 0.01 dB with damping material in the rear segments.
 
 What you should know:
 

@@ -189,7 +189,7 @@ const wertekarten = <String, List<(String, List<String>)>>{
   'horn': [..._rk, ('Port der Rückkammer', ['pa', 'pl', 'pq']), ('Vorkammer', ['vtc', 'atc']), ('Mündung', ['zu'])],
   'od': [('Sitz des Treibers', ['tap']), ..._rk, ('Mündung', ['zu'])],
   'ch': [('Sitz des Treibers', ['tap']), ('Vorkammer', ['vtc', 'atc', 'ap', 'lp']), ('Kammer hinten', ['vrc'])],
-  'ph': [('Hinterer Weg', ['art', 's6', 'l5', 's8', 'l6', 's9', 'l7'])],
+  'ph': [('Hinterer Weg', ['art', 's6', 'l5', 's8', 'l6', 's9', 'l7']), ('Dämmung des hinteren Wegs', ['fr5', 'fr6', 'fr7'])],
   'pf': [('Kammer hinten', ['vc']), ('Kurzer Weg', ['ls', 'ss']), ('Langer Weg', ['ll', 'sl']), ('Mündung', ['sm', 'le'])],
 };
 List<(String, List<String>)> _familienkarten(String t) {
@@ -217,6 +217,9 @@ class AlleWerte extends StatelessWidget {
         if (l.contains('art')) wahl(tr('Paraflex-Art'), 'ph.art', const [(1, 'PH1'), (2, 'PH2'), (3, 'PH3'), (4, 'PH4')]),
         for (final k in l)
           if (rest.remove(k)) wertzeile(context, a, werte[t]!.firstWhere((w) => w.pfad == '$t.$k')),
+        if (l.contains('art'))
+          for (final (k, n) in [('f6', tr('Form der Abschnitte 5 und 6')), ('f7', tr('Form von Abschnitt 7'))])
+            wahl(n, 'ph.$k', [for (final (i, f) in phFormen.indexed) (i, tr(formNamen[f]!))]),
         if (l.contains('zu')) wahl(tr('Ende des Horns'), '$t.zu', [(0, tr('offen')), (1, tr('geschlossen'))]),
         if (l.contains('fill'))
           if (zahl(b, 'fr') > 0)
@@ -298,7 +301,12 @@ class Abschnitte extends StatelessWidget {
       'th' => tr('Der Treiber sitzt vorn nach Abschnitt {0}, hinten nach Abschnitt {1}.', [b['tap1'], b['tap2']]),
       'od' => tr('Der Treiber sitzt nach Abschnitt {0}, der Anfang ist geschlossen.', [b['tap']]),
       'ch' when zahl(b, 'tap') > 0 => tr('Der Treiber sitzt nach Abschnitt {0}, der Anfang ist geschlossen.', [b['tap']]),
-      'ph' => art.isOdd ? tr('Der Treiber sitzt nach Abschnitt 1, der hintere Weg kommt nach Abschnitt 3 dazu.') : tr('Der Treiber sitzt nach Abschnitt 3, der hintere Weg kommt nach Abschnitt 1 dazu.'),
+      'ph' => switch (art) {
+          1 => tr('Der Treiber sitzt zwischen dem Horn nach Abschnitt 1 und der Kammer (Abschnitt 5). Abschnitt 6 und 7 führen von dort hinter Abschnitt 3 ins Horn.'),
+          2 => tr('Der Treiber sitzt zwischen dem Horn nach Abschnitt 3 und der Kammer (Abschnitt 5). Abschnitt 6 und 7 führen von dort hinter Abschnitt 1 ins Horn.'),
+          3 => tr('Der Treiber sitzt zwischen der Kammer (Abschnitt 5) und Abschnitt 7, der hinter Abschnitt 1 ins Horn führt. Abschnitt 6 führt von der Kammer hinter Abschnitt 3 ins Horn.'),
+          _ => tr('Der Treiber sitzt zwischen dem Horn nach Abschnitt 3 und Abschnitt 7, der zur Kammer (Abschnitt 5) führt. Abschnitt 6 führt von der Kammer hinter Abschnitt 1 ins Horn.'),
+        },
       _ => '',
     };
   }
