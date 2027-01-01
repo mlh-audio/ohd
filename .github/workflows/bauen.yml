@@ -7,8 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version für einen Release-Entwurf, z. B. 0.1.0. Leer heißt nur bauen.
-        default: ''
+        description: Version für den Release-Entwurf. Feld leeren heißt nur bauen.
+        # Nach jeder Veröffentlichung auf die nächste Version setzen.
+        default: '0.1.0'
   pull_request:
   push:
     branches: [main]
