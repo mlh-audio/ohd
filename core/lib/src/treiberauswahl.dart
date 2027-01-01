@@ -9,7 +9,7 @@ import 'text.dart';
 const bereichsnamen = ['HiFi', 'PA', 'Car-HiFi', 'Instrumente'];
 
 /// Namen in Befehlen, z. B. car statt Car-HiFi.
-const bereichswoerter = {'hifi': 'HiFi', 'pa': 'PA', 'car': 'Car-HiFi', 'instrumente': 'Instrumente'};
+const bereichswoerter = {'hifi': 'HiFi', 'pa': 'PA', 'car': 'Car-HiFi', 'instruments': 'Instrumente'};
 
 /// Ohne Eintrag ist alles an. Ein einzeln geschalteter Treiber geht vor Hersteller und Bereich.
 final class Treiberauswahl {

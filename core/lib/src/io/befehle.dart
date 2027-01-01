@@ -24,7 +24,12 @@ import 'projekt.dart';
 import 'varianten.dart';
 
 const _terz = <num>[20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000];
-const _treiberfelder = ['zoll', 'impedanz_ohm', 'fs_hz', 'qts', 'vas_l', 'bl_tm', 'sd_cm2', 'xmax_mm', 'xmax_vergleich_mm', 'aes_w'];
+const _treiberfelder = ['inch', 'impedance_ohm', 'fs_hz', 'qts', 'vas_l', 'bl_tm', 'sd_cm2', 'xmax_mm', 'xmax_comparison_mm', 'aes_w'];
+
+/// Was den Pegel begrenzt, in der Reihenfolge von [grenzen].
+const _grenzwoerter = ['excursion', 'heat', 'amplifier'];
+
+String get _art => meldung(art);
 
 dynamic _r(dynamic x, [int n = 3]) => switch (x) {
       double() => rund(x, n),
@@ -34,40 +39,44 @@ dynamic _r(dynamic x, [int n = 3]) => switch (x) {
     };
 
 List<double> _achse(num von, num bis, int punkte) {
-  if (!(1 <= von && von < bis && bis <= 20000)) throw const Fehler('Frequenzbereich: 1 <= von < bis <= 20000 Hz');
-  if (punkte < 10 || punkte > 5000) throw const Fehler('punkte muss zwischen 10 und 5000 liegen');
+  if (!(1 <= von && von < bis && bis <= 20000)) throw Fehler(meldung('Frequenzbereich: 1 <= from < to <= 20000 Hz'));
+  if (punkte < 10 || punkte > 5000) throw Fehler(meldung('points muss zwischen 10 und 5000 liegen'));
   return w.logRaster(von.toDouble(), bis.toDouble(), punkte);
 }
 
 (double, double) _band(List? b) {
   if (b == null) return standardBezug;
-  if (b.length != 2 || !(0 < b[0] && b[0] < b[1])) throw const Fehler('bezug braucht zwei Frequenzen, z. B. 60 und 150');
+  if (b.length != 2 || !(0 < b[0] && b[0] < b[1])) throw Fehler(meldung('reference_band braucht zwei Frequenzen, z. B. 60 und 150'));
   return ((b[0] as num).toDouble(), (b[1] as num).toDouble());
 }
 
 Map<String, List<double>> _spalten(Kurven k) => {
-      'f': k.f, 'spl': k.spl, 'spl_max': k.splMax, 'z': k.z, 'z_phase': k.zPhase, 'hub': k.hub, 'v': k.v, 'u_max': k.uMax, 'phase': k.phase, 'gruppenlaufzeit': k.gd, //
+      'f': k.f, 'spl': k.spl, 'spl_max': k.splMax, 'z': k.z, 'z_phase': k.zPhase, 'excursion': k.hub, 'v': k.v, 'u_max': k.uMax, 'phase': k.phase, 'group_delay': k.gd, //
     };
 
-String _csv(Kurven k) {
-  final s = StringBuffer('Frequenz_Hz,Pegel_dB_1m,Maximalpegel_dB_1m,Impedanz_Ohm,Impedanzphase_Grad,Hub_mm_Spitze,Luftgeschwindigkeit_m_s_bei_Umax,Umax_V,Phase_Grad,Gruppenlaufzeit_ms,Grenze\n');
+/// In der Projektdatei einer Box behalten Spalten und Grenzen ihre alten Namen, andere Programme lesen sie dort.
+String _csv(Kurven k, {bool projekt = false}) {
+  final s = StringBuffer(projekt
+      ? 'Frequenz_Hz,Pegel_dB_1m,Maximalpegel_dB_1m,Impedanz_Ohm,Impedanzphase_Grad,Hub_mm_Spitze,Luftgeschwindigkeit_m_s_bei_Umax,Umax_V,Phase_Grad,Gruppenlaufzeit_ms,Grenze\n'
+      : 'frequency_hz,spl_db_1m,max_spl_db_1m,impedance_ohm,impedance_phase_deg,excursion_mm_peak,air_velocity_m_s_at_umax,umax_v,phase_deg,group_delay_ms,limited_by\n');
+  final g = projekt ? grenzen : _grenzwoerter;
   final sp = _spalten(k).values.toList();
   for (var i = 0; i < k.f.length; i++) {
     s
       ..write(g6(k.f[i], 5))
       ..writeAll([for (final x in sp.skip(1)) ',${x[i].toStringAsFixed(4)}'])
-      ..write(',${grenzen[k.grenze[i]]}\n');
+      ..write(',${g[k.grenze[i]]}\n');
   }
   return '$s';
 }
 
 List<Json> _tabelle(Json d, List? bei, num von, num bis) {
-  if (bei != null) for (final x in bei) if (!(x > 0 && x <= 100000)) throw const Fehler('bei: Frequenzen zwischen 0 und 100000 Hz angeben');
+  if (bei != null) for (final x in bei) if (!(x > 0 && x <= 100000)) throw Fehler(meldung('at: Frequenzen zwischen 0 und 100000 Hz angeben'));
   final f = [for (final x in bei == null || bei.isEmpty ? _terz.where((t) => von <= t && t <= bis) : bei) (x as num).toDouble()]..sort();
   final k = w.kurven(d, f);
   return [
     for (var i = 0; i < f.length; i++)
-      {'f_hz': rund(f[i], 2), 'pegel_db': rund(k.spl[i], 2), 'max_db': rund(k.splMax[i], 2), 'impedanz_ohm': rund(k.z[i], 2), 'hub_mm': rund(k.hub[i], 2), 'grenze': grenzen[k.grenze[i]], 'umax_v': rund(k.uMax[i], 2)},
+      {'f_hz': rund(f[i], 2), 'spl_db': rund(k.spl[i], 2), 'max_spl_db': rund(k.splMax[i], 2), 'impedance_ohm': rund(k.z[i], 2), 'excursion_mm': rund(k.hub[i], 2), 'limited_by': _grenzwoerter[k.grenze[i]], 'umax_v': rund(k.uMax[i], 2)},
   ];
 }
 
@@ -76,28 +85,28 @@ typedef Regel = ({String feld, bool Function(num) passt});
 /// Regel wie "f3_hz<45".
 Regel _regel(String text, List<String> felder) {
   final t = RegExp(r'^\s*([\w.]+)\s*(<=|>=|<|>|==)\s*(.+?)\s*$').firstMatch(text);
-  if (t == null || !felder.contains(t[1])) throw Fehler('Regel "$text" nicht verstanden. Beispiel: "${felder.first}<50". Felder: ${felder.join(', ')}');
-  final z = double.tryParse(t[3]!) ?? (throw Fehler('Regel "$text": hinter dem Vergleich muss eine Zahl stehen'));
+  if (t == null || !felder.contains(t[1])) throw Fehler(meldung('Regel "{0}" nicht verstanden. Beispiel: "{1}<50". Felder: {2}', [text, felder.first, felder.join(', ')]));
+  final z = double.tryParse(t[3]!) ?? (throw Fehler(meldung('Regel "{0}": hinter dem Vergleich muss eine Zahl stehen', [text])));
   return (feld: t[1]!, passt: switch (t[2]) { '<' => (x) => x < z, '<=' => (x) => x <= z, '>' => (x) => x > z, '>=' => (x) => x >= z, _ => (x) => x == z });
 }
 
-/// [bereich] der Angaben: hifi, pa, car oder instrumente gilt statt der Bereichsschalter, alle uebergeht die ganze Auswahl.
+/// use der Angaben: hifi, pa, car oder instruments gilt statt der Bereichsschalter, all uebergeht die ganze Auswahl.
 ({List<Datenblatt> an, int aus}) _sucheTreiber(Map a, {String? text, String? blatt = 'Konus', bool rechenbar = true, required List<Regel> regeln}) {
-  final b = bereichswoerter[a['bereich']];
-  final l = treiberdb.suche(text: text, zoll: a['zoll'], hersteller: a['hersteller'], blatt: blatt, bereich: b, rechenbar: rechenbar, regeln: [for (final r in regeln) _alsFilter(r)]);
-  if (a['bereich'] == 'alle') return (an: l, aus: 0);
+  final b = bereichswoerter[a['use']];
+  final l = treiberdb.suche(text: text, zoll: a['inch'], hersteller: a['manufacturer'], blatt: blatt, bereich: b, rechenbar: rechenbar, regeln: [for (final r in regeln) _alsFilter(r)]);
+  if (a['use'] == 'all') return (an: l, aus: 0);
   final w = ladeTreiberauswahl(), x = b == null ? w : Treiberauswahl(herstellerAus: w.herstellerAus, einzeln: w.einzeln), an = [for (final t in l) if (t.inSuche(x)) t];
   return (an: an, aus: l.length - an.length);
 }
 
-String _abgeschaltet(int n) => '$n passende Treiber sind abgeschaltet (treiberauswahl). Mit bereich "alle" kommen sie dazu.';
+String _abgeschaltet(int n) => meldung('{0} passende Treiber sind abgeschaltet (driver_selection). Mit use "all" kommen sie dazu.', [n]);
 
 Json _treiberauswahl(Map a) {
   final db = treiberdb;
   // Zuruecksetzen geht auch, wenn die Datei kaputt ist
-  var w = a['zuruecksetzen'] == true ? const Treiberauswahl() : ladeTreiberauswahl();
-  if (a['bereich'] case final String b) w = w.nurBereich(bereichswoerter[b]);
-  for (final (l, an) in [(a['aus'], false), (a['an'], true)]) {
+  var w = a['reset'] == true ? const Treiberauswahl() : ladeTreiberauswahl();
+  if (a['use'] case final String b) w = w.nurBereich(bereichswoerter[b]);
+  for (final (l, an) in [(a['off'], false), (a['on'], true)]) {
     for (final String x in l ?? const []) {
       final wort = x.trim().toLowerCase(), b = bereichswoerter[wort] ?? bereichsnamen.where((b) => b.toLowerCase() == wort).firstOrNull;
       if (b != null) {
@@ -110,78 +119,91 @@ Json _treiberauswahl(Map a) {
       }
     }
   }
-  final aendern = a['zuruecksetzen'] == true || const ['bereich', 'aus', 'an'].any((k) => a[k] != null), alle = [for (final t in db.alle) if (t.rechenbar) t], an = [for (final t in alle) if (t.inSuche(w)) t];
+  final aendern = a['reset'] == true || const ['use', 'off', 'on'].any((k) => a[k] != null), alle = [for (final t in db.alle) if (t.rechenbar) t], an = [for (final t in alle) if (t.inSuche(w)) t];
   return {
-    for (final b in bereichswoerter.entries) b.key: w.bereicheAus.contains(b.value) ? 'aus' : 'an', //
-    'hersteller_aus': [...w.herstellerAus]..sort(),
-    'treiber_an': [for (final e in w.einzeln.entries) if (e.value) e.key]..sort(), 'treiber_aus': [for (final e in w.einzeln.entries) if (!e.value) e.key]..sort(),
-    'in_der_suche': an.length, for (final b in bereichswoerter.entries) 'davon_${b.key}': an.where((t) => t.bereiche.contains(b.value)).length, 'rechenbar': alle.length,
-    if (an.isEmpty) 'hinweis': 'Alle Treiber sind abgeschaltet, die Suche findet nichts.',
-    if (aendern) 'datei': speichereTreiberauswahl(w),
+    for (final b in bereichswoerter.entries) b.key: w.bereicheAus.contains(b.value) ? 'off' : 'on', //
+    'manufacturers_off': [...w.herstellerAus]..sort(),
+    'drivers_on': [for (final e in w.einzeln.entries) if (e.value) e.key]..sort(), 'drivers_off': [for (final e in w.einzeln.entries) if (!e.value) e.key]..sort(),
+    'in_search': an.length, for (final b in bereichswoerter.entries) 'in_search_${b.key}': an.where((t) => t.bereiche.contains(b.value)).length, 'complete': alle.length,
+    if (an.isEmpty) 'note': meldung('Alle Treiber sind abgeschaltet, die Suche findet nichts.'),
+    if (aendern) 'file': speichereTreiberauswahl(w),
   };
 }
 
-Json _feld(Feld s) => {'name': s.name, 'einheit': s.einheit, 'min': s.min, 'max': s.max, 'standard': s.standard};
+const _einbauwoerter = {
+  'korb_mm': 'frame_mm', 'lochkreis_mm': 'bolt_circle_mm', 'loecher': 'holes', 'ausschnitt_mm': 'cutout_mm', 'tiefe_mm': 'depth_mm', 'flansch_mm': 'flange_mm', //
+  'eigenvolumen_l': 'displacement_l', 'gewicht_kg': 'weight_kg', 'herkunft': 'dimensions_from', 'quelle': 'source',
+};
+
+/// Kurzfassung eines Treibers mit den Woertern der Befehle.
+Json _kurz(Datenblatt t) => t.kurz()
+  ..['kind'] = artwoerter.entries.where((e) => e.value == t.blatt).firstOrNull?.key ?? t.blatt
+  ..['use'] = [for (final e in bereichswoerter.entries) if (t.bereiche.contains(e.value)) e.key];
+
+Json _feld(Feld s) => {'name': meldung(s.name), 'unit': s.einheit, 'min': s.min, 'max': s.max, 'default': s.standard};
 Json _felder(String vor, Map<String, Feld> f) => {for (final e in f.entries) '$vor.${e.key}': _feld(e.value)};
 
 Json _typen(String? typ) {
   return {
-    'typen': {
+    'types': {
       for (final MapEntry(key: k, value: t) in typen.entries)
         if (typ == null || typ == k)
           k: {
-            'name': t.name, 'felder': _felder(k, t.felder), //
-            if (typZusatz[k] case final z?) 'zusaetze': _felder(k, z),
+            'name': meldung(t.name), 'fields': _felder(k, t.felder), //
+            if (typZusatz[k] case final z?) 'extras': _felder(k, z),
             if (t.segs case final s?)
-              'abschnitte': {
-                '$k.segs': 'Liste aus {s: Endflaeche cm², l: Laenge cm, form: con|exp|hyp|par|tra (Traktrix)|os (OS-Waveguide), von: Anfangsflaeche cm² nach einem Flaechensprung, fr: Daemmstoff Pa s/m² (0 = leer), fa: gefuellter Anteil in % (negativ = vom Ende her)}',
-                'standard': standardSegs(s), if (t.segs2 != null) '$k.segs2': 'zweites Horn, gleicher Aufbau, beginnt bei a5',
+              'segments': {
+                '$k.segs': meldung('Liste aus {s: Endfläche cm², l: Länge cm, form: con, exp, hyp, par, tra (Traktrix) oder os (OS-Waveguide), von: Anfangsfläche cm² nach einem Flächensprung, fr: Dämmstoff Pa s/m² (0 = leer), fa: gefüllter Anteil in % (negativ = vom Ende her)}'),
+                'default': standardSegs(s), if (t.segs2 != null) '$k.segs2': meldung('zweites Horn, gleicher Aufbau, beginnt bei a5'),
               },
-            if (virtuell.keys.any((x) => x.startsWith('$k.'))) 'abkuerzungen': {for (final e in virtuell.entries) if (e.key.startsWith('$k.')) e.key: e.value},
+            if (virtuell.keys.any((x) => x.startsWith('$k.'))) 'shortcuts': {for (final e in virtuell.entries) if (e.key.startsWith('$k.')) e.key: meldung(e.value)},
           },
     },
     if (typ != null) ...{
-      'treiberfelder': _felder('drv', {...drvFelder, ...drvZusatz}), 'umgebung': _felder('env', {...envFelder, ...envZusatz}), //
-      'filter': {'arten': {for (final e in filterArten.entries) e.key: '${e.value.$1}, Ordnung ${e.value.$2.join(', ')}'}, 'beispiel': {'env.filter': neuerFilter()}},
-      'weiche': {'env.passiv': 'Liste von Teilen zwischen Endstufe und Treiber, Aufbau siehe entwurfsformat', 'felder': {for (final e in weichenFelder.entries) e.key: _feld(e.value)}},
+      'driver_fields': _felder('drv', {...drvFelder, ...drvZusatz}), 'environment': _felder('env', {...envFelder, ...envZusatz}), //
+      'filter': {'kinds': {for (final e in filterArten.entries) e.key: meldung('{0}, Ordnung {1}', [meldung(e.value.$1), e.value.$2.join(', ')])}, 'example': {'env.filter': neuerFilter()}},
+      'crossover': {'env.passiv': meldung('Liste von Teilen zwischen Endstufe und Treiber, Aufbau siehe design_format'), 'fields': {for (final e in weichenFelder.entries) e.key: _feld(e.value)}},
     },
   };
 }
 
-Json _kopf(Json d) => {'name': d['name'], 'typ': d['type'], 'treiber': d['drv']['label'], 'art': art, 'xmax': d['drv']['xmax_art'] ?? 'eigener Wert'};
+Json _kopf(Json d) => {'name': d['name'], 'type': d['type'], 'driver': d['drv']['label'], 'method': _art, 'xmax': _xmaxwort(d['drv'])};
+
+/// Woher Xmax kommt: catalog, comparison oder custom.
+String _xmaxwort(Map drv) => xmaxwoerter.entries.where((e) => e.value == drv['xmax_art']).firstOrNull?.key ?? 'custom';
 
 Json _rechnen(Map a) {
-  final d = ladeEntwurf(a['entwurf']), bz = _band(a['bezug']), von = a['von'] as num, bis = a['bis'] as num, n = a['punkte'] as int;
+  final d = ladeEntwurf(a['design']), bz = _band(a['reference_band']), von = a['from'] as num, bis = a['to'] as num, n = a['points'] as int;
   final k = w.kurven(d, _achse(von, bis, n)), z = kennzahlen(d, k, bz);
   final r = <String, dynamic>{
-    ..._kopf(d), 'kennzahlen': _r(z.toJson()), 'hinweise': hinweise(d, k, z), 'spannung_v': d['env']['u'], 'bezug_hz': [bz.$1, bz.$2], 'tabelle': _tabelle(d, a['bei'], von, bis), //
-    if (a['kurven']) 'kurven': {..._r(_spalten(k), 4) as Json, 'grenze': [for (final g in k.grenze) grenzen[g]]},
+    ..._kopf(d), 'metrics': _r(z.toJson()), 'notes': hinweise(d, k, z), 'voltage_v': d['env']['u'], 'reference_band_hz': [bz.$1, bz.$2], 'table': _tabelle(d, a['at'], von, bis), //
+    if (a['curves']) 'curves': {..._r(_spalten(k), 4) as Json, 'limited_by': [for (final g in k.grenze) _grenzwoerter[g]]},
   };
-  if (a['speichern']) {
-    final o = r['ordner'] = laufOrdner(d['name'], 'rechnen', [vertrag, kern, d, von.toDouble(), bis.toDouble(), n, bz.$1, bz.$2]);
-    schreibe(pfad(o, 'kurven.csv'), _csv(k));
-    schreibe(pfad(o, 'lauf.json'), js({'vertrag': vertrag, 'kern': kern, 'zeit': jetzt(), 'entwurf': d, 'bereich': [von, bis, n], for (final x in ['art', 'kennzahlen', 'hinweise', 'bezug_hz']) x: r[x]}));
+  if (a['save']) {
+    final o = r['folder'] = laufOrdner(d['name'], 'simulate', [vertrag, kern, d, von.toDouble(), bis.toDouble(), n, bz.$1, bz.$2]);
+    schreibe(pfad(o, 'curves.csv'), _csv(k));
+    schreibe(pfad(o, 'run.json'), js({'contract': vertrag, 'engine': kern, 'time': jetzt(), 'design': d, 'range': [von, bis, n], for (final x in ['method', 'metrics', 'notes', 'reference_band_hz']) x: r[x]}));
   }
-  if (a['bild']) r['bild'] = schreibe(pfad(r['ordner'] ?? pfad(datenOrdner, 'bilder'), '${dateiname(d['name'])}.png'), zeichne([(d['name'], k)]));
+  if (a['image']) r['image'] = schreibe(pfad(r['folder'] ?? bilderOrdner, '${dateiname(d['name'])}.png'), zeichne([(d['name'], k)]));
   return r;
 }
 
 Json _vergleichen(Map a) {
-  final namen = a['entwuerfe'] as List, bz = _band(a['bezug']);
-  if (namen.length < 2 || namen.length > 6) throw const Fehler('Zum Vergleichen 2 bis 6 Entwuerfe angeben');
-  final f = _achse(a['von'], a['bis'], a['punkte']), ds = [for (final x in namen) ladeEntwurf(x)], ks = [for (final d in ds) w.kurven(d, f)];
+  final namen = a['designs'] as List, bz = _band(a['reference_band']);
+  if (namen.length < 2 || namen.length > 6) throw Fehler(meldung('Zum Vergleichen 2 bis 6 Entwürfe angeben'));
+  final f = _achse(a['from'], a['to'], a['points']), ds = [for (final x in namen) ladeEntwurf(x)], ks = [for (final d in ds) w.kurven(d, f)];
   final zeilen = [
     for (final (i, d) in ds.indexed)
       () {
         final z = kennzahlen(d, ks[i], bz);
-        return {..._kopf(d), 'kennzahlen': _r(z.toJson()), 'hinweise': hinweise(d, ks[i], z), 'tabelle': _tabelle(d, a['bei'], a['von'], a['bis'])};
+        return {..._kopf(d), 'metrics': _r(z.toJson()), 'notes': hinweise(d, ks[i], z), 'table': _tabelle(d, a['at'], a['from'], a['to'])};
       }(),
   ];
   return {
-    'vergleich': zeilen, 'bezug_hz': [bz.$1, bz.$2], 'art': art, //
-    if ({for (final z in zeilen) z['xmax']}.length > 1) 'hinweis': 'Xmax stammt aus verschiedenen Definitionen, Maximalpegel nur bedingt vergleichbar.',
-    if (a['bild'])
-      'bild': schreibe(pfad(datenOrdner, 'bilder', 'vergleich_${fingerabdruck(utf8.encode(jsonEncode([ds, f.first, f.last, f.length])), 8)}.png'),
+    'comparison': zeilen, 'reference_band_hz': [bz.$1, bz.$2], 'method': _art, //
+    if ({for (final z in zeilen) z['xmax']}.length > 1) 'note': meldung('Xmax stammt aus verschiedenen Definitionen, Maximalpegel nur bedingt vergleichbar.'),
+    if (a['image'])
+      'image': schreibe(pfad(bilderOrdner, 'compare_${fingerabdruck(utf8.encode(jsonEncode([ds, f.first, f.last, f.length])), 8)}.png'),
           zeichne([for (final (i, d) in ds.indexed) (d['name'] as String, ks[i])])),
   };
 }
@@ -189,48 +211,48 @@ Json _vergleichen(Map a) {
 List _stufen(String k, Object? x) {
   bool zahl(Object? v) => v is num && v.isFinite;
   if (x is Map) {
-    if (x.length != 3 || !const ['von', 'bis', 'schritt'].every((s) => zahl(x[s])) || x['schritt'] <= 0 || x['bis'] < x['von']) {
-      throw Fehler('$k: erwartet {"von":…, "bis":…, "schritt":…} mit schritt > 0');
+    if (x.length != 3 || !const ['from', 'to', 'step'].every((s) => zahl(x[s])) || x['step'] <= 0 || x['to'] < x['from']) {
+      throw Fehler(meldung('{0}: erwartet {"from":…, "to":…, "step":…} mit step > 0', [k]));
     }
-    final von = x['von'] as num, st = x['schritt'] as num, n = (x['bis'] - von) / st;
-    if (n > maxVarianten) throw Fehler('$k: zu viele Stufen');
+    final von = x['from'] as num, st = x['step'] as num, n = (x['to'] - von) / st;
+    if (n > maxVarianten) throw Fehler(meldung('{0}: zu viele Stufen', [k]));
     return [for (var i = 0; i <= (n + 1e-9).floor(); i++) von is int && st is int ? von + i * st : double.parse((von + i * st).toStringAsFixed(9))];
   }
   final l = x is List ? x : [x];
-  if (l.isEmpty) throw Fehler('$k: keine Werte');
-  if (!l.every((v) => zahl(v) || v is String)) throw Fehler('$k: nur Zahlen oder Texte moeglich');
+  if (l.isEmpty) throw Fehler(meldung('{0}: keine Werte', [k]));
+  if (!l.every((v) => zahl(v) || v is String)) throw Fehler(meldung('{0}: nur Zahlen oder Texte möglich', [k]));
   return l;
 }
 
 String _zelle(Object? x) => switch (x) { null => '', String() when x.contains(RegExp('[",\n\r]')) => '"${x.replaceAll('"', '""')}"', _ => '$x' };
 
 Future<Json> _varianten(Map a) async {
-  final uhr = Stopwatch()..start(), basis = ladeEntwurf(a['entwurf']), bz = _band(a['bezug']), von = a['von'] as num, bis = a['bis'] as num, n = a['punkte'] as int, f = _achse(von, bis, n);
-  final sortieren = a['sortieren'] as String, ab = sortieren.startsWith('-'), felder = kzFelder.sublist(0, kzRegeln), sf = felder.indexOf(sortieren.replaceFirst(RegExp('^-+'), '')), K = kzFelder.length;
-  if (sf < 0) throw Fehler('sortieren: moeglich sind ${felder.join(', ')}, mit "-" davor absteigend');
-  final regeln = [for (final r in a['regeln'] ?? const []) _regel(r, felder)], rn = [for (final r in regeln) kzFelder.indexOf(r.feld)];
-  var achsen = {for (final e in ((a['raster'] ?? const {}) as Map).entries) e.key as String: _stufen(e.key, e.value)};
-  final stufen = achsen, zufall = (a['zufall'] ?? 0) as int, saat = a['saat'] as int;
+  final uhr = Stopwatch()..start(), basis = ladeEntwurf(a['design']), bz = _band(a['reference_band']), von = a['from'] as num, bis = a['to'] as num, n = a['points'] as int, f = _achse(von, bis, n);
+  final sortieren = a['sort'] as String, ab = sortieren.startsWith('-'), felder = kzFelder.sublist(0, kzRegeln), sf = felder.indexOf(sortieren.replaceFirst(RegExp('^-+'), '')), K = kzFelder.length;
+  if (sf < 0) throw Fehler(meldung('sort: möglich sind {0}, mit "-" davor absteigend', [felder.join(', ')]));
+  final regeln = [for (final r in a['rules'] ?? const []) _regel(r, felder)], rn = [for (final r in regeln) kzFelder.indexOf(r.feld)];
+  var achsen = {for (final e in ((a['grid'] ?? const {}) as Map).entries) e.key as String: _stufen(e.key, e.value)};
+  final stufen = achsen, zufall = (a['random'] ?? 0) as int, saat = a['seed'] as int;
 
   // Treiber: Namen, Filter oder der des Entwurfs
-  final ts = [for (final x in a['treiber'] ?? const []) treiberdb.finde(x)], tr = [for (final r in a['treiberregeln'] ?? const []) _regel(r, _treiberfelder)];
+  final ts = [for (final x in a['drivers'] ?? const []) treiberdb.finde(x)], tr = [for (final r in a['driver_rules'] ?? const []) _regel(r, _treiberfelder)];
   var aus = 0;
-  if (a['zoll'] != null || (a['hersteller'] ?? '') != '' || tr.isNotEmpty || a['bereich'] != null && ts.isEmpty) {
+  if (a['inch'] != null || (a['manufacturer'] ?? '') != '' || tr.isNotEmpty || a['use'] != null && ts.isEmpty) {
     final da = {for (final t in ts) t.id};
     final x = _sucheTreiber(a, regeln: tr);
     aus = x.aus;
     ts.addAll(x.an.where((t) => !da.contains(t.id)));
-    if (ts.isEmpty) throw Fehler('Kein rechenbarer Treiber passt auf den Filter${aus > 0 ? '. ${_abgeschaltet(aus)}' : ''}');
+    if (ts.isEmpty) throw Fehler('${meldung('Kein rechenbarer Treiber passt auf den Filter.')}${aus > 0 ? ' ${_abgeschaltet(aus)}' : ''}');
   }
-  if (ts.isEmpty && achsen.isEmpty) throw const Fehler('Nichts zu variieren: raster oder Treiber angeben');
-  final xmax = (a['xmax'] ?? (ts.length > 1 ? 'vergleich' : 'katalog')) as String;
-  final drvs = [for (final t in ts) <String, dynamic>{...t.drv(xmax), 'n': basis['drv']['n'], 'wiring': basis['drv']['wiring']}, if (ts.isEmpty) basis['drv'] as Json];
+  if (ts.isEmpty && achsen.isEmpty) throw Fehler(meldung('Nichts zu variieren: grid oder Treiber angeben'));
+  final xmax = (a['xmax'] ?? (ts.length > 1 ? 'comparison' : 'catalog')) as String;
+  final drvs = [for (final t in ts) <String, dynamic>{...t.drv(xmaxwoerter[xmax]!), 'n': basis['drv']['n'], 'wiring': basis['drv']['wiring']}, if (ts.isEmpty) basis['drv'] as Json];
   if (zufall > 0) {
-    if (achsen.isEmpty || zufall < 2) throw const Fehler('zufall braucht ein raster und mindestens 2 Varianten');
-    if (achsen.values.any((l) => l.any((x) => x is! num))) throw const Fehler('zufall geht nur mit Zahlen im raster');
+    if (achsen.isEmpty || zufall < 2) throw Fehler(meldung('random braucht ein grid und mindestens 2 Varianten'));
+    if (achsen.values.any((l) => l.any((x) => x is! num))) throw Fehler(meldung('random geht nur mit Zahlen im grid'));
   }
   final zahl = achsen.values.fold<double>(drvs.length * (zufall > 0 ? zufall : 1).toDouble(), (x, l) => zufall > 0 ? x : x * l.length);
-  if (zahl > maxVarianten) throw Fehler('${zahl.toStringAsFixed(0)} Varianten sind zu viele auf einmal (hoechstens $maxVarianten). Grober rastern oder Treiber vorfiltern.');
+  if (zahl > maxVarianten) throw Fehler(meldung('{0} Varianten sind zu viele auf einmal (höchstens {1}). Gröber rastern oder Treiber vorfiltern.', [zahl.toStringAsFixed(0), maxVarianten]));
   if (zufall > 0) achsen = zufallsplan(achsen, zufall, saat);
 
   final A = Auftrag(basis, drvs, achsen, zufall, f, bz), E = await rechneVarianten(A), kz = E.kz, passt = Uint8List(A.anzahl), ok = <int>[];
@@ -250,22 +272,22 @@ Future<Json> _varianten(Map a) async {
     final c = kz[x * K + sf].compareTo(kz[y * K + sf]);
     return c == 0 ? x - y : (ab ? -c : c);
   });
-  final beste = ok.take(a['anzahl'] as int).toList(), hin = {for (final i in beste) ...((A.treiberVon(i)['quelle']?['hinweise'] ?? const []) as List).cast<String>()}.toList()..sort();
+  final beste = ok.take(a['limit'] as int).toList(), hin = {for (final i in beste) ...((A.treiberVon(i)['quelle']?['hinweise'] ?? const []) as List).cast<String>()}.toList()..sort();
   double? k(int i, int j) => kz[i * K + j].isNaN ? null : kz[i * K + j];
   final r = <String, dynamic>{
-    'gerechnet': A.anzahl - E.nichtBaubar, 'nicht_baubar': E.nichtBaubar, 'passen': ok.length, if (aus > 0) 'treiber_abgeschaltet': aus, 'sortiert_nach': sortieren, //
-    'xmax': ts.isEmpty ? basis['drv']['xmax_art'] ?? 'eigener Wert' : xmax, 'bezug_hz': [bz.$1, bz.$2], 'art': art,
-    'beste': [
+    'calculated': A.anzahl - E.nichtBaubar, 'not_buildable': E.nichtBaubar, 'matching': ok.length, if (aus > 0) 'drivers_turned_off': aus, 'sorted_by': sortieren, //
+    'xmax': ts.isEmpty ? _xmaxwort(basis['drv']) : xmax, 'reference_band_hz': [bz.$1, bz.$2], 'method': _art,
+    'best': [
       for (final (p, i) in beste.indexed)
-        {'platz': p + 1, 'treiber': A.treiberVon(i)['label'], ...A.werte(i), 'kennzahlen': {for (final (j, x) in kzFelder.indexed) x: k(i, j)}},
+        {'rank': p + 1, 'driver': A.treiberVon(i)['label'], ...A.werte(i), 'metrics': {for (final (j, x) in kzFelder.indexed) x: k(i, j)}},
     ],
-    'beispiel_nicht_baubar': ?E.grund, if (hin.isNotEmpty) 'hinweise': hin,
-    if (ok.isNotEmpty) 'bester_entwurf': A.bau(ok.first)..['name'] = kuerze('${basis['name']} beste Variante', 80),
+    'not_buildable_example': ?E.grund, if (hin.isNotEmpty) 'notes': hin,
+    if (ok.isNotEmpty) 'best_design': A.bau(ok.first)..['name'] = kuerze(meldung('{0} beste Variante', [basis['name']]), 80),
   };
-  if (a['speichern']) {
-    final o = laufOrdner(basis['name'], 'varianten',
-        [vertrag, kern, basis, stufen, [for (final d in drvs) d['label']], xmax, von.toDouble(), bis.toDouble(), n, bz.$1, bz.$2, a['regeln'], sortieren, zufall, saat, a['anzahl']]);
-    final s = StringBuffer('${['treiber', ...achsen.keys, ...felder, 'passt'].map(_zelle).join(',')}\n');
+  if (a['save']) {
+    final o = laufOrdner(basis['name'], 'variants',
+        [vertrag, kern, basis, stufen, [for (final d in drvs) d['label']], xmax, von.toDouble(), bis.toDouble(), n, bz.$1, bz.$2, a['rules'], sortieren, zufall, saat, a['limit']]);
+    final s = StringBuffer('${['driver', ...achsen.keys, ...felder, 'matches'].map(_zelle).join(',')}\n');
     for (var i = 0; i < A.anzahl; i++) {
       if (E.gebaut[i] == 0) continue;
       s.write(_zelle(A.treiberVon(i)['label']));
@@ -273,14 +295,14 @@ Future<Json> _varianten(Map a) async {
       for (var j = 0; j < kzRegeln; j++) s.write(kz[i * K + j].isNaN ? ',' : ',${kz[i * K + j]}');
       s.write(',${passt[i]}\n');
     }
-    schreibe(pfad(o, 'varianten.csv'), '$s');
-    schreibe(pfad(o, 'lauf.json'), js({
-      'vertrag': vertrag, 'kern': kern, 'zeit': jetzt(), 'basis': basis, 'raster': stufen, 'zufall': zufall, 'saat': zufall > 0 ? saat : null, //
-      'treiber': [for (final d in drvs) d['label']], 'regeln': a['regeln'], 'ergebnis': r,
+    schreibe(pfad(o, 'variants.csv'), '$s');
+    schreibe(pfad(o, 'run.json'), js({
+      'contract': vertrag, 'engine': kern, 'time': jetzt(), 'base': basis, 'grid': stufen, 'random': zufall, 'seed': zufall > 0 ? saat : null, //
+      'drivers': [for (final d in drvs) d['label']], 'rules': a['rules'], 'result': r,
     }));
-    r['ordner'] = o;
+    r['folder'] = o;
   }
-  r['dauer_s'] = rund(uhr.elapsedMicroseconds / 1e6, 2);
+  r['duration_s'] = rund(uhr.elapsedMicroseconds / 1e6, 2);
   return r;
 }
 
@@ -289,84 +311,84 @@ bool Function(Map) _alsFilter(Regel r) => (t) => t[r.feld] is num && r.passt(t[r
 String _lies(String p) {
   try {
     final f = File(p);
-    if (f.lengthSync() > 200000) throw const Fehler('Datei ist zu gross fuer eine Hornresp-Exportdatei');
+    if (f.lengthSync() > 200000) throw Fehler(meldung('Datei ist zu groß für eine Hornresp-Exportdatei'));
     return latin1.decode(f.readAsBytesSync());
   } on FileSystemException catch (e) {
-    throw Fehler('Datei nicht lesbar: ${e.osError?.message ?? e.message}');
+    throw Fehler(meldung('Datei nicht lesbar: {0}', [e.osError?.message ?? e.message]));
   } on ArgumentError {
-    throw const Fehler('Datei nicht lesbar: ungueltiger Pfad');
+    throw Fehler(meldung('Datei nicht lesbar: {0}', [meldung('ungültiger Pfad')]));
   }
 }
 
-Json _gespeichert(Json d, Map a, [Json mehr = const {}]) => {'entwurf': d, ...mehr, if (a['speichern'] ?? true) 'datei': speichereEntwurf(d, a['ueberschreiben'])};
+Json _gespeichert(Json d, Map a, [Json mehr = const {}]) => {'design': d, ...mehr, if (a['save'] ?? true) 'file': speichereEntwurf(d, a['overwrite'])};
 
-String _kurventext(Json d, Kurven k, String format) {
-  if (format == 'csv') return _csv(k);
+String _kurventext(Json d, Kurven k, String format, {bool projekt = false}) {
+  if (format == 'csv') return _csv(k, projekt: projekt);
   final (a, b) = format == 'frd' ? (k.spl, k.phase) : (k.z, k.zPhase);
-  return '* ${d['name']}, $art\n${[for (var i = 0; i < k.f.length; i++) '${k.f[i].toStringAsFixed(4)} ${a[i].toStringAsFixed(4)} ${b[i].toStringAsFixed(4)}'].join('\n')}\n';
+  return '* ${d['name']}, ${projekt ? art : _art}\n${[for (var i = 0; i < k.f.length; i++) '${k.f[i].toStringAsFixed(4)} ${a[i].toStringAsFixed(4)} ${b[i].toStringAsFixed(4)}'].join('\n')}\n';
 }
 
 Json _exportieren(Map a) {
-  final d = ladeEntwurf(a['entwurf']), format = a['format'] as String, p = pfad(datenOrdner, 'export', dateiname(d['name']));
+  final d = ladeEntwurf(a['design']), format = a['format'] as String, p = pfad(datenOrdner, 'export', dateiname(d['name']));
   final datei = format == 'app'
       ? schreibe('$p.app.json', js({'app': 'horn-app-prototyp', 'v': 1, 'design': d}))
-      : schreibe('$p.$format', _kurventext(d, w.kurven(d, _achse(a['von'], a['bis'], a['punkte'])), format));
-  return {'datei': datei, 'art': art};
+      : schreibe('$p.$format', _kurventext(d, w.kurven(d, _achse(a['from'], a['to'], a['points'])), format));
+  return {'file': datei, 'method': _art};
 }
 
 Json _projektEintragen(Map a) {
-  final p = Projekt.oeffne(a['projekt']), d = ladeEntwurf(a['entwurf']), k0 = w.kurven(d, _achse(15, 400, 170)), z = kennzahlen(d, k0, _band(a['bezug']));
+  final p = Projekt.oeffne(a['project']), d = ladeEntwurf(a['design']), k0 = w.kurven(d, _achse(15, 400, 170)), z = kennzahlen(d, k0, _band(a['reference_band']));
   final k = w.kurven(d, _achse(10, 2000, 400)), kz = _r(z.toJson()) as Json;
-  final r = projektEintragen(p, d, dateiname(a['ergebnis'] ?? d['name']), {'json': '${js(d)}\n', for (final x in ['csv', 'frd', 'zma']) x: _kurventext(d, k, x)}, kz, kern,
-      masse: a['masse_uebernehmen'], schreiben: a['schreiben'], ueberschreiben: a['ueberschreiben']);
+  final r = projektEintragen(p, d, dateiname(a['result'] ?? d['name']), {'json': '${js(d)}\n', for (final x in ['csv', 'frd', 'zma']) x: _kurventext(d, k, x, projekt: true)}, kz, kern,
+      masse: a['apply_dimensions'], schreiben: a['write'], ueberschreiben: a['overwrite']);
   return {
-    ...r, 'kennzahlen': kz, 'art': art, //
-    'hinweise': hinweise(d, k0, z),
+    ...r, 'metrics': kz, 'method': _art, //
+    'notes': hinweise(d, k0, z),
   };
 }
 
 Json _auswerten(Map a) {
-  final d = ladeEntwurf(a['entwurf']), was = a['was'] as String, von = a['von'] as num, bis = a['bis'] as num, f0 = _achse(von, bis, a['punkte']), typ = d['type'];
-  final r = <String, dynamic>{..._kopf(d), 'was': was, 'spannung_v': d['env']['u']};
-  Kurven k() => a['fein'] ? w.feineKurven(d, f0, alles: true) : w.kurven(d, f0, alles: true);
+  final d = ladeEntwurf(a['design']), was = a['what'] as String, von = a['from'] as num, bis = a['to'] as num, f0 = _achse(von, bis, a['points']), typ = d['type'];
+  final r = <String, dynamic>{..._kopf(d), 'what': was, 'voltage_v': d['env']['u']};
+  Kurven k() => a['fine'] ? w.feineKurven(d, f0, alles: true) : w.kurven(d, f0, alles: true);
   switch (was) {
-    case 'oeffnungen':
+    case 'openings':
       final x = k(), M = x.mehr!;
       r['f'] = _r(x.f);
-      r['oeffnungen'] = [
-        for (final (i, n) in M.namen.indexed) {'name': n, 'pegel_db': _r(M.pegel[i]), 'phase_grad': _r(M.phasen[i], 2), 'luftgeschwindigkeit_ms_bei_umax': _r(M.geschwindigkeit[i])},
+      r['openings'] = [
+        for (final (i, n) in M.namen.indexed) {'name': meldung(n), 'spl_db': _r(M.pegel[i]), 'phase_deg': _r(M.phasen[i], 2), 'air_velocity_m_s_at_umax': _r(M.geschwindigkeit[i])},
       ];
-    case 'waerme':
+    case 'heat':
       r
         ..['f'] = _r(f0)
-        ..['kompression_db'] = _r(w.kompression(d, f0))
-        ..['hinweis'] = 'Geschaetzt: Re steigt mit der Temperatur der Spule, bei Belastbarkeit um ${d['drv']['dt'] ?? 200} K.';
-    case 'abstrahlung':
+        ..['compression_db'] = _r(w.kompression(d, f0))
+        ..['note'] = meldung('Geschätzt: Re steigt mit der Temperatur der Spule, bei Belastbarkeit um {0} K.', [d['drv']['dt'] ?? 200]);
+    case 'radiation':
       final x = k(), o = w.oeffnungswinkel(d, x.f), klirr = w.klirrLuft(d, x);
       r
         ..['f'] = _r(x.f)
-        ..['buendelungsmass_db'] = _r(w.buendelung(d, x.f))
-        ..['oeffnungswinkel_grad'] = _r(o, 1)
-        ..addAll({if (klirr != null) 'klirr_k2_luft_prozent': _r(klirr)})
-        ..['hinweis'] = 'Richtwerte fuer einen runden Kolben in einer Wand. Das echte Abstrahlverhalten braucht 3D.';
-    case 'impuls':
+        ..['directivity_index_db'] = _r(w.buendelung(d, x.f))
+        ..['coverage_angle_deg'] = _r(o, 1)
+        ..addAll({if (klirr != null) 'air_distortion_h2_percent': _r(klirr)})
+        ..['note'] = meldung('Richtwerte für einen runden Kolben in einer Wand. Das echte Abstrahlverhalten braucht 3D.');
+    case 'impulse':
       final x = w.impulsantwort(d);
-      r.addAll({for (final (n, l) in [('t_ms', x.t), ('impuls_prozent', x.impuls), ('sprung_prozent', x.sprung)]) n: [for (var i = 0; i < l.length; i += 2) rund(l[i])]});
-    case 'nachschwingen':
-      final x = w.nachschwingen(d, von.toDouble(), bis.toDouble(), nf: m.min(200, a['punkte'] as int));
-      r.addAll({'f': _r(x.f), 't_ms': _r(x.t, 2), 'gilt_bis_ms': rund(x.bisMs, 1), 'pegel_db': _r(x.db, 1)});
-    case 'verlauf':
-      if (d[typ]['segs'] == null) throw Fehler('Der Typ $typ hat keine Hornabschnitte');
+      r.addAll({for (final (n, l) in [('t_ms', x.t), ('impulse_percent', x.impuls), ('step_percent', x.sprung)]) n: [for (var i = 0; i < l.length; i += 2) rund(l[i])]});
+    case 'decay':
+      final x = w.nachschwingen(d, von.toDouble(), bis.toDouble(), nf: m.min(200, a['points'] as int));
+      r.addAll({'f': _r(x.f), 't_ms': _r(x.t, 2), 'valid_until_ms': rund(x.bisMs, 1), 'spl_db': _r(x.db, 1)});
+    case 'profile':
+      if (d[typ]['segs'] == null) throw Fehler(meldung('Der Typ {0} hat keine Hornabschnitte', [typ]));
       for (final l in ['segs', 'segs2']) {
         if (d[typ][l] == null) continue;
         final v = w.verlauf(d, liste: l);
-        r[l] = {'weg_cm': _r([for (final x in v) x.$1]), 'flaeche_cm2': _r([for (final x in v) x.$2]), 'abschnitt': [for (final x in v) x.$3 + 1]};
+        r[l] = {'position_cm': _r([for (final x in v) x.$1]), 'area_cm2': _r([for (final x in v) x.$2]), 'segment': [for (final x in v) x.$3 + 1]};
       }
     default:
       final x = k(), M = x.mehr!;
       r.addAll({
-        'f': _r(x.f), 'pegel_db': _r(x.spl), 'pegel_achse_db': _r(M.achse), 'wirkungsgrad_prozent': _r(M.wirkungsgrad, 4), 'leistung_w': _r(M.leistung, 4), 'strom_a': _r(M.strom, 4), //
-        'spannung_box_v': _r(M.spannung, 4), 'schnelle_ms': _r(M.schnelle, 5), 'druck_vorn_pa': _r(M.druckVorn, 2), 'druck_hinten_pa': _r(M.druckHinten, 2), 'hals_r': _r(M.halsR, 5), 'hals_x': _r(M.halsX, 5),
+        'f': _r(x.f), 'spl_db': _r(x.spl), 'spl_on_axis_db': _r(M.achse), 'efficiency_percent': _r(M.wirkungsgrad, 4), 'power_w': _r(M.leistung, 4), 'current_a': _r(M.strom, 4), //
+        'box_voltage_v': _r(M.spannung, 4), 'cone_velocity_m_s': _r(M.schnelle, 5), 'pressure_front_pa': _r(M.druckVorn, 2), 'pressure_rear_pa': _r(M.druckHinten, 2), 'throat_r': _r(M.halsR, 5), 'throat_x': _r(M.halsX, 5),
       });
   }
   return r;
@@ -378,7 +400,7 @@ Json _pruefen() {
   for (final n in namen) {
     final b = (bes[n] ?? const {}) as Map;
     if (b['ausgelassen'] == true) {
-      ohne.add({'fall': n, 'warum': b['warum']});
+      ohne.add({'case': n, 'reason': b['warum']});
       continue;
     }
     final d = hr.leseHornresp(_lies(pfad(g, '${n}_record.txt')), name: n, rohr: n == 'caseU').entwurf;
@@ -393,25 +415,32 @@ Json _pruefen() {
       dz = m.max(dz, (20 * m.log(k.z[i] / ze[i]) / m.ln10).abs());
     }
     final gr = (b['grenze_db'] ?? .05) as num;
-    faelle.add({'fall': n, 'typ': d['type'], 'pegel_db': rund(ds, 4), 'impedanz_db': rund(dz, 4), 'grenze_db': gr, 'bestanden': (ds ?? 0) <= gr && dz <= gr, 'warum': ?b['warum']});
+    faelle.add({'case': n, 'type': d['type'], 'spl_db': rund(ds, 4), 'impedance_db': rund(dz, 4), 'limit_db': gr, 'passed': (ds ?? 0) <= gr && dz <= gr, 'reason': ?b['warum']});
   }
   return {
-    'bestanden': faelle.isNotEmpty && faelle.every((x) => x['bestanden']), 'grenze_db': .05, 'faelle': faelle, 'ausgelassen': ohne, //
-    'bedeutung': 'simuliert gegen simuliert (Hornresp 60.90), keine Messung',
+    'passed': faelle.isNotEmpty && faelle.every((x) => x['passed']), 'limit_db': .05, 'cases': faelle, 'skipped': ohne, //
+    'meaning': meldung('simuliert gegen simuliert (Hornresp 60.90), keine Messung'),
   };
 }
+
+/// Schema mit uebersetzten Beschreibungen.
+Object? _uebersetzt(Object? x) => switch (x) {
+      Map() => <String, dynamic>{for (final e in x.entries) e.key as String: e.key == 'description' ? meldung(e.value as String) : _uebersetzt(e.value)},
+      List() => [for (final v in x) _uebersetzt(v)],
+      _ => x,
+    };
 
 Json eingabeSchema(String name) {
   final p = befehlstabelle[name]!.$2;
   return {
     'type': 'object', 'additionalProperties': false, 'required': [for (final e in p.entries) if (e.value.pflicht) e.key], //
-    'properties': {for (final e in p.entries) e.key: {...e.value.schema, 'description': e.value.text, 'default': ?e.value.standard}},
+    'properties': {for (final e in p.entries) e.key: {..._uebersetzt(e.value.schema) as Json, 'description': meldung(e.value.text), 'default': ?e.value.standard}},
   };
 }
 
 Json befehlsvertrag() => {
-      'vertrag': vertrag, 'kern': kern, 'entwurfsformat': format, //
-      'befehle': {for (final e in befehlstabelle.entries) e.key: {'beschreibung': e.value.$1, 'schreibt_dateien': e.value.$3, 'eingabe': eingabeSchema(e.key)}},
+      'contract': vertrag, 'engine': kern, 'design_format': format, //
+      'commands': {for (final e in befehlstabelle.entries) e.key: {'description': meldung(e.value.$1), 'writes_files': e.value.$3, 'input': eingabeSchema(e.key)}},
     };
 
 bool _typOk(Object? v, Map s) {
@@ -429,83 +458,83 @@ bool _typOk(Object? v, Map s) {
 
 /// Einziger Eingang: prueft die Angaben und ruft den Befehl. Wirft [Fehler] mit einer Meldung fuer Menschen.
 Future<Json> ausfuehren(String name, Map? angaben) async {
-  final (_, ps, _) = befehlstabelle[name] ?? (throw Fehler('Befehl "$name" gibt es nicht. Moeglich: ${befehlstabelle.keys.join(', ')}'));
+  final (_, ps, _) = befehlstabelle[name] ?? (throw Fehler(meldung('Befehl "{0}" gibt es nicht. Möglich: {1}', [name, befehlstabelle.keys.join(', ')])));
   final a = {for (final e in (angaben ?? const {}).entries) if (e.value != null) e.key as String: e.value}, fremd = [for (final k in a.keys) if (!ps.containsKey(k)) k]..sort();
-  if (fremd.isNotEmpty) throw Fehler('$name: unbekannte Angaben ${fremd.join(', ')}. Moeglich: ${ps.isEmpty ? 'keine' : ps.keys.join(', ')}');
+  if (fremd.isNotEmpty) throw Fehler(meldung('{0}: unbekannte Angaben {1}. Möglich: {2}', [name, fremd.join(', '), ps.isEmpty ? '-' : ps.keys.join(', ')]));
   for (final MapEntry(key: k, value: p) in ps.entries) {
     if (a[k] case final v?) {
-      if (!_typOk(v, p.schema)) throw Fehler('$name: $k passt nicht (${p.text}).${p.schema['enum'] is List ? ' Moeglich: ${(p.schema['enum'] as List).join(', ')}.' : ''}');
+      if (!_typOk(v, p.schema)) throw Fehler('${meldung('{0}: {1} passt nicht ({2}).', [name, k, meldung(p.text)])}${p.schema['enum'] is List ? ' ${meldung('Möglich: {0}.', [(p.schema['enum'] as List).join(', ')])}' : ''}');
       if (p.schema['type'] == 'integer') {
         a[k] = (v as num).toInt();
-        if (a[k] < 1) throw Fehler('$name: $k muss mindestens 1 sein');
+        if (a[k] < 1) throw Fehler(meldung('{0}: {1} muss mindestens 1 sein', [name, k]));
       }
     } else if (p.pflicht) {
-      throw Fehler('$name: $k fehlt (${p.text})');
+      throw Fehler(meldung('{0}: {1} fehlt ({2})', [name, k, meldung(p.text)]));
     } else {
       a[k] = p.standard;
     }
   }
-  Json entwurf() => ladeEntwurf(a['entwurf']);
+  Json entwurf() => ladeEntwurf(a['design']);
   Json umbenannt(Json d) => a['name'] == null ? d : pruefe({...d, 'name': a['name']});
   switch (name) {
-    case 'typen':
-      return _typen(a['typ']);
-    case 'treiber_suchen':
-      final (:an, :aus) = _sucheTreiber(a, text: a['text'], blatt: a['art'] == 'alle' ? null : a['art'], rechenbar: a['nur_rechenbare'], regeln: [for (final r in a['regeln'] ?? const []) _regel(r, _treiberfelder)]);
-      return {'gefunden': an.length, 'treiber': [for (final t in an.take(a['anzahl'])) t.kurz()], 'herkunft': 'Datenblatt', if (aus > 0) 'hinweis': _abgeschaltet(aus)};
-    case 'treiberauswahl':
+    case 'types':
+      return _typen(a['type']);
+    case 'search_drivers':
+      final (:an, :aus) = _sucheTreiber(a, text: a['text'], blatt: artwoerter[a['kind']], rechenbar: a['only_complete'], regeln: [for (final r in a['rules'] ?? const []) _regel(r, _treiberfelder)]);
+      return {'found': an.length, 'drivers': [for (final t in an.take(a['limit'])) _kurz(t)], 'source': meldung('Datenblatt'), if (aus > 0) 'note': _abgeschaltet(aus)};
+    case 'driver_selection':
       return _treiberauswahl(a);
-    case 'treiber_zeigen':
-      final t = treiberdb.finde(a['name']), r = <String, dynamic>{...t.kurz(), 'in_der_suche': t.inSuche(ladeTreiberauswahl()), 'einbau': t.einbau(), 'herkunft': 'Datenblatt'};
+    case 'show_driver':
+      final t = treiberdb.finde(a['name']), r = <String, dynamic>{..._kurz(t), 'in_search': t.inSuche(ladeTreiberauswahl()), 'mounting': {for (final e in t.einbau().entries) _einbauwoerter[e.key]!: e.value}, 'source': meldung('Datenblatt')};
       try {
         r['drv'] = t.drv();
       } on Fehler catch (e) {
-        r['nicht_rechenbar'] = e.text;
+        r['not_calculable'] = e.text;
       }
       return r;
-    case 'entwurf_neu':
-      return _gespeichert(pruefe(setze(neu(a['name'], a['typ'], treiberdb.finde(a['treiber']).drv()), (a['setze'] as Map?)?.cast())), a);
-    case 'entwurf_aendern':
+    case 'new_design':
+      return _gespeichert(pruefe(setze(neu(a['name'], a['type'], treiberdb.finde(a['driver']).drv()), (a['set'] as Map?)?.cast())), a);
+    case 'edit_design':
       final d = entwurf(), alt = d['drv'];
-      if (a['treiber'] != null) d['drv'] = <String, dynamic>{...treiberdb.finde(a['treiber']).drv(), 'n': alt['n'], 'wiring': alt['wiring']};
+      if (a['driver'] != null) d['drv'] = <String, dynamic>{...treiberdb.finde(a['driver']).drv(), 'n': alt['n'], 'wiring': alt['wiring']};
       if (a['name'] != null) d['name'] = a['name'];
-      return _gespeichert(pruefe(setze(d, (a['setze'] as Map?)?.cast())), a);
-    case 'entwuerfe':
+      return _gespeichert(pruefe(setze(d, (a['set'] as Map?)?.cast())), a);
+    case 'list_designs':
       final x = entwurfsliste();
-      return {'entwuerfe': x.entwuerfe, 'ordner': x.ordner};
-    case 'rechnen':
+      return {'designs': x.entwuerfe, 'folder': x.ordner};
+    case 'simulate':
       return _rechnen(a);
-    case 'vergleichen':
+    case 'compare':
       return _vergleichen(a);
-    case 'varianten':
+    case 'variants':
       return _varianten(a);
-    case 'hornresp_lesen':
-      final p = a['datei'] as String, x = hr.leseHornresp(_lies(p), name: a['name'], dateiname: p.split(RegExp(r'[/\\]')).last.replaceFirst(RegExp(r'\.[^.]*$'), ''), rohr: a['rueckkammer'] == 'rohr', endstufe: a['endstufe']);
-      return _gespeichert(x.entwurf, a, {'hinweise': x.hinweise});
-    case 'hornresp_schreiben':
+    case 'import_hornresp':
+      final p = a['file'] as String, x = hr.leseHornresp(_lies(p), name: a['name'], dateiname: p.split(RegExp(r'[/\\]')).last.replaceFirst(RegExp(r'\.[^.]*$'), ''), rohr: a['rear_chamber'] == 'pipe', endstufe: a['amplifier']);
+      return _gespeichert(x.entwurf, a, {'notes': x.hinweise});
+    case 'export_hornresp':
       final d = entwurf(), x = hr.schreibeHornresp(d);
-      return {'datei': schreibe(pfad(datenOrdner, 'export', '${dateiname(d['name'])}.hornresp.txt'), [for (final c in x.text.runes) c < 256 ? c : 63]), 'hinweise': x.hinweise, 'art': art};
-    case 'akabak_schreiben':
+      return {'file': schreibe(pfad(datenOrdner, 'export', '${dateiname(d['name'])}.hornresp.txt'), [for (final c in x.text.runes) c < 256 ? c : 63]), 'notes': x.hinweise, 'method': _art};
+    case 'export_akabak':
       final d = entwurf(), x = schreibeAkabak(d);
-      return {'datei': schreibe(pfad(datenOrdner, 'export', '${dateiname(d['name'])}.akabak.txt'), x.text.codeUnits), 'hinweise': x.hinweise, 'art': art};
-    case 'exportieren':
+      return {'file': schreibe(pfad(datenOrdner, 'export', '${dateiname(d['name'])}.akabak.txt'), x.text.codeUnits), 'notes': x.hinweise, 'method': _art};
+    case 'export':
       return _exportieren(a);
-    case 'projekt_laden':
-      final r = projektLaden(Projekt.oeffne(a['projekt']), name: a['name'], ausMassen: a['aus_massen']);
-      return {...r, if (a['speichern']) 'datei': speichereEntwurf(r['entwurf'], a['ueberschreiben'])};
-    case 'projekt_eintragen':
+    case 'load_project':
+      final r = projektLaden(Projekt.oeffne(a['project']), name: a['name'], ausMassen: a['from_dimensions']);
+      return {...r, if (a['save']) 'file': speichereEntwurf(r['design'], a['overwrite'])};
+    case 'save_to_project':
       return _projektEintragen(a);
-    case 'auswerten':
+    case 'analyze':
       return _auswerten(a);
-    case 'auslegen':
-      return _gespeichert(umbenannt(aus.auslegen(entwurf(), (a['ziel'] as num).toDouble())), a);
-    case 'groesse_aendern':
-      return _gespeichert(umbenannt(aus.skaliere(entwurf(), (a['faktor'] as num).toDouble())), a);
-    case 'pruefen':
+    case 'suggest_dimensions':
+      return _gespeichert(umbenannt(aus.auslegen(entwurf(), (a['target'] as num).toDouble())), a);
+    case 'scale_design':
+      return _gespeichert(umbenannt(aus.skaliere(entwurf(), (a['factor'] as num).toDouble())), a);
+    case 'verify':
       return _pruefen();
-    case 'entwurfsformat':
+    case 'design_format':
       return jsonSchema();
-    case 'befehle':
+    case 'commands':
       return befehlsvertrag();
   }
   throw StateError('Befehl $name steht in der Tabelle, ist aber nicht gebaut');

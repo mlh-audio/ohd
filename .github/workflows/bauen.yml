@@ -105,7 +105,7 @@ jobs:
           if ($d.ExitCode -ne 0) { throw "Deinstallation fehlgeschlagen, Code $($d.ExitCode)" }
           for ($n = 0; $n -lt 20 -and (Test-Path "$ordner\open_horn_designer.exe"); $n++) { Start-Sleep 1 }
           if ((Test-Path "$ordner\open_horn_designer.exe") -or (Test-Path $start)) { throw 'Nach der Deinstallation sind noch Dateien da' }
-          & core/ohd.exe rechnen core/test/beispiele/br.json --no-speichern
+          & core/ohd.exe simulate core/test/beispiele/br.json --no-save
           if ($LASTEXITCODE -ne 0) { throw 'ohd rechnet nicht' }
       - name: Packen
         shell: pwsh
@@ -150,7 +150,7 @@ jobs:
           sleep 20
           kill -0 "$p" || { echo "::error::Die App hat sich beendet"; exit 1; }
           kill "$p"
-          core/ohd rechnen core/test/beispiele/br.json --no-speichern
+          core/ohd simulate core/test/beispiele/br.json --no-save
           mkdir -p pakete paket/ohd
           cp LICENSE docs/THIRD-PARTY.md core/ohd app/assets/daten/treiberdatenbank.json paket/ohd/
           mkdir abbild

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horn_kern/horn_kern.dart';
+import 'package:horn_kern/src/io/tabellentexte.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:open_horn_designer/main.dart';
 import 'package:open_horn_designer/src/ansichten.dart';
@@ -31,7 +32,7 @@ Iterable<String> _ausQuelltext(String ordner, String aufruf) sync* {
 /// Jeder Text, den die App anzeigen kann.
 Set<String> alleTexte() => {
       ..._ausQuelltext('lib', 'tr|trAlle'),
-      for (final s in _ausQuelltext('../core/lib', 'meldung')) deutscheMeldung(s),
+      for (final s in [..._ausQuelltext('../core/lib', 'meldung'), ...tabellentexte()]) deutscheMeldung(s),
       ...bauformen.values, ...erklaerung.values, geplant, ...formNamen.values, ...daemmStufen.values, ...herkunftNamen.values, //
       App.umbenanntVorlage, App.kopieVorlage, 'katalog', 'vergleich',
       for (final (g, _) in gruppen) g,

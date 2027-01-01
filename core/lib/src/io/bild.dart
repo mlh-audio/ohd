@@ -118,11 +118,11 @@ double _schritt(double spanne, int n) {
 
 Uint8List zeichne(List<(String, Kurven)> reihen) {
   final g = _Flaeche(1320, 880), f = reihen.first.$2.f, lo = m.log(f.first), hi = m.log(f.last);
-  g.text(kuerze(reihen.length > 1 ? 'Vergleich' : reihen.first.$1, 90), 14, 12, _fett);
-  g.text('simuliert (1D), nicht gemessen', 14 + _fett.breite(kuerze(reihen.length > 1 ? 'Vergleich' : reihen.first.$1, 90)) + 24, 14, _klein, 0x666666);
+  g.text(kuerze(reihen.length > 1 ? meldung('Vergleich') : reihen.first.$1, 90), 14, 12, _fett);
+  g.text(meldung('simuliert (1D), nicht gemessen'), 14 + _fett.breite(kuerze(reihen.length > 1 ? meldung('Vergleich') : reihen.first.$1, 90)) + 24, 14, _klein, 0x666666);
   final felder = <(String, String, Float64List Function(Kurven), bool)>[
-    ('Pegel bei Kurvenspannung', 'dB, 1 m', (k) => k.spl, true), ('Maximalpegel (Hub, Wärme, Endstufe)', 'dB, 1 m', (k) => k.splMax, true), //
-    ('Impedanz', 'Ω', (k) => k.z, false), ('Hub bei Kurvenspannung', 'mm Spitze', (k) => k.hub, false),
+    (meldung('Pegel bei Kurvenspannung'), 'dB, 1 m', (k) => k.spl, true), (meldung('Maximalpegel (Hub, Wärme, Endstufe)'), 'dB, 1 m', (k) => k.splMax, true), //
+    (meldung('Impedanz'), 'Ω', (k) => k.z, false), (meldung('Hub bei Kurvenspannung'), meldung('mm Spitze'), (k) => k.hub, false),
   ];
   for (final (n, (titel, einheit, wert, pegel)) in felder.indexed) {
     final x0 = 70 + n % 2 * 660, x1 = x0 + 560, y0 = 86 + n ~/ 2 * 410, y1 = y0 + 320;

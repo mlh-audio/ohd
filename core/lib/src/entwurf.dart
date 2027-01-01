@@ -113,7 +113,7 @@ void _setzeVirtuell(Json d, String pfad, double wert) {
     b['lp'] = lp;
   } else if (wert <= 0) {
     throw Fehler(meldung('{0} muss groesser als 0 sein', [pfad]));
-  } else if (k == 'laenge') {
+  } else if (k == 'length') {
     final segs = b['segs'] as List, q = wert / segs.fold<num>(0, (a, s) => a + (s['l'] as num));
     for (final s in segs) s['l'] = s['l'] * q;
   } else {
@@ -141,7 +141,7 @@ Json setze(Json d0, Map<String, dynamic>? werte) {
       spaeter.add((pfad, w.toDouble()));
       continue;
     }
-    Never gibtsNicht() => throw Fehler(meldung('Feld "{0}" gibt es in diesem Entwurf nicht. Felder zeigt der Befehl "typen".', [pfad]), feldFehlt: true);
+    Never gibtsNicht() => throw Fehler(meldung('Feld "{0}" gibt es in diesem Entwurf nicht. Felder zeigt der Befehl "types".', [pfad]), feldFehlt: true);
     int stelle(List l, String k) {
       var i = int.tryParse(k) ?? gibtsNicht();
       if (i < 0) i += l.length;
@@ -381,7 +381,7 @@ List<(String, int, double)> zuKurzeTraktrix(Json d) {
 Json jsonSchema() {
   Json feld(String k, Feld s) => {
         'type': ganz.contains(k) ? 'integer' : 'number', 'minimum': s.min, 'maximum': s.max,
-        'description': s.name + (s.einheit.isEmpty ? '' : ' [${s.einheit}]'), if (s.standard != null) 'default': s.standard, //
+        'description': meldung(s.name) + (s.einheit.isEmpty ? '' : ' [${s.einheit}]'), if (s.standard != null) 'default': s.standard, //
       };
   Json block(Map<String, Feld> felder, {Map<String, dynamic> dazu = const {}, Set<String> frei = const {}, Map<String, Feld> zusatz = const {}, Map<String, dynamic> zusatz2 = const {}}) {
     final ps = <String, dynamic>{for (final e in felder.entries) e.key: feld(e.key, e.value), ...dazu};
@@ -394,27 +394,27 @@ Json jsonSchema() {
   }
 
   const text = {'type': 'string'}, schalter = {'type': 'integer', 'enum': [0, 1]};
-  Json art(Iterable<String> w, [String? b]) => {'enum': w.toList(), 'description': ?b};
+  Json art(Iterable<String> w, [String? b]) => {'enum': w.toList(), 'description': ?(b == null ? null : meldung(b))};
   Json liste(int n, int x) => {'type': 'array', 'items': {r'$ref': r'#/$defs/abschnitt'}, 'minItems': n, 'maxItems': x};
   final pass = block(passFelder, dazu: {'art': art(filterArten.keys, 'bu Butterworth, lr Linkwitz-Riley, be Bessel, q eigene Guete')});
   final filter = {
-    'type': 'object', 'additionalProperties': false, 'required': ['an', 'hp', 'lp', 'eq', 'lt', 'gain'], 'description': 'Aktive Filter vor der Endstufe', //
+    'type': 'object', 'additionalProperties': false, 'required': ['an', 'hp', 'lp', 'eq', 'lt', 'gain'], 'description': meldung('Aktive Filter vor der Endstufe'), //
     'properties': {
       'an': schalter, 'hp': pass, 'lp': pass,
       'eq': {'type': 'array', 'maxItems': 10, 'items': block(eqFelder, dazu: {'art': art(['glocke', 'tief', 'hoch'])})},
       'lt': block({for (final e in ltFelder.entries) if (e.key != 'an') e.key: e.value}, dazu: {'an': schalter}),
-      'gain': {'type': 'number', 'minimum': -40, 'maximum': 40, 'description': 'Verstaerkung [dB]'}, //
+      'gain': {'type': 'number', 'minimum': -40, 'maximum': 40, 'description': '${meldung('Verstaerkung')} [dB]'}, //
     },
   };
   final passiv = {
-    'type': 'array', 'maxItems': 8, 'description': 'Passive Weiche, Bauteile von der Endstufe zur Box',
+    'type': 'array', 'maxItems': 8, 'description': meldung('Passive Weiche, Bauteile von der Endstufe zur Box'),
     'items': block(weichenFelder, dazu: {'wo': art(['s', 'p'], 's = in Reihe zur Box, p = parallel'), 'innen': art(['r', 'p'], 'R, L, C untereinander in Reihe oder parallel')}), //
   };
   return {
     r'$schema': 'https://json-schema.org/draft/2020-12/schema',
-    'title': 'Entwurf des Open Horn Designers',
+    'title': meldung('Entwurf des Open Horn Designers'),
     r'$comment': format,
-    'description': 'Ein 1D-Entwurf. Der Block mit dem Namen des Typs enthaelt das Gehaeuse. Andere Felder auf oberster Ebene sind erlaubt und werden uebergangen.',
+    'description': meldung('Ein 1D-Entwurf. Der Block mit dem Namen des Typs enthaelt das Gehaeuse. Andere Felder auf oberster Ebene sind erlaubt und werden uebergangen.'),
     'type': 'object',
     'required': ['format', 'name', 'type', 'drv', 'env'],
     'properties': {
@@ -436,7 +436,7 @@ Json jsonSchema() {
         e.key: {
           ...block(e.value.felder,
               dazu: {if (e.value.segs != null) 'segs': e.key == 'ph' ? liste(4, 4) : liste(1, 12), if (e.value.segs2 != null) 'segs2': liste(1, 12)}, zusatz: typZusatz[e.key] ?? const {}),
-          'title': e.value.name,
+          'title': meldung(e.value.name),
         },
     },
   };

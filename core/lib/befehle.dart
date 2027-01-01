@@ -2,6 +2,7 @@
 library;
 
 export 'src/io/ablage.dart' show datenOrdner, treiberdb, ladeTreiberauswahl, speichereTreiberauswahl, ladeEntwurf, speichereEntwurf;
+export 'src/io/ausgabesprache.dart' show ausgabesprachen, setzeAusgabesprache;
 export 'src/io/befehle.dart' show ausfuehren, befehlsvertrag;
 export 'src/io/cli.dart' show kommandozeile;
 export 'src/io/mcp.dart' show mcpServer;

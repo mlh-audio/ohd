@@ -47,38 +47,38 @@ void main() {
     });
     tearDown(() => o.deleteSync(recursive: true));
 
-    Map<String, String> umgebung() => {'OHD_DATEN': o.path, 'OHD_TREIBER': o.path};
+    Map<String, String> umgebung() => {'OHD_DATA': o.path, 'OHD_DRIVERS': o.path};
     Future<Map> ohd(List<String> a, [int code = 0]) async {
       final p = await Process.run(Platform.resolvedExecutable, ['bin/ohd.dart', ...a, '--json'], environment: umgebung(), stdoutEncoding: utf8, stderrEncoding: utf8);
       expect(p.exitCode, code, reason: '${p.stdout}${p.stderr}');
       return jsonDecode(code == 0 ? p.stdout : p.stderr) as Map;
     }
 
-    List<String> namen(Map r, [String k = 'treiber']) => [for (final t in r[k] as List) t['treiber'] as String]..sort();
+    List<String> namen(Map r, [String k = 'drivers']) => [for (final t in r[k] as List) t['driver'] as String]..sort();
 
     test('Kommandozeile: dauerhaft abschalten, einmal anders suchen', () async {
       final d = jsonEncode(neu('x', 'closed', drv));
-      expect(await ohd(['treiberauswahl']), allOf(containsPair('in_der_suche', 4), containsPair('davon_pa', 3), isNot(contains('datei'))));
+      expect(await ohd(['driver-selection']), allOf(containsPair('in_search', 4), containsPair('in_search_pa', 3), isNot(contains('file'))));
       expect(File('${o.path}/treiberauswahl.json').existsSync(), isFalse, reason: 'nur zeigen schreibt nichts');
 
-      expect((await ohd(['treiberauswahl', '--bereich', 'hifi']))['in_der_suche'], 1);
-      final s = await ohd(['treiber-suchen']);
+      expect((await ohd(['driver-selection', '--use', 'hifi']))['in_search'], 1);
+      final s = await ohd(['search-drivers']);
       expect(namen(s), ['Heim D12']);
-      expect(s['hinweis'], contains('3 passende Treiber sind abgeschaltet'));
-      final v = await ohd(['varianten', d, '--zoll', '12', '--no-speichern']);
-      expect(namen(v, 'beste'), ['Heim D12']);
-      expect(v['treiber_abgeschaltet'], 3);
-      expect(namen(await ohd(['varianten', d, '--bereich', 'pa', '--no-speichern']), 'beste'), ['Bühne C12', 'Laut A12', 'Laut B12']);
-      expect(namen(await ohd(['treiber-suchen', '--bereich', 'instrumente'])), ['Laut B12']);
-      expect(namen(await ohd(['treiber-suchen', '--bereich', 'alle'])), hasLength(4));
-      expect(namen(await ohd(['varianten', d, '--treiber', 'Laut A12', '--no-speichern']), 'beste'), ['Laut A12'], reason: 'mit Namen genannt gilt immer');
-      expect((await ohd(['varianten', d, '--hersteller', 'Laut', '--no-speichern'], 2))['fehler'], contains('abgeschaltet'));
+      expect(s['note'], contains('3 matching drivers are turned off'));
+      final v = await ohd(['variants', d, '--inch', '12', '--no-save']);
+      expect(namen(v, 'best'), ['Heim D12']);
+      expect(v['drivers_turned_off'], 3);
+      expect(namen(await ohd(['variants', d, '--use', 'pa', '--no-save']), 'best'), ['Bühne C12', 'Laut A12', 'Laut B12']);
+      expect(namen(await ohd(['search-drivers', '--use', 'instruments'])), ['Laut B12']);
+      expect(namen(await ohd(['search-drivers', '--use', 'all'])), hasLength(4));
+      expect(namen(await ohd(['variants', d, '--drivers', 'Laut A12', '--no-save']), 'best'), ['Laut A12'], reason: 'mit Namen genannt gilt immer');
+      expect((await ohd(['variants', d, '--manufacturer', 'Laut', '--no-save'], 2))['error'], contains('turned off'));
 
-      expect(await ohd(['treiberauswahl', '--an', 'laut a12', '--aus', 'heim']), allOf(containsPair('treiber_an', ['Laut A12']), containsPair('hersteller_aus', ['Heim']), containsPair('in_der_suche', 1)));
-      expect((await ohd(['treiber-zeigen', 'Laut A12']))['in_der_suche'], isTrue);
-      await ohd(['treiberauswahl', '--aus', 'gibtsnicht'], 2);
-      expect((await ohd(['treiberauswahl', '--zuruecksetzen', '--aus', 'Laut B12']))['in_der_suche'], 3);
-      expect(await ohd(['treiberauswahl', '--zuruecksetzen', '--aus', 'pa', 'car']), allOf(containsPair('in_der_suche', 2), containsPair('car', 'aus'), containsPair('davon_instrumente', 1)));
+      expect(await ohd(['driver-selection', '--on', 'laut a12', '--off', 'heim']), allOf(containsPair('drivers_on', ['Laut A12']), containsPair('manufacturers_off', ['Heim']), containsPair('in_search', 1)));
+      expect((await ohd(['show-driver', 'Laut A12']))['in_search'], isTrue);
+      await ohd(['driver-selection', '--off', 'gibtsnicht'], 2);
+      expect((await ohd(['driver-selection', '--reset', '--off', 'Laut B12']))['in_search'], 3);
+      expect(await ohd(['driver-selection', '--reset', '--off', 'pa', 'car']), allOf(containsPair('in_search', 2), containsPair('car', 'off'), containsPair('in_search_instruments', 1)));
     }, timeout: const Timeout(Duration(minutes: 3)));
 
     test('MCP: gleiche Schalter', () async {
@@ -90,9 +90,9 @@ void main() {
         return jsonDecode(jsonDecode(await z)['result']['content'][0]['text']) as Map;
       }
 
-      expect((await ruf('treiberauswahl', {'bereich': 'pa', 'aus': ['Laut B12']}))['in_der_suche'], 2);
-      expect(namen(await ruf('treiber_suchen', {})), ['Bühne C12', 'Laut A12']);
-      expect(namen(await ruf('treiber_suchen', {'bereich': 'hifi'})), ['Heim D12']);
+      expect((await ruf('driver_selection', {'use': 'pa', 'off': ['Laut B12']}))['in_search'], 2);
+      expect(namen(await ruf('search_drivers', {})), ['Bühne C12', 'Laut A12']);
+      expect(namen(await ruf('search_drivers', {'use': 'hifi'})), ['Heim D12']);
       await p.stdin.close();
       expect(await p.exitCode, 0);
     }, timeout: const Timeout(Duration(minutes: 2)));

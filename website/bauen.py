@@ -36,25 +36,25 @@ def treiber(s):
 
 
 # Echte Ausgabe von ohd, gekuerzt wie in docs/images/terminal.png
-TERMINAL = '''<i>$</i> <b>ohd varianten sub18 \\
-    --raster br.vb=100,250 --raster br.d=10,30 \\
-    --raster br.fb=25,50 --zufall 1000000 \\
-    --regeln "welligkeit_db&lt;=3" "v_max_ms&lt;=20" \\
-    --anzahl 1 --no-speichern</b>
-<em>gerechnet: 974984</em>
-nicht_baubar: 25016
-passen: 21583
-beste:
-  treiber: B&amp;C 18DS115ND
+TERMINAL = '''<i>$</i> <b>ohd variants sub18 \\
+    --grid br.vb=100,250 --grid br.d=10,30 \\
+    --grid br.fb=25,50 --random 1000000 \\
+    --rules "ripple_db&lt;=3" "v_max_ms&lt;=20" \\
+    --limit 1 --no-save</b>
+<em>calculated: 974984</em>
+not_buildable: 25016
+matching: 21583
+best:
+  driver: B&amp;C 18DS115ND
   br.vb: 241.22
   br.d: 27.11
   br.fb: 43.945
-  kennzahlen:
+  metrics:
     <em>f3_hz: 35.388</em>
     max_spl_db: 122.003
     v_max_ms: 19.977
-<em>dauer_s: 17.05</em>'''
-# ohd varianten, 18 Zoll, br.vb=200 br.np=4 br.d=16 br.fb=30:42:1, f3_hz<=35 welligkeit_db<=3 v_max_ms<=17, lauteste zuerst, umax 60 V
+<em>duration_s: 17.05</em>'''
+# ohd variants, 18 Zoll, br.vb=200 br.np=4 br.d=16 br.fb=30:42:1, f3_hz<=35 ripple_db<=3 v_max_ms<=17, lauteste zuerst, umax 60 V
 ANTWORT = (('FaitalPRO 18HP1030', 125.2, 34.7, 16.5), ('FaitalPRO 18HP1060', 125.1, 34.9, 16.8), ('FaitalPRO 18FX800', 124.8, 34.6, 13.0))
 
 

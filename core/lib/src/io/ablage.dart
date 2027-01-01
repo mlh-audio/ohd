@@ -17,10 +17,20 @@ String _ordnerVon(String p) => File(p).parent.path;
 
 String get datenOrdner {
   final e = Platform.environment;
-  for (final k in ['OHD_DATEN', 'HORNLAB_DATEN']) if ((e[k] ?? '').isNotEmpty) return e[k]!;
+  for (final k in ['OHD_DATA', 'OHD_DATEN', 'HORNLAB_DATEN']) if ((e[k] ?? '').isNotEmpty) return e[k]!;
   // Die App laeuft auf dem Mac abgeschottet, HOME zeigt dort in ihren Container
   return pfad((e['HOME'] ?? e['USERPROFILE'] ?? '.').replaceFirst(RegExp(r'/Library/Containers/[^/]+/Data/?$'), ''), 'OpenHornDesigner');
 }
+
+/// Unterordner. Einen vorhandenen mit dem frueheren deutschen Namen benutzt das Programm weiter.
+String _unter(String neu, String alt) {
+  final n = pfad(datenOrdner, neu), a = pfad(datenOrdner, alt);
+  return !Directory(n).existsSync() && Directory(a).existsSync() ? a : n;
+}
+
+String get _entwuerfeOrdner => _unter('designs', 'entwuerfe');
+String get _laeufeOrdner => _unter('runs', 'laeufe');
+String get bilderOrdner => _unter('images', 'bilder');
 
 String get _auswahlPfad => pfad(datenOrdner, 'treiberauswahl.json');
 
@@ -31,7 +41,7 @@ Treiberauswahl ladeTreiberauswahl() {
   try {
     return Treiberauswahl.ausJson(jsonDecode(f.readAsStringSync()));
   } catch (_) {
-    throw Fehler('${f.path} ist nicht lesbar. Datei loeschen, dann sind wieder alle Treiber an.');
+    throw Fehler(meldung('{0} ist nicht lesbar. Datei löschen, dann sind wieder alle Treiber an.', [f.path]));
   }
 }
 
@@ -41,7 +51,7 @@ String dateiname(String s) {
   const um = {'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'ß': 'ss', 'Ä': 'Ae', 'Ö': 'Oe', 'Ü': 'Ue'};
   var x = s.trim().replaceAllMapped(RegExp('[äöüßÄÖÜ]'), (t) => um[t[0]]!).replaceAll(RegExp(r'[^A-Za-z0-9._-]+'), '_').replaceAll(RegExp(r'^[._-]+|[._-]+$'), '');
   x = kuerze(x, 80);
-  if (x.isEmpty) throw const Fehler('Der Name braucht Buchstaben oder Ziffern');
+  if (x.isEmpty) throw Fehler(meldung('Der Name braucht Buchstaben oder Ziffern'));
   return x;
 }
 
@@ -55,15 +65,15 @@ String schreibe(String p, Object inhalt) {
     inhalt is String ? t.writeAsStringSync(inhalt) : t.writeAsBytesSync(inhalt as List<int>);
     t.renameSync(p);
   } on FileSystemException catch (e) {
-    throw Fehler('$p laesst sich nicht schreiben: ${e.osError?.message ?? e.message}');
+    throw Fehler(meldung('{0} lässt sich nicht schreiben: {1}', [p, e.osError?.message ?? e.message]));
   }
   return p;
 }
 
-String _entwurfPfad(String name) => pfad(datenOrdner, 'entwuerfe', '${dateiname(name)}.json');
+String _entwurfPfad(String name) => pfad(_entwuerfeOrdner, '${dateiname(name)}.json');
 
 ({List<Json> entwuerfe, String ordner}) entwurfsliste() {
-  final o = Directory(pfad(datenOrdner, 'entwuerfe'));
+  final o = Directory(_entwuerfeOrdner);
   final namen = o.existsSync() ? ([for (final f in o.listSync()) if (f is File && f.path.endsWith('.json')) f.path.split(_trenner).last]..sort()) : const <String>[];
   return (
     ordner: o.path,
@@ -73,27 +83,27 @@ String _entwurfPfad(String name) => pfad(datenOrdner, 'entwuerfe', '${dateiname(
           final name = n.substring(0, n.length - 5);
           try {
             final d = jsonDecode(File(pfad(o.path, n)).readAsStringSync());
-            return {'name': name, 'typ': d['type'] as String, 'treiber': d['drv']['label']};
+            return {'name': name, 'type': d['type'] as String, 'driver': d['drv']['label']};
           } catch (_) {
-            return {'name': name, 'fehler': 'nicht lesbar'};
+            return {'name': name, 'error': meldung('nicht lesbar')};
           }
         }(),
     ],
   );
 }
 
-/// Entwurf aus einem Objekt oder ueber den Namen aus dem Ordner entwuerfe.
+/// Entwurf aus einem Objekt oder ueber den Namen aus dem Ordner der Entwuerfe.
 Json ladeEntwurf(Object ref) {
   if (ref is Map) return pruefe(ref);
   final f = File(_entwurfPfad(ref as String));
   if (!f.existsSync()) {
     final da = entwurfsliste().entwuerfe.map((x) => x['name']).join(', ');
-    throw Fehler('Entwurf "$ref" gibt es nicht. Vorhanden: ${da.isEmpty ? 'noch keiner' : da}');
+    throw Fehler(meldung('Entwurf "{0}" gibt es nicht. Vorhanden: {1}', [ref, da.isEmpty ? meldung('noch keiner') : da]));
   }
   try {
     return pruefe(jsonDecode(f.readAsStringSync()));
   } on FormatException {
-    throw Fehler('Entwurf "$ref" ist kein gueltiges JSON');
+    throw Fehler(meldung('Entwurf "{0}" ist kein gültiges JSON', [ref]));
   }
 }
 
@@ -103,7 +113,7 @@ String speichereEntwurf(Json d, bool ueberschreiben) {
     try {
       if (gleich(jsonDecode(f.readAsStringSync()), d)) return p;
     } on FormatException catch (_) {}
-    throw Fehler('Entwurf "${d['name']}" gibt es schon. Anderen Namen nehmen oder ueberschreiben setzen.');
+    throw Fehler(meldung('Entwurf "{0}" gibt es schon. Anderen Namen nehmen oder overwrite setzen.', [d['name']]));
   }
   return schreibe(p, js(d));
 }
@@ -112,7 +122,7 @@ String fingerabdruck(List<int> x, int n) => sha256.convert(x).toString().substri
 
 /// Ordner fuer einen Lauf. Gleicher Inhalt gibt den gleichen Ordner, nichts liegt doppelt.
 String laufOrdner(String name, String art, Object inhalt) {
-  final w = Directory(pfad(datenOrdner, 'laeufe'))..createSync(recursive: true);
+  final w = Directory(_laeufeOrdner)..createSync(recursive: true);
   final ende = '_${art}_${dateiname(name)}_${fingerabdruck(utf8.encode(jsonEncode(inhalt)), 8)}';
   final da = [for (final o in w.listSync()) if (o is Directory && o.path.endsWith(ende)) o.path]..sort();
   return da.isNotEmpty ? da.first : pfad(w.path, DateTime.now().toIso8601String().substring(0, 10) + ende);
@@ -144,17 +154,17 @@ String? _aufwaerts(List<String> ziele) {
 Treiberdb? _db;
 Treiberdb get treiberdb => _db ??= () {
       const n = 'treiberdatenbank.json';
-      final e = Platform.environment, v = [for (final k in ['OHD_TREIBER', 'HORNLAB_KETTE']) if ((e[k] ?? '').isNotEmpty) e[k]!];
+      final e = Platform.environment, v = [for (final k in ['OHD_DRIVERS', 'OHD_TREIBER', 'HORNLAB_KETTE']) if ((e[k] ?? '').isNotEmpty) e[k]!];
       final p = [for (final x in v) ...[x, pfad(x, n)]].where((x) => FileSystemEntity.isFileSync(x)).firstOrNull ?? _aufwaerts([n, 'daten/$n', 'kette/$n', 'werkzeugkette/kette/$n', 'app/assets/daten/$n']);
-      if (p == null) throw const Fehler('Treiberdatenbank nicht gefunden. Lege $n neben das Programm oder nenne den Ort in der Umgebungsvariable OHD_TREIBER.');
+      if (p == null) throw Fehler(meldung('Treiberdatenbank nicht gefunden. Lege {0} neben das Programm oder nenne den Ort in der Umgebungsvariable OHD_DRIVERS.', [n]));
       try {
         return Treiberdb(jsonDecode(File(p).readAsStringSync()) as Map);
       } catch (_) {
-        throw Fehler('Treiberdatenbank $p ist nicht lesbar');
+        throw Fehler(meldung('Treiberdatenbank {0} ist nicht lesbar', [p]));
       }
     }();
 
 String get referenzOrdner =>
-    Platform.environment['OHD_REFERENZ'] ??
+    Platform.environment['OHD_REFERENCE'] ?? Platform.environment['OHD_REFERENZ'] ??
     _aufwaerts(const ['test/golden/besonderes.json', 'hornlab/tests/golden/besonderes.json'])?.replaceFirst(RegExp(r'[/\\]besonderes\.json$'), '') ??
-    (throw const Fehler('Die Hornresp-Referenzdateien liegen nicht bei diesem Programm. Den Ordner nennt die Umgebungsvariable OHD_REFERENZ.'));
+    (throw Fehler(meldung('Die Hornresp-Referenzdateien liegen nicht bei diesem Programm. Den Ordner nennt die Umgebungsvariable OHD_REFERENCE.')));

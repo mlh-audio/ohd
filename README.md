@@ -118,21 +118,21 @@ The time depends on your computer and on the number of dimensions you vary.
 
 ```sh
 # Find 18-inch drivers with high power handling and long excursion
-ohd treiber-suchen --zoll 18 --regeln "aes_w>=1200" "xmax_mm>=12"
+ohd search-drivers --inch 18 --rules "aes_w>=1200" "xmax_mm>=12"
 
 # Create a 180 litre bass reflex box tuned to 35 Hz and calculate it
-ohd entwurf-neu br "B&C 18DS115" sub18 --setze br.vb=180 --setze br.fb=35
-ohd rechnen sub18 --bild
+ohd new-design br "B&C 18DS115" sub18 --set br.vb=180 --set br.fb=35
+ohd simulate sub18 --image
 
 # Try every 18-inch driver in 7 volumes and 18 tunings, loudest first
-ohd varianten sub18 --zoll 18 --raster br.vb=100:250:25 --raster br.fb=28:45:1 --regeln "welligkeit_db<=4" --sortieren=-max_spl_db
+ohd variants sub18 --inch 18 --grid br.vb=100:250:25 --grid br.fb=28:45:1 --rules "ripple_db<=4" --sort=-max_spl_db
 ```
 
-Add `--json` for output that scripts can read. Commands and output are in German for now, the [guide](docs/en/automation.md) explains them in English.
+Add `--json` for output that scripts can read. Help and messages are also available in German. More in the [guide](docs/en/automation.md).
 
 ### Claude and other AI assistants
 
-`ohd` is also an [MCP](https://modelcontextprotocol.io) server with 21 tools. It runs on your computer and opens no network port. In Claude Code, one line sets it up:
+`ohd` is also an [MCP](https://modelcontextprotocol.io) server with 22 tools. It runs on your computer and opens no network port. In Claude Code, one line sets it up:
 
 ```sh
 claude mcp add ohd -- /path/to/ohd mcp

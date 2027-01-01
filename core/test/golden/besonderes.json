@@ -3,70 +3,70 @@
   "bis_hz": 1000,
   "ab_max_db": 40,
   "grenze_db": 0.1,
-  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Pegel bis 40 dB unter dem Maximum verglichen."
+  "warum": "Hornresp shows this layout only in the Loudspeaker Wizard, exported with 2 decimals. SPL compared down to 40 dB below the maximum."
  },
  "wbp8s": {
   "bis_hz": 1000,
   "ab_max_db": 40,
   "grenze_db": 0.1,
-  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Pegel bis 40 dB unter dem Maximum verglichen."
+  "warum": "Hornresp shows this layout only in the Loudspeaker Wizard, exported with 2 decimals. SPL compared down to 40 dB below the maximum."
  },
  "wbpb": {
   "bis_hz": 1000,
   "ab_max_db": 40,
   "grenze_db": 0.1,
-  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Pegel bis 40 dB unter dem Maximum verglichen."
+  "warum": "Hornresp shows this layout only in the Loudspeaker Wizard, exported with 2 decimals. SPL compared down to 40 dB below the maximum."
  },
  "wdbr": {
   "bis_hz": 1000,
   "ab_max_db": 40,
   "grenze_db": 0.1,
-  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Pegel bis 40 dB unter dem Maximum verglichen."
+  "warum": "Hornresp shows this layout only in the Loudspeaker Wizard, exported with 2 decimals. SPL compared down to 40 dB below the maximum."
  },
  "vbp1": {
   "bis_hz": 1000,
   "ab_max_db": 40,
   "grenze_db": 0.1,
-  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Pegel bis 40 dB unter dem Maximum verglichen."
+  "warum": "Hornresp shows this layout only in the Loudspeaker Wizard, exported with 2 decimals. SPL compared down to 40 dB below the maximum."
  },
  "vfill": {
   "bis_hz": 1000,
   "ab_max_db": 40,
   "grenze_db": 0.1,
-  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Pegel bis 40 dB unter dem Maximum verglichen."
+  "warum": "Hornresp shows this layout only in the Loudspeaker Wizard, exported with 2 decimals. SPL compared down to 40 dB below the maximum."
  },
  "vfillb": {
   "bis_hz": 1000,
   "ab_max_db": 40,
   "grenze_db": 0.1,
-  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Pegel bis 40 dB unter dem Maximum verglichen."
+  "warum": "Hornresp shows this layout only in the Loudspeaker Wizard, exported with 2 decimals. SPL compared down to 40 dB below the maximum."
  },
  "wbp6s": {
   "bis_hz": 1000,
   "ab_max_db": 40,
   "grenze_db": 0.2,
-  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Groesste Abweichung an einer sehr schmalen Portresonanz bei 496 Hz, bis 300 Hz unter 0,02 dB."
+  "warum": "Hornresp shows this layout only in the Loudspeaker Wizard, exported with 2 decimals. Largest deviation at a very narrow port resonance at 496 Hz, below 0.02 dB up to 300 Hz."
  },
  "wbp8p": {
   "bis_hz": 1000,
   "ab_max_db": 40,
   "grenze_db": 0.35,
-  "warum": "Hornresp zeigt diesen Aufbau nur im Loudspeaker Wizard, Export mit 2 Nachkommastellen. Groesste Abweichung an einer sehr schmalen Portresonanz bei 986 Hz, bis 300 Hz unter 0,1 dB."
+  "warum": "Hornresp shows this layout only in the Loudspeaker Wizard, exported with 2 decimals. Largest deviation at a very narrow port resonance at 986 Hz, below 0.1 dB up to 300 Hz."
  },
  "wabc": {
   "bis_hz": 20000,
   "nur_impedanz": true,
   "grenze_db": 0.1,
-  "warum": "Nur Impedanz: Hornresp widerspricht sich hier selbst, sein Hub und Pegel passen nicht zu seiner eigenen Impedanz."
+  "warum": "Impedance only: Hornresp contradicts itself here, its excursion and SPL do not match its own impedance."
  },
  "wbpc": {
   "bis_hz": 20000,
   "nur_impedanz": true,
   "grenze_db": 0.1,
-  "warum": "Nur Impedanz: Hornresp widerspricht sich hier selbst, sein Hub und Pegel passen nicht zu seiner eigenen Impedanz."
+  "warum": "Impedance only: Hornresp contradicts itself here, its excursion and SPL do not match its own impedance."
  },
  "wbpa": {
   "ausgelassen": true,
-  "warum": "Kein brauchbarer Vergleich: Hornresp gibt bei 50 Hz einen Impedanz-Realteil von -223 Ohm aus. Das ist physikalisch unmoeglich (der Lautsprecher wuerde Leistung liefern)."
+  "warum": "No usable comparison: at 50 Hz Hornresp gives a real part of the impedance of -223 ohms. That is physically impossible (the loudspeaker would supply power)."
  }
 }

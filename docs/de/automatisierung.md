@@ -4,6 +4,13 @@
 
 Das Programm `ohd` rechnet ohne die App: im Terminal, in Skripten oder als Werkzeug für KI-Assistenten wie Claude. Es benutzt denselben Rechenkern wie die App. Alle Ergebnisse sind **gerechnet (1D), nicht gemessen**.
 
+Befehle, Angaben und die Feldnamen der Ausgabe sind überall englisch, damit Skripte in jeder Sprache laufen. Hilfe, Hinweise und Fehlermeldungen kommen mit `--lang de` auf Deutsch. Dauerhaft geht das mit der Umgebungsvariable `OHD_LANG`:
+
+```sh
+echo "export OHD_LANG=de" >> ~/.zshrc   # Mac, danach ein neues Terminal öffnen
+setx OHD_LANG de                            # Windows, danach ein neues Fenster öffnen
+```
+
 ## Installieren
 
 `ohd-windows.zip` oder `ohd-mac.zip` unter [Releases](https://github.com/mlh-audio/open-horn-designer/releases) laden und auspacken. Die Treiberdatenbank `treiberdatenbank.json` muss neben dem Programm liegen bleiben.
@@ -21,49 +28,49 @@ In den Beispielen heißt das Programm `ohd`. Liegt es nicht im Suchpfad, schreib
 **Treiber finden:** 18 Zoll, mindestens 1200 W AES, mindestens 12 mm Xmax.
 
 ```sh
-ohd treiber-suchen --zoll 18 --regeln "aes_w>=1200" "xmax_mm>=12"
+ohd search-drivers --inch 18 --rules "aes_w>=1200" "xmax_mm>=12"
 ```
 
-**Box anlegen und rechnen:** Bassreflex, 180 Liter, auf 35 Hz abgestimmt. `--bild` zeichnet die Kurven zusätzlich als PNG.
+**Box anlegen und rechnen:** Bassreflex, 180 Liter, auf 35 Hz abgestimmt. `--image` zeichnet die Kurven zusätzlich als PNG.
 
 ```sh
-ohd entwurf-neu br "B&C 18DS115" sub18 --setze br.vb=180 --setze br.fb=35
-ohd rechnen sub18 --bild
+ohd new-design br "B&C 18DS115" sub18 --set br.vb=180 --set br.fb=35
+ohd simulate sub18 --image
 ```
 
 **Eine Million Varianten probieren:** zufällige Werte für Volumen, Portdurchmesser und Abstimmung. Übrig bleiben nur Boxen mit höchstens 3 dB Welligkeit und 20 m/s im Port, die tiefste zuerst.
 
 ```sh
-ohd varianten sub18 --raster br.vb=100,250 --raster br.d=10,30 --raster br.fb=25,50 --zufall 1000000 --regeln "welligkeit_db<=3" "v_max_ms<=20" --anzahl 5 --no-speichern
+ohd variants sub18 --grid br.vb=100,250 --grid br.d=10,30 --grid br.fb=25,50 --random 1000000 --rules "ripple_db<=3" "v_max_ms<=20" --limit 5 --no-save
 ```
 
-`--no-speichern` lässt die CSV-Datei mit allen Varianten weg. Mehr als eine Million geht nicht auf einmal. Was sich nicht bauen lässt, zum Beispiel weil der Port zu lang würde, zählt unter `nicht_baubar`.
+`--no-save` lässt die CSV-Datei mit allen Varianten weg. Mehr als eine Million geht nicht auf einmal. Was sich nicht bauen lässt, zum Beispiel weil der Port zu lang würde, zählt unter `not_buildable`.
 
 **Treiber vergleichen:** jeder 18-Zöller in 7 Volumen und 18 Abstimmungen, lauteste zuerst.
 
 ```sh
-ohd varianten sub18 --zoll 18 --raster br.vb=100:250:25 --raster br.fb=28:45:1 --regeln "welligkeit_db<=4" --sortieren=-max_spl_db
+ohd variants sub18 --inch 18 --grid br.vb=100:250:25 --grid br.fb=28:45:1 --rules "ripple_db<=4" --sort=-max_spl_db
 ```
 
-**Nur HiFi, PA, Car-HiFi oder Instrumente:** `--bereich` (`hifi`, `pa`, `car`, `instrumente`) gilt für diese eine Suche, `treiberauswahl` dauerhaft und auch für die App. Abschalten lassen sich diese Bereiche, Hersteller und einzelne Treiber. Ein Treiber mit mehreren Bereichen bleibt dabei, solange einer davon an ist.
+**Nur HiFi, PA, Car-HiFi oder Instrumente:** `--use` (`hifi`, `pa`, `car`, `instruments`) gilt für diese eine Suche, `driver-selection` dauerhaft und auch für die App. Abschalten lassen sich diese Bereiche, Hersteller und einzelne Treiber. Ein Treiber mit mehreren Bereichen bleibt dabei, solange einer davon an ist.
 
 ```sh
-ohd varianten sub18 --bereich hifi --zoll 12 --raster br.vb=40:120:10
-ohd treiberauswahl --bereich hifi --aus "Dayton Audio" --an "B&C 12NDL88ND"
-ohd treiberauswahl --aus car instrumente
-ohd treiberauswahl --zuruecksetzen
+ohd variants sub18 --use hifi --inch 12 --grid br.vb=40:120:10
+ohd driver-selection --use hifi --off "Dayton Audio" --on "B&C 12NDL88ND"
+ohd driver-selection --off car instruments
+ohd driver-selection --reset
 ```
 
-Ohne Angaben zeigt `treiberauswahl` den Stand. Mit `--bereich alle` sucht ein Befehl auch in abgeschalteten Treibern. Treiber, die du bei `varianten` mit `--treiber` nennst, rechnet er immer.
+Ohne Angaben zeigt `driver-selection` den Stand. Mit `--use all` sucht ein Befehl auch in abgeschalteten Treibern. Treiber, die du bei `variants` mit `--drivers` nennst, rechnet er immer.
 
 **Exportieren:** Pegel für VituixCAD oder REW und eine Hornresp-Datei.
 
 ```sh
-ohd exportieren sub18 frd
-ohd hornresp-schreiben sub18
+ohd export sub18 frd
+ohd export-hornresp sub18
 ```
 
-Mit `--json` gibt jeder Befehl das Ergebnis für Skripte lesbar aus. `ohd BEFEHL --help` zeigt alle Angaben. Deine Daten liegen im Ordner `OpenHornDesigner` in deinem Benutzerordner, änderbar mit der Variable `OHD_DATEN`.
+Mit `--json` gibt jeder Befehl das Ergebnis für Skripte lesbar aus. `ohd COMMAND --help` zeigt alle Angaben. Deine Daten liegen im Ordner `OpenHornDesigner` in deinem Benutzerordner, änderbar mit der Variable `OHD_DATA`.
 
 ## In Claude einrichten
 
@@ -107,22 +114,43 @@ Andere Programme, die lokale MCP-Server können, brauchen dieselben zwei Angaben
 
 | Befehl | Was er tut |
 |---|---|
-| `typen` | Bauformen mit allen Feldern, Einheiten und Grenzen |
-| `treiber-suchen`, `treiber-zeigen` | Treiberdatenbank durchsuchen, einen Treiber zeigen |
-| `treiberauswahl` | Bereiche (HiFi, PA, Car-HiFi, Instrumente), Hersteller oder einzelne Treiber für die Suche an- und abschalten |
-| `entwurf-neu`, `entwurf-aendern`, `entwuerfe` | Entwürfe anlegen, ändern, auflisten |
-| `rechnen` | einen Entwurf rechnen |
-| `vergleichen` | 2 bis 6 Entwürfe nebeneinander |
-| `varianten` | viele Varianten auf einmal, bis 1.000.000 |
-| `auslegen` | Startmaße aus Lehrbuchformeln |
-| `groesse-aendern` | die ganze Box größer oder kleiner machen |
-| `auswerten` | weitere Kurven: Wirkungsgrad, Leistung, Bündelung, Kompression, Impuls und andere |
-| `exportieren` | CSV, FRD, ZMA oder ein Entwurf für die App |
-| `hornresp-lesen`, `hornresp-schreiben` | Hornresp-Dateien lesen und schreiben |
-| `akabak-schreiben` | AKABAK-Skript schreiben |
-| `projekt-laden`, `projekt-eintragen` | gemeinsame Projektdatei mit weiteren Open Speaker Tools, die noch nicht veröffentlicht sind |
-| `pruefen` | Rechenkern gegen Hornresp prüfen, nur im Ordner mit dem Quellcode |
-| `entwurfsformat`, `befehle` | Dateiformat und Befehlsliste für Programme |
+| `types` | Bauformen mit allen Feldern, Einheiten und Grenzen |
+| `search-drivers`, `show-driver` | Treiberdatenbank durchsuchen, einen Treiber zeigen |
+| `driver-selection` | Bereiche (HiFi, PA, Car-HiFi, Instrumente), Hersteller oder einzelne Treiber für die Suche an- und abschalten |
+| `new-design`, `edit-design`, `list-designs` | Entwürfe anlegen, ändern, auflisten |
+| `simulate` | einen Entwurf rechnen |
+| `compare` | 2 bis 6 Entwürfe nebeneinander |
+| `variants` | viele Varianten auf einmal, bis 1.000.000 |
+| `suggest-dimensions` | Startmaße aus Lehrbuchformeln |
+| `scale-design` | die ganze Box größer oder kleiner machen |
+| `analyze` | weitere Kurven: Wirkungsgrad, Leistung, Bündelung, Kompression, Impuls und andere |
+| `export` | CSV, FRD, ZMA oder ein Entwurf für die App |
+| `import-hornresp`, `export-hornresp` | Hornresp-Dateien lesen und schreiben |
+| `export-akabak` | AKABAK-Skript schreiben |
+| `load-project`, `save-to-project` | gemeinsame Projektdatei mit weiteren Open Speaker Tools, die noch nicht veröffentlicht sind |
+| `verify` | Rechenkern gegen Hornresp prüfen, nur im Ordner mit dem Quellcode |
+| `design-format`, `commands` | Dateiformat und Befehlsliste für Programme |
 | `mcp` | MCP-Server starten |
 
 Alle außer `mcp` gibt es auch als MCP-Werkzeug, dort mit `_` statt `-`.
+
+## Wörter in Angaben und Ausgabe
+
+| Wort | Bedeutung |
+|---|---|
+| `--grid` | Raster: `a,b,c` oder `von:bis:schritt` |
+| `--random` | Anzahl zufälliger Varianten zwischen kleinstem und größtem Rasterwert |
+| `--rules` | Regeln, die ein Ergebnis erfüllen muss |
+| `--sort` | sortieren nach diesem Wert, mit `-` davor größter zuerst |
+| `--set` | Werte setzen |
+| `--inch`, `--manufacturer` | Größe in Zoll, Hersteller |
+| `--limit` | wie viele Ergebnisse gezeigt werden |
+| `f3_hz` | untere Grenze (−3 dB) |
+| `ripple_db` | Welligkeit zwischen 60 und 150 Hz |
+| `max_spl_db` | Maximalpegel |
+| `v_max_ms` | höchste Luftgeschwindigkeit im Port, m/s |
+| `air_volume_l` | Luftvolumen in Litern |
+| `calculated`, `not_buildable`, `matching` | gerechnete, nicht baubare, passende Varianten |
+| `limited_by` | was den Maximalpegel begrenzt: `excursion` (Hub), `heat` (Wärme), `amplifier` (Endstufe) |
+
+Die Felder in einem Entwurf, zum Beispiel `br.vb` oder `env.umax`, gehören zum Dateiformat und bleiben gleich. `ohd types --type br --lang de` erklärt jedes.

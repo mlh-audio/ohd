@@ -239,14 +239,14 @@ const segFelder = <String, Feld>{
 const virtuell = <String, String>{
   'br.fb': 'Abstimmung in Hz, setzt br.lp',
   'bp.fb': 'Abstimmung der vorderen Kammer in Hz, setzt bp.lp',
-  'horn.laenge': 'Gesamtlaenge in cm, skaliert alle Abschnitte',
-  'horn.mund': 'Mundflaeche in cm², skaliert alle Abschnitte',
-  'tl.laenge': 'wie horn.laenge',
-  'tl.mund': 'wie horn.mund',
-  'th.laenge': 'wie horn.laenge',
-  'th.mund': 'wie horn.mund',
-  'od.laenge': 'wie horn.laenge',
-  'od.mund': 'wie horn.mund',
+  'horn.length': 'Gesamtlaenge in cm, skaliert alle Abschnitte',
+  'horn.mouth': 'Mundflaeche in cm², skaliert alle Abschnitte',
+  'tl.length': 'wie horn.length',
+  'tl.mouth': 'wie horn.mouth',
+  'th.length': 'wie horn.length',
+  'th.mouth': 'wie horn.mouth',
+  'od.length': 'wie horn.length',
+  'od.mouth': 'wie horn.mouth',
 };
 
 /// Bandpassfamilie und Doppelreflex: Kammer vor und hinter der Membran, Kanaele {Nummer: (von, nach, Endkorrektur innenliegender Kanaele in Radien)}, 0 = aussen.

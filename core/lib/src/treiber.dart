@@ -42,14 +42,14 @@ final class Datenblatt {
     final q = <String, dynamic>{}, sd = w('Sd (cm²)', 1e-4), mms = w('Mms (g)', 1e-3);
     var mmd = w('Mmd (g)', 1e-3);
     if (mmd != null) {
-      q['Mmd'] = 'Katalog';
+      q['Mmd'] = meldung('Datenblatt');
     } else if (mms != null && sd != null) {
       mmd = mms - luftlast * 8 / 3 * _rho * m.pow(m.sqrt(sd / m.pi), 3);
-      q['Mmd'] = 'abgeleitet: Mms - $luftlast x 8/3 rho a^3';
+      q['Mmd'] = meldung('abgeleitet: Mms - {0} x 8/3 rho a^3', [luftlast]);
     }
     double? oder(String k, String einheit, double f) {
       final a = w('$k ($einheit)', f), b = w('$k gerechnet ($einheit)', f);
-      if (a == null && b != null) q[k] = 'abgeleitet (Datenbank-Spalte "gerechnet")';
+      if (a == null && b != null) q[k] = meldung('abgeleitet (Datenbank-Spalte "gerechnet")');
       return a ?? b;
     }
 
@@ -65,10 +65,11 @@ final class Datenblatt {
   late final _lem = lem();
   bool get rechenbar => (blatt == 'Konus' || blatt == 'Koax') && luecken(_lem.werte).isEmpty;
 
+  /// Feldnamen wie in den Regeln der Befehle.
   Json kurz() => {
-        'treiber': id, 'blatt': blatt, 'bereich': bereiche, 'zoll': d['Größe (Zoll)'], 'impedanz_ohm': d['Nennimpedanz (Ohm)'], 'fs_hz': d['fs (Hz)'], 'qts': d['Qts'], 'vas_l': d['Vas (Liter)'], //
-        'bl_tm': d['Bl (Tm)'], 'sd_cm2': d['Sd (cm²)'], 'xmax_mm': d['Xmax (mm)'], 'xmax_vergleich_mm': d['Xmax zum Vergleichen (mm)'], 'aes_w': d['AES-Leistung (W)'],
-        'rechenbar': rechenbar,
+        'driver': id, 'kind': blatt, 'use': bereiche, 'inch': d['Größe (Zoll)'], 'impedance_ohm': d['Nennimpedanz (Ohm)'], 'fs_hz': d['fs (Hz)'], 'qts': d['Qts'], 'vas_l': d['Vas (Liter)'], //
+        'bl_tm': d['Bl (Tm)'], 'sd_cm2': d['Sd (cm²)'], 'xmax_mm': d['Xmax (mm)'], 'xmax_comparison_mm': d['Xmax zum Vergleichen (mm)'], 'aes_w': d['AES-Leistung (W)'],
+        'complete': rechenbar,
       };
 
   Json drv([String xmax = 'katalog']) {

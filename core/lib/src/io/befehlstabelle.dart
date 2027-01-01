@@ -1,12 +1,19 @@
 /// Die festen Befehle. EINE Tabelle, daraus entstehen Kommandozeile und MCP-Server.
 ///
-/// Name, Angaben und Ergebnisfelder sind ein fester Vertrag (Vertrag 1). Neues kommt nur dazu.
+/// Name, Angaben und Ergebnisfelder sind englisch und ein fester Vertrag (Vertrag 2). Neues kommt nur dazu.
+/// Beschreibungen sind deutsch und laufen ueber meldung(), uebersetzt wird in app/assets/sprachen.
 library;
 
-const vertrag = 1;
+const vertrag = 2;
 const kern = 'open-horn-designer 0.1 (Dart)';
 const art = 'simuliert (1D, verlustfrei), nicht gemessen';
 const maxVarianten = 1000000;
+
+/// Produktart in Befehlen: Blatt der Treiberdatenbank.
+const artwoerter = {'cone': 'Konus', 'coax': 'Koax', 'compression': 'Kompression', 'tweeter': 'Hochtöner', 'horn': 'Hörner'};
+
+/// Xmax-Definition in Befehlen: Wert in der Entwurfsdatei.
+const xmaxwoerter = {'catalog': 'katalog', 'comparison': 'vergleich'};
 
 /// Eine Angabe: JSON-Schema, Beschreibung, Pflicht oder Standardwert.
 final class P {
@@ -17,158 +24,201 @@ final class P {
   const P(this.schema, this.text, {this.pflicht = false, this.standard});
 }
 
+const _text = {'type': 'string'}, _zahl = {'type': 'number'}, _ganz = {'type': 'integer'}, _ja = {'type': 'boolean'}, _texte = {'type': 'array', 'items': _text}, _zahlen = {'type': 'array', 'items': _zahl};
+const _typ = {
+  'type': 'string',
+  'enum': ['closed', 'br', 'bp', 'tl', 'horn', 'od', 'th', 'pf', 'ph', 'pm', 'ch', 'bp6s', 'bp6p', 'bp8s', 'bp8p', 'bpa', 'bpb', 'bpc', 'dbr', 'abc'],
+};
+const _bereich = {
+  'type': 'string',
+  'enum': ['hifi', 'pa', 'car', 'instruments', 'all'],
+};
+const _entwurfSchema = {
+  'anyOf': [
+    {'type': 'string', 'description': 'Name eines gespeicherten Entwurfs'},
+    {'type': 'object', 'description': 'Entwurf als JSON'},
+  ],
+};
+const _setzeSchema = {'type': 'object', 'description': 'Pfad -> Wert, z. B. {"br.vb": 80, "br.fb": 45}. Pfade zeigt "types".'};
+const _entwurf = P(_entwurfSchema, 'Name oder Entwurf', pflicht: true);
+const _ersetzen = P(_ja, 'Vorhandenen Entwurf gleichen Namens ersetzen', standard: false);
+const _bezug = P(_zahlen, 'Band in Hz, dessen Mittelwert Bezug für f3/f6/f10 ist. Standard 60 und 150 (Bass); für Tops höher legen');
+const _bei = P(_zahlen, 'Frequenzen in Hz für die Ergebnistabelle, Standard Terzen');
+const _von = P(_zahl, 'Untere Frequenz in Hz', standard: 15.0), _bis = P(_zahl, 'Obere Frequenz in Hz', standard: 400.0), _punkte = P(_ganz, 'Anzahl Frequenzen', standard: 170);
+const _bild = P(_ja, 'Diagramm als PNG erzeugen', standard: false);
+const _neuerName = P(_text, 'Neuer Name'), _entwurfsname = P(_text, 'Name des Entwurfs'), _speichern = P(_ja, 'Entwurf speichern', standard: true);
+const _projekt = P(_text, 'Pfad zur Projektdatei (*.projekt.json)', pflicht: true);
+
 /// Name: (Beschreibung, Angaben, schreibt Dateien?)
 const befehlstabelle = <String, (String, Map<String, P>, bool)>{
-  'typen': ("Gehaeusetypen mit allen Feldern, Einheiten, Grenzen und Standardwerten zeigen. Mit typ auch Treiber- und Umgebungsfelder.", {
-    'typ': P({"type": "string", "enum": ["closed", "br", "bp", "tl", "horn", "od", "th", "pf", "ph", "pm", "ch", "bp6s", "bp6p", "bp8s", "bp8p", "bpa", "bpb", "bpc", "dbr", "abc"]}, "Nur diesen Typ zeigen"),
+  'types': ('Gehäusetypen mit allen Feldern, Einheiten, Grenzen und Standardwerten zeigen. Mit type auch Treiber- und Umgebungsfelder.', {'type': P(_typ, 'Nur diesen Typ zeigen')}, false),
+  'search_drivers': ('Treiberdatenbank (Datenblattwerte) durchsuchen und filtern.', {
+    'text': P(_text, 'Teil von Hersteller oder Modell'),
+    'inch': P(_zahl, 'Größe in Zoll'),
+    'manufacturer': P(_text, 'Hersteller'),
+    'kind': P({
+      'type': 'string',
+      'enum': ['cone', 'coax', 'compression', 'tweeter', 'horn', 'all'],
+    }, 'Produktart: Konus, Koax, Kompressionstreiber, Hochtöner, Hörner oder alle', standard: 'cone'),
+    'use': P(_bereich, 'Nur Treiber für HiFi (auch Studio, Heimkino), PA (auch Beschallung), Car-HiFi oder Instrumente (Gitarre, Bass). Manche gehören zu mehreren. all = auch abgeschaltete Treiber. Standard: was in driver_selection an ist'),
+    'rules': P(_texte, 'Regeln wie "xmax_comparison_mm>=7". Felder: inch, impedance_ohm, fs_hz, qts, vas_l, bl_tm, sd_cm2, xmax_mm, xmax_comparison_mm, aes_w'),
+    'only_complete': P(_ja, 'Nur Treiber mit vollständigen Werten', standard: true),
+    'limit': P(_ganz, 'Höchstens so viele zeigen', standard: 30),
   }, false),
-  'treiber_suchen': ("Treiberdatenbank (Datenblattwerte) durchsuchen und filtern.", {
-    'text': P({"type": "string"}, "Teil von Hersteller oder Modell"),
-    'zoll': P({"type": "number"}, "Groesse in Zoll"),
-    'hersteller': P({"type": "string"}, "Hersteller"),
-    'art': P({"type": "string", "enum": ["Konus", "Koax", "Kompression", "Hochtöner", "Hörner", "alle"]}, "Produktart", standard: "Konus"),
-    'bereich': P({"type": "string", "enum": ["hifi", "pa", "car", "instrumente", "alle"]}, "Nur Treiber fuer HiFi (auch Studio, Heimkino), PA (auch Beschallung), Car-HiFi oder Instrumente (Gitarre, Bass). Manche gehoeren zu mehreren. alle = auch abgeschaltete Treiber. Standard: was in treiberauswahl an ist"),
-    'regeln': P({"type": "array", "items": {"type": "string"}}, "Regeln wie \"xmax_vergleich_mm>=7\". Felder: zoll, impedanz_ohm, fs_hz, qts, vas_l, bl_tm, sd_cm2, xmax_mm, xmax_vergleich_mm, aes_w"),
-    'nur_rechenbare': P({"type": "boolean"}, "Nur Treiber mit vollstaendigen Werten", standard: true),
-    'anzahl': P({"type": "integer"}, "Hoechstens so viele zeigen", standard: 30),
+  'driver_selection': ('Einstellen, welche Treiber search_drivers und variants nehmen. Gilt dauerhaft, auch für die Treiberseite der App. Ohne Angaben nur zeigen.', {
+    'use': P(_bereich, 'Nur diesen Bereich nehmen, all = jeden'),
+    'off': P(_texte, 'Abschalten: hifi, pa, car, instruments, Hersteller oder einzelne Treiber. Ein Treiber mit mehreren Bereichen bleibt dabei, solange einer an ist'),
+    'on': P(_texte, 'Einschalten: hifi, pa, car, instruments, Hersteller oder einzelne Treiber. Ein einzelner Treiber geht vor Hersteller und Bereich'),
+    'reset': P(_ja, 'Vorher alles wieder einschalten', standard: false),
+  }, true),
+  'show_driver': ('Einen Treiber mit Simulationswerten, Einbaumaßen und Datenlücken zeigen.', {'name': P(_text, 'Hersteller und Modell, z. B. "B&C 12NDL88"', pflicht: true)}, false),
+  'new_design': ('Neuen Entwurf aus Typ, Treiber und Werten anlegen und speichern.', {
+    'type': P(_typ, 'Gehäusetyp', pflicht: true),
+    'driver': P(_text, 'Treiber aus der Datenbank', pflicht: true),
+    'name': P(_text, 'Name des Entwurfs', pflicht: true),
+    'set': P(_setzeSchema, 'Abweichungen vom Standard'),
+    'overwrite': _ersetzen,
+  }, true),
+  'edit_design': ('Entwurf ändern (Werte, Treiber) und unter neuem Namen speichern.', {
+    'design': _entwurf,
+    'set': P(_setzeSchema, 'Neue Werte'),
+    'driver': P(_text, 'Anderer Treiber aus der Datenbank'),
+    'name': _neuerName,
+    'overwrite': _ersetzen,
+  }, true),
+  'list_designs': ('Gespeicherte Entwürfe auflisten.', {}, false),
+  'simulate': ('Einen Entwurf rechnen: untere Grenze, Pegel, Maximalpegel, Impedanz, Hub, Hinweise. 1D-Simulation in Sekundenbruchteilen.', {
+    'design': _entwurf,
+    'at': _bei,
+    'from': _von,
+    'to': _bis,
+    'points': _punkte,
+    'reference_band': _bezug,
+    'curves': P(_ja, 'Alle Kurvenpunkte mit ausgeben', standard: false),
+    'image': _bild,
+    'save': P(_ja, 'Lauf als Daten ablegen', standard: true),
+  }, true),
+  'compare': ('2 bis 6 Entwürfe nebeneinander rechnen.', {
+    'designs': P({'type': 'array', 'items': _entwurfSchema, 'minItems': 2, 'maxItems': 6}, 'Namen oder Entwürfe', pflicht: true),
+    'at': _bei,
+    'from': _von,
+    'to': _bis,
+    'points': _punkte,
+    'reference_band': _bezug,
+    'image': _bild,
+  }, true),
+  'variants': ('Viele Varianten auf einmal rechnen (bis 1.000.000): Werte rastern oder zufällig streuen und/oder Treiber durchprobieren, nach Regeln filtern und sortieren.', {
+    'design': P(_entwurfSchema, 'Ausgangsentwurf', pflicht: true),
+    'grid': P({'type': 'object'}, 'Pfad -> Liste oder {"from","to","step"}, z. B. {"br.vb": [60, 80], "br.fb": {"from": 35, "to": 55, "step": 5}}'),
+    'drivers': P(_texte, 'Diese Treiber durchprobieren, auch wenn sie abgeschaltet sind'),
+    'inch': P(_zahl, 'Alle rechenbaren Treiber dieser Größe in Zoll'),
+    'manufacturer': P(_text, 'Alle rechenbaren Treiber dieses Herstellers (mit inch kombinierbar)'),
+    'use': P(_bereich, 'Alle rechenbaren Treiber für HiFi, PA, Car-HiFi oder Instrumente (mit inch und manufacturer kombinierbar), all = auch abgeschaltete. Standard: was in driver_selection an ist'),
+    'driver_rules': P(_texte, 'Treiberfilter wie "aes_w>=500"'),
+    'rules': P(_texte, 'Ergebnisregeln wie "max_spl_db>=115". Felder: f3_hz, f6_hz, f10_hz, reference_level_db, ripple_db, max_spl_db, z_min_ohm, fb_hz, air_volume_l, v_max_ms (m/s)'),
+    'sort': P(_text, 'Kennzahl, kleinster Wert vorn; mit "-" davor größter vorn', standard: 'f3_hz'),
+    'limit': P(_ganz, 'So viele beste zeigen', standard: 10),
+    'xmax': P({
+      'type': 'string',
+      'enum': ['catalog', 'comparison'],
+    }, 'Xmax-Definition: Angabe des Herstellers (catalog) oder Vergleichswert (comparison). Standard: comparison bei mehreren Treibern, sonst catalog'),
+    'random': P(_ganz, 'Statt aller Rasterkombinationen so viele Zufallsvarianten zwischen kleinstem und größtem Rasterwert rechnen. Gut bei vielen Größen gleichzeitig. 0 = aus', standard: 0),
+    'seed': P(_ganz, 'Startwert des Zufalls, gleicher Wert ergibt gleiche Varianten', standard: 1),
+    'from': _von,
+    'to': _bis,
+    'points': _punkte,
+    'reference_band': _bezug,
+    'save': P(_ja, 'Alle Varianten als CSV ablegen', standard: true),
+  }, true),
+  'import_hornresp': ('Hornresp-Exportdatei (.txt) als Entwurf übernehmen.', {
+    'file': P(_text, 'Pfad zur Datei', pflicht: true),
+    'name': _entwurfsname,
+    'rear_chamber': P({
+      'type': 'string',
+      'enum': ['volume', 'pipe'],
+    }, 'Rückkammer als reines Volumen (volume, Hornresp masked) oder Rohr der Länge Lrc (pipe, unmasked)', standard: 'volume'),
+    'amplifier': P(_ja, 'Auch Pamp und Iamp übernehmen und die Wärme wie Hornresp über die Wirkleistung begrenzen', standard: false),
+    'save': _speichern,
+    'overwrite': _ersetzen,
+  }, true),
+  'export': ('Kurven als csv, frd (Pegel) oder zma (Impedanz) oder den Entwurf für die App (app) schreiben.', {
+    'design': _entwurf,
+    'format': P({
+      'type': 'string',
+      'enum': ['csv', 'frd', 'zma', 'app'],
+    }, 'Dateiformat', pflicht: true),
+    'from': P(_zahl, 'Untere Frequenz in Hz', standard: 10.0),
+    'to': P(_zahl, 'Obere Frequenz in Hz', standard: 2000.0),
+    'points': P(_ganz, 'Anzahl Frequenzen', standard: 400),
+  }, true),
+  'load_project': ('Entwurf aus der gemeinsamen Projektdatei einer Box laden: den eingetragenen 1D-Entwurf, sonst aus Treiber, Nettovolumen und Port gebildet. Zeigt Herkunft, Ziele und Abweichungen.', {
+    'project': _projekt,
+    'name': P(_text, 'Name des Entwurfs, Standard: Name im Projekt'),
+    'from_dimensions': P(_ja, 'Den eingetragenen 1D-Entwurf übergehen und neu aus den Kastenmaßen bilden', standard: false),
+    'save': _speichern,
+    'overwrite': _ersetzen,
+  }, true),
+  'save_to_project': ('Entwurf mit Kennzahlen, CSV, FRD und ZMA in die Projektdatei eintragen. Ohne write nur Vorschau: zeigt jede Änderung und schreibt nichts. Immer erst die Vorschau zeigen.', {
+    'project': _projekt,
+    'design': _entwurf,
+    'result': P(_text, 'Name des Ergebnisses im Projekt, Standard: Name des Entwurfs'),
+    'apply_dimensions': P(_ja, 'Auch die Portlänge des Entwurfs in die Kastenmaße schreiben', standard: false),
+    'write': P(_ja, 'Wirklich eintragen', standard: false),
+    'overwrite': P(_ja, 'Vorhandenes 1D-Ergebnis gleichen Namens ersetzen', standard: false),
+    'reference_band': _bezug,
+  }, true),
+  'verify': ('Rechenkern gegen die Hornresp-Referenzfälle prüfen.', {}, false),
+  'design_format': ('Das Dateiformat der Entwürfe als JSON-Schema ausgeben.', {}, false),
+  'commands': ('Diese Befehle als maschinenlesbaren Vertrag ausgeben.', {}, false),
+  'analyze': ('Weitere Kurven eines Entwurfs: jede Öffnung einzeln, Wirkungsgrad, Leistung, Strom, Druck an der Membran, Impedanz am Hals, Bündelung, Klirr der Luft, Leistungskompression, Impuls, Nachschwingen.', {
+    'design': _entwurf,
+    'what': P({
+      'type': 'string',
+      'enum': ['curves', 'openings', 'heat', 'radiation', 'impulse', 'decay', 'profile'],
+    }, 'curves (Leistung, Strom, Wirkungsgrad, Druck, Hals), openings (jede Öffnung), heat (Leistungskompression), radiation (Bündelung, Klirr der Luft), impulse (Impuls), decay (Nachschwingen), profile (Fläche über dem Weg)', standard: 'curves'),
+    'from': _von,
+    'to': _bis,
+    'points': P(_ganz, 'Anzahl Frequenzen', standard: 60),
+    'fine': P(_ja, 'Wo Kurven biegen, von selbst feiner rechnen', standard: false),
   }, false),
-  'treiberauswahl': ("Einstellen, welche Treiber treiber_suchen und varianten nehmen. Gilt dauerhaft, auch fuer die Treiberseite der App. Ohne Angaben nur zeigen.", {
-    'bereich': P({"type": "string", "enum": ["hifi", "pa", "car", "instrumente", "alle"]}, "Nur diesen Bereich nehmen, alle = jeden"),
-    'aus': P({"type": "array", "items": {"type": "string"}}, "Abschalten: hifi, pa, car, instrumente, Hersteller oder einzelne Treiber. Ein Treiber mit mehreren Bereichen bleibt dabei, solange einer an ist"),
-    'an': P({"type": "array", "items": {"type": "string"}}, "Einschalten: hifi, pa, car, instrumente, Hersteller oder einzelne Treiber. Ein einzelner Treiber geht vor Hersteller und Bereich"),
-    'zuruecksetzen': P({"type": "boolean"}, "Zuerst alles wieder einschalten", standard: false),
+  'suggest_dimensions': ('Entwurf mit Startwerten aus Lehrbuchformeln auf seinen Treiber auslegen (closed, br, tl, horn, od, th) und speichern.', {
+    'design': _entwurf,
+    'target': P(_zahl, 'Zielfrequenz in Hz, gebraucht von horn, od und th', standard: 40),
+    'name': _neuerName,
+    'overwrite': _ersetzen,
   }, true),
-  'treiber_zeigen': ("Einen Treiber mit Simulationswerten, Einbaumassen und Datenluecken zeigen.", {
-    'name': P({"type": "string"}, "Hersteller und Modell, z. B. \"B&C 12NDL88\"", pflicht: true),
-  }, false),
-  'entwurf_neu': ("Neuen Entwurf aus Typ, Treiber und Werten anlegen und speichern.", {
-    'typ': P({"type": "string", "enum": ["closed", "br", "bp", "tl", "horn", "od", "th", "pf", "ph", "pm", "ch", "bp6s", "bp6p", "bp8s", "bp8p", "bpa", "bpb", "bpc", "dbr", "abc"]}, "Gehaeusetyp", pflicht: true),
-    'treiber': P({"type": "string"}, "Treiber aus der Datenbank", pflicht: true),
-    'name': P({"type": "string"}, "Name des Entwurfs", pflicht: true),
-    'setze': P({"type": "object", "description": "Pfad -> Wert, z. B. {\"br.vb\": 80, \"br.fb\": 45}. Pfade zeigt \"typen\"."}, "Abweichungen vom Standard"),
-    'ueberschreiben': P({"type": "boolean"}, "Vorhandenen Entwurf gleichen Namens ersetzen", standard: false),
+  'scale_design': ('Gehäuse im Ganzen größer oder kleiner machen: Längen mal Faktor, Flächen mal Faktor hoch 2, Volumen mal Faktor hoch 3. Der Treiber bleibt.', {
+    'design': _entwurf,
+    'factor': P(_zahl, 'Faktor auf alle Längen, 0,1 bis 10', pflicht: true),
+    'name': _neuerName,
+    'overwrite': _ersetzen,
   }, true),
-  'entwurf_aendern': ("Entwurf aendern (Werte, Treiber) und unter neuem Namen speichern.", {
-    'entwurf': P({"anyOf": [{"type": "string", "description": "Name eines gespeicherten Entwurfs"}, {"type": "object", "description": "Entwurf als JSON"}]}, "Name oder Entwurf", pflicht: true),
-    'setze': P({"type": "object", "description": "Pfad -> Wert, z. B. {\"br.vb\": 80, \"br.fb\": 45}. Pfade zeigt \"typen\"."}, "Neue Werte"),
-    'treiber': P({"type": "string"}, "Anderer Treiber aus der Datenbank"),
-    'name': P({"type": "string"}, "Neuer Name"),
-    'ueberschreiben': P({"type": "boolean"}, "Vorhandenen Entwurf gleichen Namens ersetzen", standard: false),
-  }, true),
-  'entwuerfe': ("Gespeicherte Entwuerfe auflisten.", {
-  }, false),
-  'rechnen': ("Einen Entwurf rechnen: untere Grenze, Pegel, Maximalpegel, Impedanz, Hub, Hinweise. 1D-Simulation in Sekundenbruchteilen.", {
-    'entwurf': P({"anyOf": [{"type": "string", "description": "Name eines gespeicherten Entwurfs"}, {"type": "object", "description": "Entwurf als JSON"}]}, "Name oder Entwurf", pflicht: true),
-    'bei': P({"type": "array", "items": {"type": "number"}}, "Frequenzen in Hz fuer die Ergebnistabelle, Standard Terzen"),
-    'von': P({"type": "number"}, "Untere Frequenz in Hz", standard: 15.0),
-    'bis': P({"type": "number"}, "Obere Frequenz in Hz", standard: 400.0),
-    'punkte': P({"type": "integer"}, "Anzahl Frequenzen", standard: 170),
-    'bezug': P({"type": "array", "items": {"type": "number"}}, "Band in Hz, dessen Mittelwert Bezug fuer f3/f6/f10 ist. Standard 60 und 150 (Bass); fuer Tops hoeher legen"),
-    'kurven': P({"type": "boolean"}, "Alle Kurvenpunkte mit ausgeben", standard: false),
-    'bild': P({"type": "boolean"}, "Diagramm als PNG erzeugen", standard: false),
-    'speichern': P({"type": "boolean"}, "Lauf als Daten ablegen", standard: true),
-  }, true),
-  'vergleichen': ("2 bis 6 Entwuerfe nebeneinander rechnen.", {
-    'entwuerfe': P({"type": "array", "items": {"anyOf": [{"type": "string", "description": "Name eines gespeicherten Entwurfs"}, {"type": "object", "description": "Entwurf als JSON"}]}, "minItems": 2, "maxItems": 6}, "Namen oder Entwuerfe", pflicht: true),
-    'bei': P({"type": "array", "items": {"type": "number"}}, "Frequenzen in Hz fuer die Ergebnistabelle, Standard Terzen"),
-    'von': P({"type": "number"}, "Untere Frequenz in Hz", standard: 15.0),
-    'bis': P({"type": "number"}, "Obere Frequenz in Hz", standard: 400.0),
-    'punkte': P({"type": "integer"}, "Anzahl Frequenzen", standard: 170),
-    'bezug': P({"type": "array", "items": {"type": "number"}}, "Band in Hz, dessen Mittelwert Bezug fuer f3/f6/f10 ist. Standard 60 und 150 (Bass); fuer Tops hoeher legen"),
-    'bild': P({"type": "boolean"}, "Diagramm als PNG erzeugen", standard: false),
-  }, true),
-  'varianten': ("Viele Varianten auf einmal rechnen (bis 1.000.000 auf einmal): Werte rastern oder zufaellig streuen und/oder Treiber durchprobieren, nach Regeln filtern und sortieren.", {
-    'entwurf': P({"anyOf": [{"type": "string", "description": "Name eines gespeicherten Entwurfs"}, {"type": "object", "description": "Entwurf als JSON"}]}, "Ausgangsentwurf", pflicht: true),
-    'raster': P({"type": "object"}, "Pfad -> Liste oder {\"von\",\"bis\",\"schritt\"}, z. B. {\"br.vb\": [60, 80], \"br.fb\": {\"von\": 35, \"bis\": 55, \"schritt\": 5}}"),
-    'treiber': P({"type": "array", "items": {"type": "string"}}, "Diese Treiber durchprobieren, auch wenn sie abgeschaltet sind"),
-    'zoll': P({"type": "number"}, "Alle rechenbaren Treiber dieser Groesse"),
-    'hersteller': P({"type": "string"}, "Alle rechenbaren Treiber dieses Herstellers (mit zoll kombinierbar)"),
-    'bereich': P({"type": "string", "enum": ["hifi", "pa", "car", "instrumente", "alle"]}, "Alle rechenbaren Treiber fuer HiFi, PA, Car-HiFi oder Instrumente (mit zoll und hersteller kombinierbar), alle = auch abgeschaltete. Standard: was in treiberauswahl an ist"),
-    'treiberregeln': P({"type": "array", "items": {"type": "string"}}, "Treiberfilter wie \"aes_w>=500\""),
-    'regeln': P({"type": "array", "items": {"type": "string"}}, "Ergebnisregeln wie \"max_spl_db>=115\". Felder: f3_hz, f6_hz, f10_hz, bezugspegel_db, welligkeit_db, max_spl_db, z_min_ohm, fb_hz, luftvolumen_l, v_max_ms"),
-    'sortieren': P({"type": "string"}, "Kennzahl, kleinster Wert zuerst; mit \"-\" davor groesster zuerst", standard: "f3_hz"),
-    'anzahl': P({"type": "integer"}, "So viele beste zeigen", standard: 10),
-    'xmax': P({"type": "string", "enum": ["katalog", "vergleich"]}, "Xmax-Definition. Standard: vergleich bei mehreren Treibern, sonst katalog"),
-    'zufall': P({"type": "integer"}, "Statt aller Rasterkombinationen so viele Zufallsvarianten zwischen kleinstem und groesstem Rasterwert rechnen. Gut bei vielen Groessen gleichzeitig. 0 = aus", standard: 0),
-    'saat': P({"type": "integer"}, "Startwert des Zufalls, gleicher Wert ergibt gleiche Varianten", standard: 1),
-    'von': P({"type": "number"}, "Untere Frequenz in Hz", standard: 15.0),
-    'bis': P({"type": "number"}, "Obere Frequenz in Hz", standard: 400.0),
-    'punkte': P({"type": "integer"}, "Anzahl Frequenzen", standard: 170),
-    'bezug': P({"type": "array", "items": {"type": "number"}}, "Band in Hz, dessen Mittelwert Bezug fuer f3/f6/f10 ist. Standard 60 und 150 (Bass); fuer Tops hoeher legen"),
-    'speichern': P({"type": "boolean"}, "Alle Varianten als CSV ablegen", standard: true),
-  }, true),
-  'hornresp_lesen': ("Hornresp-Exportdatei (.txt) als Entwurf uebernehmen.", {
-    'datei': P({"type": "string"}, "Pfad zur Datei", pflicht: true),
-    'name': P({"type": "string"}, "Name des Entwurfs"),
-    'rueckkammer': P({"type": "string", "enum": ["volumen", "rohr"]}, "Rueckkammer als reines Volumen (Hornresp masked) oder Rohr der Laenge Lrc (unmasked)", standard: "volumen"),
-    'endstufe': P({"type": "boolean"}, "Auch Pamp und Iamp uebernehmen und die Waerme wie Hornresp ueber die Wirkleistung begrenzen", standard: false),
-    'speichern': P({"type": "boolean"}, "Entwurf speichern", standard: true),
-    'ueberschreiben': P({"type": "boolean"}, "Vorhandenen Entwurf gleichen Namens ersetzen", standard: false),
-  }, true),
-  'exportieren': ("Kurven als csv, frd (Pegel) oder zma (Impedanz) oder den Entwurf fuer die Horn-App schreiben.", {
-    'entwurf': P({"anyOf": [{"type": "string", "description": "Name eines gespeicherten Entwurfs"}, {"type": "object", "description": "Entwurf als JSON"}]}, "Name oder Entwurf", pflicht: true),
-    'format': P({"type": "string", "enum": ["csv", "frd", "zma", "app"]}, "Dateiformat", pflicht: true),
-    'von': P({"type": "number"}, "Untere Frequenz in Hz", standard: 10.0),
-    'bis': P({"type": "number"}, "Obere Frequenz in Hz", standard: 2000.0),
-    'punkte': P({"type": "integer"}, "Anzahl Frequenzen", standard: 400),
-  }, true),
-  'projekt_laden': ("Entwurf aus der gemeinsamen Projektdatei einer Box laden: den eingetragenen 1D-Entwurf, sonst aus Treiber, Nettovolumen und Port gebildet. Zeigt Herkunft, Ziele und Abweichungen.", {
-    'projekt': P({"type": "string"}, "Pfad zur Projektdatei (*.projekt.json)", pflicht: true),
-    'name': P({"type": "string"}, "Name des Entwurfs, Standard: Name im Projekt"),
-    'aus_massen': P({"type": "boolean"}, "Den eingetragenen 1D-Entwurf uebergehen und neu aus den Kastenmassen bilden", standard: false),
-    'speichern': P({"type": "boolean"}, "Entwurf speichern", standard: true),
-    'ueberschreiben': P({"type": "boolean"}, "Vorhandenen Entwurf gleichen Namens ersetzen", standard: false),
-  }, true),
-  'projekt_eintragen': ("Entwurf mit Kennzahlen, CSV, FRD und ZMA in die Projektdatei eintragen. Ohne schreiben nur Vorschau: zeigt jede Aenderung und schreibt nichts. Immer zuerst die Vorschau zeigen.", {
-    'projekt': P({"type": "string"}, "Pfad zur Projektdatei (*.projekt.json)", pflicht: true),
-    'entwurf': P({"anyOf": [{"type": "string", "description": "Name eines gespeicherten Entwurfs"}, {"type": "object", "description": "Entwurf als JSON"}]}, "Name oder Entwurf", pflicht: true),
-    'ergebnis': P({"type": "string"}, "Name des Ergebnisses im Projekt, Standard: Name des Entwurfs"),
-    'masse_uebernehmen': P({"type": "boolean"}, "Auch die Portlaenge des Entwurfs in die Kastenmasse schreiben", standard: false),
-    'schreiben': P({"type": "boolean"}, "Wirklich eintragen", standard: false),
-    'ueberschreiben': P({"type": "boolean"}, "Vorhandenes 1D-Ergebnis gleichen Namens ersetzen", standard: false),
-    'bezug': P({"type": "array", "items": {"type": "number"}}, "Band in Hz, dessen Mittelwert Bezug fuer f3/f6/f10 ist. Standard 60 und 150 (Bass); fuer Tops hoeher legen"),
-  }, true),
-  'pruefen': ("Rechenkern gegen die Hornresp-Referenzfaelle pruefen.", {
-  }, false),
-  'entwurfsformat': ("Das Dateiformat der Entwuerfe als JSON-Schema ausgeben.", {
-  }, false),
-  'befehle': ("Diese Befehle als maschinenlesbaren Vertrag ausgeben.", {
-  }, false),
-  'auswerten': ("Weitere Kurven eines Entwurfs: jede Oeffnung einzeln, Wirkungsgrad, Leistung, Strom, Druck an der Membran, Impedanz am Hals, Buendelung, Klirr der Luft, Leistungskompression, Impuls, Nachschwingen.", {
-    'entwurf': P({"anyOf": [{"type": "string", "description": "Name eines gespeicherten Entwurfs"}, {"type": "object", "description": "Entwurf als JSON"}]}, "Name oder Entwurf", pflicht: true),
-    'was': P({"type": "string", "enum": ["kurven", "oeffnungen", "waerme", "abstrahlung", "impuls", "nachschwingen", "verlauf"]}, "kurven (Leistung, Strom, Wirkungsgrad, Druck, Hals), oeffnungen, waerme (Leistungskompression), abstrahlung (Buendelung, Klirr der Luft), impuls, nachschwingen, verlauf (Flaeche ueber dem Weg)", standard: "kurven"),
-    'von': P({"type": "number"}, "Untere Frequenz in Hz", standard: 15.0),
-    'bis': P({"type": "number"}, "Obere Frequenz in Hz", standard: 400.0),
-    'punkte': P({"type": "integer"}, "Anzahl Frequenzen", standard: 60),
-    'fein': P({"type": "boolean"}, "Wo Kurven biegen, von selbst feiner rechnen", standard: false),
-  }, false),
-  'auslegen': ("Entwurf mit Startwerten aus Lehrbuchformeln auf seinen Treiber auslegen (closed, br, tl, horn, od, th) und speichern.", {
-    'entwurf': P({"anyOf": [{"type": "string", "description": "Name eines gespeicherten Entwurfs"}, {"type": "object", "description": "Entwurf als JSON"}]}, "Name oder Entwurf", pflicht: true),
-    'ziel': P({"type": "number"}, "Zielfrequenz in Hz, gebraucht von horn, od und th", standard: 40),
-    'name': P({"type": "string"}, "Neuer Name"),
-    'ueberschreiben': P({"type": "boolean"}, "Vorhandenen Entwurf gleichen Namens ersetzen", standard: false),
-  }, true),
-  'groesse_aendern': ("Gehaeuse im Ganzen groesser oder kleiner machen: Laengen mal Faktor, Flaechen mal Faktor hoch 2, Volumen mal Faktor hoch 3. Der Treiber bleibt.", {
-    'entwurf': P({"anyOf": [{"type": "string", "description": "Name eines gespeicherten Entwurfs"}, {"type": "object", "description": "Entwurf als JSON"}]}, "Name oder Entwurf", pflicht: true),
-    'faktor': P({"type": "number"}, "Faktor auf alle Laengen, 0,1 bis 10", pflicht: true),
-    'name': P({"type": "string"}, "Neuer Name"),
-    'ueberschreiben': P({"type": "boolean"}, "Vorhandenen Entwurf gleichen Namens ersetzen", standard: false),
-  }, true),
-  'hornresp_schreiben': ("Entwurf als Hornresp-Datei (.txt) schreiben. Hinweise nennen alles, was die Datei nicht enthaelt.", {
-    'entwurf': P({"anyOf": [{"type": "string", "description": "Name eines gespeicherten Entwurfs"}, {"type": "object", "description": "Entwurf als JSON"}]}, "Name oder Entwurf", pflicht: true),
-  }, true),
-  'akabak_schreiben': ("Entwurf als AKABAK-Skript (Version 2) schreiben. Hinweise nennen alles, was das Skript nicht enthaelt.", {
-    'entwurf': P({"anyOf": [{"type": "string", "description": "Name eines gespeicherten Entwurfs"}, {"type": "object", "description": "Entwurf als JSON"}]}, "Name oder Entwurf", pflicht: true),
-  }, true),
+  'export_hornresp': ('Entwurf als Hornresp-Datei (.txt) schreiben. Hinweise nennen alles, was die Datei nicht enthält.', {'design': _entwurf}, true),
+  'export_akabak': ('Entwurf als AKABAK-Skript (Version 2) schreiben. Hinweise nennen alles, was das Skript nicht enthält.', {'design': _entwurf}, true),
 };
 
 const anleitung = '''
-Der Open Horn Designer simuliert Lautsprechergehaeuse und Bass-Hoerner in 1D (geprueft gegen Hornresp).
-Ablauf: treiber_suchen -> entwurf_neu -> rechnen, dann entwurf_aendern oder varianten. Felder eines Typs zeigt typen.
-"Welcher 12er spielt in 80 Litern am tiefsten?": entwurf_neu (br, br.vb 80), dann varianten mit zoll 12 und raster br.fb; dazu eine Regel fuer
-max_spl_db, welligkeit_db oder v_max_ms, sonst gewinnt eine unbrauchbare Abstimmung.
-Soll es HiFi, PA, Car-HiFi oder ein Instrumentenverstaerker werden, bei treiber_suchen und varianten bereich angeben. Dauerhaft abschalten (Bereich, Hersteller, einzelne Treiber): treiberauswahl.
-Ergebnisse immer als SIMULIERT nennen, nie als gemessen; Treiberwerte sind Datenblattwerte. Hinweise im Ergebnis weitergeben.
-Projektdatei einer Box: projekt_laden, aendern, dann projekt_eintragen erst ohne schreiben und die Aenderungen zeigen.
-1D ist Vorauswahl: Abstrahlverhalten und gefaltete Hoerner im Detail braucht 3D.
-auslegen gibt Startwerte aus Formeln, auswerten zeigt weitere Kurven. Filter, Weiche und Raum stehen im Entwurf unter env (siehe entwurfsformat).''';
+Der Open Horn Designer simuliert Lautsprechergehäuse und Basshörner in 1D (geprüft gegen Hornresp).
+Ablauf: search_drivers -> new_design -> simulate, dann edit_design oder variants. Felder eines Typs zeigt types.
+"Welcher 12-Zöller spielt in 80 Litern am tiefsten?": new_design (br, br.vb 80), dann variants mit inch 12 und grid br.fb; dazu eine Regel für max_spl_db, ripple_db oder v_max_ms, sonst gewinnt eine unbrauchbare Abstimmung.
+Soll es HiFi, PA, Car-HiFi oder ein Instrumentenverstärker werden, bei search_drivers und variants use angeben. Dauerhaft abschalten (Bereich, Hersteller, einzelne Treiber): driver_selection.
+Ergebnisse immer als SIMULIERT nennen, nie als gemessen; Treiberwerte sind Datenblattwerte. Hinweise im Ergebnis (notes) weitergeben.
+Projektdatei einer Box: load_project, ändern, dann save_to_project erst ohne write und die Änderungen zeigen.
+1D ist Vorauswahl: Abstrahlverhalten und gefaltete Hörner im Detail brauchen 3D.
+suggest_dimensions gibt Startwerte aus Formeln, analyze zeigt weitere Kurven. Filter, Weiche und Raum stehen im Entwurf unter env (siehe design_format).''';
+
+/// Alle "description" eines Schemas.
+Iterable<String> _beschreibungen(Object? x) sync* {
+  if (x is Map) {
+    if (x['description'] case final String s) yield s;
+    for (final v in x.values) yield* _beschreibungen(v);
+  } else if (x is List) {
+    for (final v in x) yield* _beschreibungen(v);
+  }
+}
+
+/// Alle Texte dieser Tabelle, die uebersetzt werden.
+Set<String> befehlstexte() => {
+      art, anleitung, //
+      for (final (text, ps, _) in befehlstabelle.values) ...[text, for (final p in ps.values) ...[p.text, ..._beschreibungen(p.schema)]],
+    };

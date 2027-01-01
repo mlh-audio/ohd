@@ -4,7 +4,7 @@
 
 The program `ohd` calculates without the app: in the terminal, in scripts, or as a tool for AI assistants such as Claude. It uses the same engine as the app. All results are **calculated (1D), not measured**.
 
-Commands, options and messages are in German for now. This page explains them in English.
+Commands, options and the field names in the output are English everywhere, so scripts work in every language. Help, notes and error messages are English too, or German with `--lang de`. To switch permanently, set the environment variable `OHD_LANG` to `de`.
 
 ## Installing
 
@@ -23,49 +23,49 @@ In the examples the program is called `ohd`. If it is not in your search path, w
 **Find drivers:** 18 inch, at least 1200 W AES, at least 12 mm Xmax.
 
 ```sh
-ohd treiber-suchen --zoll 18 --regeln "aes_w>=1200" "xmax_mm>=12"
+ohd search-drivers --inch 18 --rules "aes_w>=1200" "xmax_mm>=12"
 ```
 
-**Create and calculate a box:** bass reflex, 180 litres, tuned to 35 Hz. `--bild` also draws the curves as PNG.
+**Create and calculate a box:** bass reflex, 180 litres, tuned to 35 Hz. `--image` also draws the curves as PNG.
 
 ```sh
-ohd entwurf-neu br "B&C 18DS115" sub18 --setze br.vb=180 --setze br.fb=35
-ohd rechnen sub18 --bild
+ohd new-design br "B&C 18DS115" sub18 --set br.vb=180 --set br.fb=35
+ohd simulate sub18 --image
 ```
 
 **Try a million variants:** random values for volume, port diameter and tuning. Only boxes with at most 3 dB ripple and 20 m/s port velocity remain, the deepest first.
 
 ```sh
-ohd varianten sub18 --raster br.vb=100,250 --raster br.d=10,30 --raster br.fb=25,50 --zufall 1000000 --regeln "welligkeit_db<=3" "v_max_ms<=20" --anzahl 5 --no-speichern
+ohd variants sub18 --grid br.vb=100,250 --grid br.d=10,30 --grid br.fb=25,50 --random 1000000 --rules "ripple_db<=3" "v_max_ms<=20" --limit 5 --no-save
 ```
 
-`--no-speichern` skips the CSV file with all variants. One million is the most per call. Combinations that cannot be built, such as a port that would have to be too long, are counted under `nicht_baubar`.
+`--no-save` skips the CSV file with all variants. One million is the most per call. Combinations that cannot be built, such as a port that would have to be too long, are counted under `not_buildable`.
 
 **Compare drivers:** every 18-inch driver in 7 volumes and 18 tunings, loudest first.
 
 ```sh
-ohd varianten sub18 --zoll 18 --raster br.vb=100:250:25 --raster br.fb=28:45:1 --regeln "welligkeit_db<=4" --sortieren=-max_spl_db
+ohd variants sub18 --inch 18 --grid br.vb=100:250:25 --grid br.fb=28:45:1 --rules "ripple_db<=4" --sort=-max_spl_db
 ```
 
-**Only hi-fi, PA, car audio or instruments:** `--bereich` (`hifi`, `pa`, `car`, `instrumente`) applies to this one search, `treiberauswahl` permanently and in the app too. You can turn off these uses, manufacturers and single drivers. A driver with more than one use stays in as long as one of them is on.
+**Only hi-fi, PA, car audio or instruments:** `--use` (`hifi`, `pa`, `car`, `instruments`) applies to this one search, `driver-selection` permanently and in the app too. You can turn off these uses, manufacturers and single drivers. A driver with more than one use stays in as long as one of them is on.
 
 ```sh
-ohd varianten sub18 --bereich hifi --zoll 12 --raster br.vb=40:120:10
-ohd treiberauswahl --bereich hifi --aus "Dayton Audio" --an "B&C 12NDL88ND"
-ohd treiberauswahl --aus car instrumente
-ohd treiberauswahl --zuruecksetzen
+ohd variants sub18 --use hifi --inch 12 --grid br.vb=40:120:10
+ohd driver-selection --use hifi --off "Dayton Audio" --on "B&C 12NDL88ND"
+ohd driver-selection --off car instruments
+ohd driver-selection --reset
 ```
 
-`treiberauswahl` without options shows the current state (`an` = on, `aus` = off). With `--bereich alle` a command also searches drivers that are turned off. Drivers you name with `--treiber` in `varianten` are always calculated.
+`driver-selection` without options shows the current state. With `--use all` a command also searches drivers that are turned off. Drivers you name with `--drivers` in `variants` are always calculated.
 
 **Export:** SPL for VituixCAD or REW, and a Hornresp file.
 
 ```sh
-ohd exportieren sub18 frd
-ohd hornresp-schreiben sub18
+ohd export sub18 frd
+ohd export-hornresp sub18
 ```
 
-Add `--json` to any command for output that scripts can read. `ohd COMMAND --help` lists all options. Your data is stored in the folder `OpenHornDesigner` in your home folder. The variable `OHD_DATEN` changes that.
+Add `--json` to any command for output that scripts can read. `ohd COMMAND --help` lists all options. Your data is stored in the folder `OpenHornDesigner` in your home folder. The variable `OHD_DATA` changes that.
 
 ## Setting it up in Claude
 
@@ -109,38 +109,40 @@ Other programs that support local MCP servers need the same two details: the pat
 
 | Command | What it does |
 |---|---|
-| `typen` | enclosure types with all fields, units and limits |
-| `treiber-suchen`, `treiber-zeigen` | search the driver database, show one driver |
-| `treiberauswahl` | turn uses (hi-fi, PA, car audio, instruments), manufacturers or single drivers on and off for searches |
-| `entwurf-neu`, `entwurf-aendern`, `entwuerfe` | create, change and list designs |
-| `rechnen` | calculate one design |
-| `vergleichen` | 2 to 6 designs side by side |
-| `varianten` | many variants at once, up to 1,000,000 |
-| `auslegen` | starting dimensions from textbook formulas |
-| `groesse-aendern` | make the whole box larger or smaller |
-| `auswerten` | more curves: efficiency, power, directivity, compression, impulse and others |
-| `exportieren` | CSV, FRD, ZMA or a design for the app |
-| `hornresp-lesen`, `hornresp-schreiben` | read and write Hornresp files |
-| `akabak-schreiben` | write an AKABAK script |
-| `projekt-laden`, `projekt-eintragen` | project file shared with further Open Speaker Tools, which are not published yet |
-| `pruefen` | check the engine against Hornresp, only inside the source code folder |
-| `entwurfsformat`, `befehle` | file format and command list for programs |
+| `types` | enclosure types with all fields, units and limits |
+| `search-drivers`, `show-driver` | search the driver database, show one driver |
+| `driver-selection` | turn uses (hi-fi, PA, car audio, instruments), manufacturers or single drivers on and off for searches |
+| `new-design`, `edit-design`, `list-designs` | create, change and list designs |
+| `simulate` | calculate one design |
+| `compare` | 2 to 6 designs side by side |
+| `variants` | many variants at once, up to 1,000,000 |
+| `suggest-dimensions` | starting dimensions from textbook formulas |
+| `scale-design` | make the whole box larger or smaller |
+| `analyze` | more curves: efficiency, power, directivity, compression, impulse and others |
+| `export` | CSV, FRD, ZMA or a design for the app |
+| `import-hornresp`, `export-hornresp` | read and write Hornresp files |
+| `export-akabak` | write an AKABAK script |
+| `load-project`, `save-to-project` | project file shared with further Open Speaker Tools, which are not published yet |
+| `verify` | check the engine against Hornresp, only inside the source code folder |
+| `design-format`, `commands` | file format and command list for programs |
 | `mcp` | start the MCP server |
 
 All except `mcp` are also available as MCP tools, with `_` instead of `-`.
 
-## Small dictionary
+## Words in options and output
 
-| German | English |
+| Word | Meaning |
 |---|---|
-| `raster` | grid: `a,b,c` or `from:to:step` |
-| `zufall` | number of random variants between the smallest and largest grid value |
-| `regeln` | rules a result must meet |
-| `sortieren` | sort by, with `-` in front for largest first |
-| `anzahl` | how many results to show |
+| `--grid` | `a,b,c` or `from:to:step` |
+| `--random` | number of random variants between the smallest and largest grid value |
+| `--rules` | rules a result must meet |
+| `--sort` | sort by this value, with `-` in front for largest first |
 | `f3_hz` | low end (−3 dB) |
-| `welligkeit_db` | ripple between 60 and 150 Hz |
+| `ripple_db` | ripple between 60 and 150 Hz |
 | `max_spl_db` | maximum SPL |
 | `v_max_ms` | highest air velocity in the port, m/s |
-| `luftvolumen_l` | air volume in litres |
-| `gerechnet`, `nicht_baubar`, `passen` | calculated, not buildable, meeting the rules |
+| `air_volume_l` | air volume in litres |
+| `calculated`, `not_buildable`, `matching` | variants calculated, not buildable, meeting the rules |
+| `limited_by` | what limits the maximum SPL: `excursion`, `heat` or `amplifier` |
+
+The fields inside a design, such as `br.vb` or `env.umax`, belong to the file format and never change. A few of them are short German words, for example `env.weg`. `ohd types --type br` explains each one.

@@ -122,7 +122,7 @@ double _z(Map<String, String> o, String k, [double sonst = 0]) {
     b = {'vb': vrc, 'np': int.parse(sp[2]), 'sp': _z(C, sp), 'mmp': _z(C, 'Mmp'), 'mz': _z(teil('PASSIVE'), 'Added Mass'), 'cmp': _z(C, 'Cmp') * 1e3, 'rmp': _z(C, 'Rmp')};
   } else if (cfg.startsWith('CH')) {
     if (ss.isEmpty || horn2 == null) throw Fehler(meldung('Compound Horn ohne vollstaendige Hoerner wird nicht gelesen'));
-    if (lrc != 0) throw Fehler(meldung('Compound Horn: Kammer hinten nur als reines Volumen (rueckkammer "volumen")'));
+    if (lrc != 0) throw Fehler(meldung('Compound Horn: Kammer hinten nur als reines Volumen (rear_chamber "volume")'));
     typ = 'ch';
     b = {'tap': cfg == 'CH1' ? 1 : 0, 'vtc': vtc, 'vrc': vrc, ...horn2, if (vtc > 0 && _z(C, 'Ap1') > 0) 'ap': _z(C, 'Ap1'), if (vtc > 0 && _z(C, 'Ap1') > 0) 'lp': _z(C, 'Lp')};
   } else if (ss.isEmpty) {
@@ -250,7 +250,7 @@ typedef _Abschnitt = (String, List<(String, Object)?>);
   var ali = 1, schalter = 1, typ = 1, idx = 0;
   var S = List.filled(4, 'S'), T = List.generate(4, (_) => [0.0, 0.0, 0.0]);
   void ganzeHz(double x) {
-    if ((x - x.roundToDouble()).abs() > .05) note('Hornresp nimmt Filterfrequenzen nur in ganzen Hertz.');
+    if ((x - x.roundToDouble()).abs() > .05) note(meldung('Hornresp nimmt Filterfrequenzen nur in ganzen Hertz.'));
   }
 
   if (an) {
@@ -258,7 +258,7 @@ typedef _Abschnitt = (String, List<(String, Object)?>);
     var drin = [for (final k in ['hp', 'lp']) if (zahl(F![k], 'f') > 0) k];
     if (drin.length == 2 && gruppe('hp') != gruppe('lp')) {
       drin = ['hp'];
-      note('Hornresp nimmt fuer Hoch- und Tiefpass nur dieselbe Filterart, der Tiefpass fehlt in der Datei.');
+      note(meldung('Hornresp nimmt fuer Hoch- und Tiefpass nur dieselbe Filterart, der Tiefpass fehlt in der Datei.'));
     }
     for (final k in drin) {
       final p = F![k] as Map, n = (p['n'] as num).toInt(), i = k == 'hp' ? 0 : 1, art = p['art'];
@@ -276,18 +276,18 @@ typedef _Abschnitt = (String, List<(String, Object)?>);
       }
     }
     final B = [for (final b in F!['eq'] as List) if (zahl(b, 'g') != 0) b as Map];
-    if (B.length > 6) note('Hornresp hat 6 Equalizer-Baender, die uebrigen fehlen.');
+    if (B.length > 6) note(meldung('Hornresp hat 6 Equalizer-Baender, die uebrigen fehlen.'));
     for (final b in B.take(6)) {
       eq.add([_kurz(zahl(b, 'f'), 0), _n2(zahl(b, 'q')), zahl(b, 'g').toStringAsFixed(1), _eqArt[b['art']]!]);
       ganzeHz(zahl(b, 'f'));
     }
-    if (zahl(F['lt'], 'an') > 0) note('Die Linkwitz-Transformation ist nicht enthalten.');
-    if (zahl(F, 'gain') != 0) note('Die Verstaerkung des Filters ist nicht enthalten.');
+    if (zahl(F['lt'], 'an') > 0) note(meldung('Die Linkwitz-Transformation ist nicht enthalten.'));
+    if (zahl(F, 'gain') != 0) note(meldung('Die Verstaerkung des Filters ist nicht enthalten.'));
     if (drin.isNotEmpty || eq.isNotEmpty) {
       typ = 2;
       idx = drin.isNotEmpty ? 0 : 1;
     }
-    if (P.isNotEmpty) note('Hornresp rechnet entweder mit aktiven Filtern oder mit der Weiche. Die Weiche fehlt in der Datei.');
+    if (P.isNotEmpty) note(meldung('Hornresp rechnet entweder mit aktiven Filtern oder mit der Weiche. Die Weiche fehlt in der Datei.'));
   } else if (P.isNotEmpty) {
     // vier Gruppen, abwechselnd in Reihe und parallel zur Box
     var i = -1;
@@ -302,10 +302,10 @@ typedef _Abschnitt = (String, List<(String, Object)?>);
     if (i <= 3) {
       typ = 3;
       idx = 2;
-      if (T.any((t) => t.any((v) => (v * 10 - (v * 10).roundToDouble()).abs() > 1e-6))) note('Hornresp nimmt die Werte der Weiche nur mit einer Nachkommastelle.');
+      if (T.any((t) => t.any((v) => (v * 10 - (v * 10).roundToDouble()).abs() > 1e-6))) note(meldung('Hornresp nimmt die Werte der Weiche nur mit einer Nachkommastelle.'));
     } else {
       S = List.filled(4, 'S');
-      note('Die Weiche ist nicht enthalten, Hornresp nimmt hoechstens vier Gruppen, abwechselnd in Reihe und parallel.');
+      note(meldung('Die Weiche ist nicht enthalten, Hornresp nimmt hoechstens vier Gruppen, abwechselnd in Reihe und parallel.'));
     }
   }
   while (eq.length < 6) eq.add(['0', '0.01', '0.0', -1]);

@@ -118,21 +118,21 @@ Die Zeit hängt von deinem Rechner ab und davon, wie viele Maße du veränderst.
 
 ```sh
 # 18-Zöller mit hoher Belastbarkeit und viel Hub finden
-ohd treiber-suchen --zoll 18 --regeln "aes_w>=1200" "xmax_mm>=12"
+ohd search-drivers --inch 18 --rules "aes_w>=1200" "xmax_mm>=12"
 
 # Bassreflexbox mit 180 Litern und 35 Hz anlegen und rechnen
-ohd entwurf-neu br "B&C 18DS115" sub18 --setze br.vb=180 --setze br.fb=35
-ohd rechnen sub18 --bild
+ohd new-design br "B&C 18DS115" sub18 --set br.vb=180 --set br.fb=35
+ohd simulate sub18 --image
 
 # Jeden 18-Zöller in 7 Volumen und 18 Abstimmungen probieren, lauteste zuerst
-ohd varianten sub18 --zoll 18 --raster br.vb=100:250:25 --raster br.fb=28:45:1 --regeln "welligkeit_db<=4" --sortieren=-max_spl_db
+ohd variants sub18 --inch 18 --grid br.vb=100:250:25 --grid br.fb=28:45:1 --rules "ripple_db<=4" --sort=-max_spl_db
 ```
 
-Mit `--json` wird die Ausgabe für Skripte lesbar. Alles Weitere steht unter [Befehlszeile und KI](docs/de/automatisierung.md).
+Befehle und Angaben sind englisch, Hilfe und Meldungen gibt es mit `--lang de` auf Deutsch. Mit `--json` wird die Ausgabe für Skripte lesbar. Alles Weitere steht unter [Befehlszeile und KI](docs/de/automatisierung.md).
 
 ### Claude und andere KI-Assistenten
 
-`ohd` ist auch ein [MCP](https://modelcontextprotocol.io)-Server mit 21 Werkzeugen. Er läuft auf deinem Rechner und öffnet keinen Netzwerkanschluss. In Claude Code richtet ihn eine Zeile ein:
+`ohd` ist auch ein [MCP](https://modelcontextprotocol.io)-Server mit 22 Werkzeugen. Er läuft auf deinem Rechner und öffnet keinen Netzwerkanschluss. In Claude Code richtet ihn eine Zeile ein:
 
 ```sh
 claude mcp add ohd -- /pfad/zu/ohd mcp
