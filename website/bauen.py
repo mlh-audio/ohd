@@ -58,7 +58,7 @@ best:
 
 
 # --scope user: sonst gilt der Server nur in dem Ordner, in dem man den Befehl eingibt
-VERBINDEN = '<div class="befehle"><div><span>Claude Code, Mac</span><pre tabindex="0">claude mcp add --scope user ohd -- ~/ohd/ohd mcp</pre></div><div><span>Claude Code, Windows (PowerShell)</span><pre tabindex="0">claude mcp add --scope user ohd -- "$HOME\\ohd\\ohd.exe" mcp</pre></div></div>'
+VERBINDEN = '<div class="befehle"><div><span>Claude Code, Mac / Linux</span><pre tabindex="0">claude mcp add --scope user ohd -- ~/ohd/ohd mcp</pre></div><div><span>Claude Code, Windows (PowerShell)</span><pre tabindex="0">claude mcp add --scope user ohd -- "$HOME\\ohd\\ohd.exe" mcp</pre></div></div>'
 
 
 def bild(name, s, w, breite, hoehe, alt, zuerst=False):
@@ -113,14 +113,14 @@ for s, T in SPRACHEN.items():
     w = '../' * T['ordner'].count('/')
     zahl, hersteller = treiber(s)
     werte = {'repo': REPO, 'anleitung': T['anleitung'], 'automatik': T['automatik'], 'release': f'{REPO}/releases/tag/{marke}', 'version': marke.lstrip('v'), 'treiber': zahl, 'hersteller': hersteller}
-    werte |= {f'ohd_{x}': f'{REPO}/releases/download/{marke}/ohd-{x}.zip' if marke else f'{REPO}/releases' for x in ('mac', 'windows')}
+    werte |= {'ohd_' + x.split('.')[0]: f'{REPO}/releases/download/{marke}/ohd-{x}' if marke else f'{REPO}/releases' for x in ('mac.zip', 'windows.zip', 'linux.tar.gz')}
     f = lambda text: fuelle(text, werte)
     kopf = lambda k: f'<h2>{f(T[k][0])}</h2><p>{f(T[k][1])}</p>'
     spiel = f'<button class="spiel" type="button" hidden>{T["spiel"]}</button>'
     da = bool(marke)
     datei = lambda name: f'{REPO}/releases/download/{marke}/{name}'
     stern = f'<a class="knopf leer" href="{REPO}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>{T["stern"]}</a>'
-    laden = f'<a class="knopf" href="{datei("open-horn-designer.dmg")}">{T["mac"]}</a><a class="knopf" href="{datei("open-horn-designer-setup.exe")}">{T["windows"]}</a>' if da else f'<a class="knopf" href="{REPO}">{T["knopf_fehlt"]}</a>'
+    laden = f'<a class="knopf" href="{datei("open-horn-designer.dmg")}">{T["mac"]}</a><a class="knopf" href="{datei("open-horn-designer-setup.exe")}">{T["windows"]}</a><a class="knopf" href="{datei("open-horn-designer-x86_64.AppImage")}">{T["linux"]}</a>' if da else f'<a class="knopf" href="{REPO}">{T["knopf_fehlt"]}</a>'
     karten = lambda k, klein='': f(karussell(T[k], s, w, T, spiel, klein))
     schritte = ''.join(f'<li><b>{a}</b><p>{f(b)}</p></li>' for a, b in T['einrichten'][1])
     # Warnungen beim ersten Start, erst mit einem Download sinnvoll
@@ -130,7 +130,7 @@ for s, T in SPRACHEN.items():
     start = f'<section class="breit start" id="{anker}"><div class="text"><h2>{titel}</h2><p>{warum}</p></div><div class="wege">{weg(mac, meldung("warning-mac", 516, 608, alt[0]))}{weg(windows, meldung("warning-windows-1", 532, 498, alt[1]) + meldung("warning-windows-2", 532, 498, alt[2]))}</div></section>\n' if da else ''
     app = {
         '@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Open Horn Designer', 'url': ADRESSE + T['ordner'], 'description': T['text'],
-        'applicationCategory': 'DesignApplication', 'operatingSystem': 'macOS, Windows', 'inLanguage': list(SPRACHEN), 'isAccessibleForFree': True,
+        'applicationCategory': 'DesignApplication', 'operatingSystem': 'macOS, Windows, Linux', 'inLanguage': list(SPRACHEN), 'isAccessibleForFree': True,
         'license': REPO + '/blob/main/LICENSE', 'sameAs': REPO, 'image': ADRESSE + 'vorschau.png', 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'},
         **({'softwareVersion': werte['version'], 'downloadUrl': werte['release']} if da else {}),
     }

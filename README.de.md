@@ -10,16 +10,17 @@
 
 **Findet passende Treiber, optimiert die Maße und simuliert die Box, bevor du sie baust.**
 
-Basshörner, Tapped Horns, Paraflex und Subwoofer. Eine kostenlose Hornresp-Alternative für Mac und Windows.
+Basshörner, Tapped Horns, Paraflex und Subwoofer. Eine kostenlose Hornresp-Alternative für Mac, Windows und Linux.
 
 [English](README.md) | **Deutsch**
 
 [![Tests](https://github.com/mlh-audio/open-horn-designer/actions/workflows/bauen.yml/badge.svg?branch=main)](https://github.com/mlh-audio/open-horn-designer/actions/workflows/bauen.yml)
 [![Lizenz: GPL-3.0](https://img.shields.io/badge/Lizenz-GPL--3.0-5A93E0)](LICENSE)
-![Windows und Mac](https://img.shields.io/badge/f%C3%BCr-Windows%20%7C%20Mac-5A93E0)
+![Windows, Mac und Linux](https://img.shields.io/badge/f%C3%BCr-Windows%20%7C%20Mac%20%7C%20Linux-5A93E0)
 
 [![Für Mac laden](https://img.shields.io/badge/F%C3%BCr%20Mac%20laden-.dmg-5A93E0?style=for-the-badge)](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer.dmg)
 [![Für Windows laden](https://img.shields.io/badge/F%C3%BCr%20Windows%20laden-.exe-5A93E0?style=for-the-badge)](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer-setup.exe)
+[![Für Linux laden](https://img.shields.io/badge/F%C3%BCr%20Linux%20laden-.AppImage-5A93E0?style=for-the-badge)](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer-x86_64.AppImage)
 
 [Laden](#laden) · [Suche](#finde-die-passende-box) · [Frag eine KI](#frag-eine-ki) · [Funktionen](#was-die-app-sonst-noch-kann) · [Feedback](#feedback) · [Anleitung](docs/de/anleitung.md) · [Befehlszeile und KI](docs/de/automatisierung.md) · [Mitmachen](CONTRIBUTING.md#deutsch)
 
@@ -43,6 +44,7 @@ Basshörner, Tapped Horns, Paraflex und Subwoofer. Eine kostenlose Hornresp-Alte
 
 - **Mac (ab macOS 12, Intel und Apple-Chips):** [open-horn-designer.dmg](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer.dmg) laden, öffnen und die App in „Programme“ ziehen
 - **Windows (64 Bit):** [open-horn-designer-setup.exe](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer-setup.exe) laden, öffnen und dem Installationsprogramm folgen
+- **Linux (64-Bit-PC):** [open-horn-designer-x86_64.AppImage](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer-x86_64.AppImage) laden, mit Rechtsklick unter „Eigenschaften“ als Programm ausführbar machen (oder `chmod +x`) und öffnen. Eine Installation ist nicht nötig
 
 ### Beim ersten Start kommt eine Warnung
 
@@ -147,10 +149,10 @@ Der Server läuft auf deinem Rechner und öffnet keinen Netzwerkanschluss.
 
 ### So richtest du es ein
 
-1. **Laden:** [ohd-mac.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-mac.zip) oder [ohd-windows.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-windows.zip) auspacken und den Ordner `ohd` in deinen Benutzerordner ziehen. Auf dem Mac musst du das Programm einmal [erlauben](docs/de/automatisierung.md#installieren).
+1. **Laden:** [ohd-mac.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-mac.zip), [ohd-windows.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-windows.zip) oder [ohd-linux.tar.gz](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-linux.tar.gz) auspacken und den Ordner `ohd` in deinen Benutzerordner ziehen. Auf dem Mac musst du das Programm einmal [erlauben](docs/de/automatisierung.md#installieren).
 2. **Verbinden:** In Claude Code reicht ein Befehl im Terminal. Für Claude Desktop trägst du den Pfad einmal [in die Einstellungen ein](docs/de/automatisierung.md#in-claude-einrichten).
 
-   Mac:
+   Mac und Linux:
 
    ```sh
    claude mcp add --scope user ohd -- ~/ohd/ohd mcp
@@ -243,7 +245,7 @@ Name und Konstruktionen stammen von Matthew Morgan J. und der [High Order Quarte
 
 ## Du kommst von Hornresp?
 
-Hornresp ist ein Windows-Programm, eine Mac-Version gibt es nicht. Open Horn Designer ist eine unabhängige Alternative, die direkt auf macOS läuft, ohne Windows. Deine Exportdateien aus Hornresp kann die App öffnen und auch schreiben.
+Hornresp ist ein Windows-Programm, eine Mac-Version gibt es nicht. Open Horn Designer ist eine unabhängige Alternative, die direkt auf macOS und Linux läuft, ohne Windows. Deine Exportdateien aus Hornresp kann die App öffnen und auch schreiben.
 
 ## Wie genau ist das?
 
