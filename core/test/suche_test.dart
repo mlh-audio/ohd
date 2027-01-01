@@ -191,6 +191,16 @@ void main() {
     });
   }, timeout: const Timeout(Duration(minutes: 4)));
 
+  test('Treibersuche: die Vorauswahl uebersieht bei vielen Massen keinen guten Treiber', () async {
+    final db = Treiberdb(jsonDecode(File('../app/assets/daten/treiberdatenbank.json').readAsStringSync()));
+    final l = [for (final h in ['18 Sound', 'B&C', 'Faital', 'PRV Audio']) ...db.suche(zoll: 12, bereich: 'PA', hersteller: h)];
+    expect(l.length, greaterThan(2 * suchfinale));
+    final b = suchbasis(neu('x', 'ph', {...l.first.drv('vergleich'), 'n': 2, 'wiring': 'parallel'})), h = const Pflichtenheft(von: 37, bis: 100, volumen: 185, luft: 25, impedanz: null);
+    final t = (await sucheTreiber(b, [for (final t in l) t.drv('vergleich')], Suchziel.laut, h, rechne: rechne, kerne: kerne, anzahl: 12))!;
+    // Diese vier liegen vorn, wenn alle Treiber die volle Suche bekommen
+    expect([for (final x in t) l[x.treiber].d['Modell']], containsAll(['12W2000', '12RS1066', '12HP1060', '12XL1200']));
+  }, timeout: const Timeout(Duration(minutes: 4)));
+
   test('Treibersuche: unabhaengig von Kernen und Reihenfolge, kleine Treiber gewinnen in kleinen Boxen', () async {
     final liste = <Json>[drv, klein, {...drv, 'label': 'Schwach', 'bl': 14, 'xmax': 5, 'pe': 200}];
     Future<List<String>> namen(List<Json> ts, int k, Suchziel z, Pflichtenheft g) async => [for (final t in (await sucheTreiber(basis('br'), ts, z, g, rechne: rechne, kerne: k))!) '${ts[t.treiber]['label']} ${t.fund.punkte}'];
