@@ -39,6 +39,10 @@ First preview.
 - Paraflex PH1 to PH4 checked against 28 additional Hornresp cases: SPL, impedance, excursion and phase agree within 0.001 dB (0.01 dB with damping material, where Hornresp exports two decimals). Rear segments can be conical, exponential or parabolic and can hold damping material. For PH2, Hornresp shows a different acoustic impedance curve
 - Read and write Hornresp files, export FRD, ZMA, CSV and AKABAK script
 
+**Updates**
+
+- The app tells you when a new version is available, with what is new and a download button. It asks GitHub at startup, sends no designs and can be turned off in the settings
+
 **Feedback**
 
 - “Feedback” button: report a bug or suggest an idea. Opens a filled-in GitHub form or an email with app version and operating system, nothing is sent by itself

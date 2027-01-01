@@ -10,15 +10,15 @@ import 'bausteine.dart';
 import 'dialoge.dart';
 import 'speicher.dart' show systemname;
 import 'sprache.dart';
+import 'update.dart' show projektort, version;
 import 'zustand.dart';
 
-/// Muss zu `version` in pubspec.yaml passen, ein Test vergleicht beides.
-const version = '0.1.0';
+export 'update.dart' show version;
 
 /// Oeffentliche Adresse des Projekts.
 const feedbackMail = 'openspeakertools@gmail.com';
 
-const _issues = 'https://github.com/mlh-audio/open-horn-designer/issues/new';
+const _issues = 'https://github.com/$projektort/issues/new';
 
 /// Windows und manche Mailprogramme nehmen keine laengeren Adressen an.
 const laengsteAdresse = 2000;
@@ -94,7 +94,7 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
 
   @override
   Widget build(BuildContext context) => Dialograhmen(tr('Feedback senden'),
-      text: tr('Die App verschickt nichts von selbst. Du siehst die Nachricht noch einmal und sendest sie dann selbst ab.'),
+      text: tr('Die App verschickt keine Nachricht von selbst. Du siehst die Nachricht noch einmal und sendest sie dann selbst ab.'),
       fehler: _fehler,
       kinder: [
         const SizedBox(height: 12),

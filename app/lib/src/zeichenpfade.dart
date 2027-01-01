@@ -16,6 +16,7 @@ const symbole = <String, String>{
   'ok': 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM0 0m8 12 3 3 5-6',
   'warn': 'M12 4 2.5 20h19zM12 10v4M12 17v.1',
   'open': 'M3 19V6h6l2 2h8v3M3 19 6 11h16l-3 8z',
+  'laden': 'M12 4v11M8 11l4 4 4-4M4 14v6h16v-6',
   'exp': 'M12 15V4M8 8l4-4 4 4M4 14v6h16v-6',
   'opt': 'M12 3v4M12 17v4M3 12h4M17 12h4M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z',
   'swap': 'M4 8h14l-4-4M20 16H6l4 4',

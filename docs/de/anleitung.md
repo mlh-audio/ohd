@@ -199,7 +199,13 @@ Zum Sichern exportierst du den Entwurf als `.json`. Die automatisch gespeicherte
 - Mac: `~/Library/Containers/org.openspeakertools.openHornDesigner`
 - Linux: `~/.local/share/org.openspeakertools.open_horn_designer`
 
-Die App braucht kein Internet und verschickt nichts von selbst.
+Die App braucht kein Internet. Deine Entwürfe bleiben auf deinem Rechner.
+
+## Neue Versionen
+
+Beim Start fragt die App bei GitHub nach der neuesten Version. Gibt es eine neue, steht oben rechts „Version … ist da“. Ein Klick zeigt die Neuerungen und den Knopf „Herunterladen“. Schließ die App vor dem Installieren, deine Entwürfe bleiben erhalten. Von selbst lädt und installiert die App nichts.
+
+GitHub sieht dabei wie bei jedem Seitenaufruf deine IP-Adresse, sonst schickt die App nichts mit. Abschalten: „Einstellungen“, „Beim Start nach einer neuen Version sehen“.
 
 ## Grenzen
 
