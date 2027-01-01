@@ -4,7 +4,7 @@
 
 Thank you for helping! English and German are both fine.
 
-- **Found a bug or have an idea?** Open an [issue](https://github.com/mlh-audio/open-horn-designer/issues/new/choose). If a result looks wrong, attach the exported design (`.json`).
+- **Found a bug or have an idea?** Click “Feedback” in the app or open an [issue](https://github.com/mlh-audio/open-horn-designer/issues/new/choose). If a result looks wrong, attach the exported design (`.json`).
 - **Add a driver:** no programming needed, see [Adding drivers](docs/en/drivers.md). Only values from public datasheets, always with the source.
 - **Add a language:** no programming needed, see [Adding a language](docs/en/languages.md).
 - **Measured a finished box?** Please share it in an issue. Comparisons with real measurements are what this project lacks most.
@@ -18,7 +18,7 @@ Contributions are published under the [GPL-3.0](LICENSE).
 
 Danke fürs Mithelfen! Deutsch und Englisch sind beide in Ordnung.
 
-- **Fehler gefunden oder eine Idee?** Schreib ein [Issue](https://github.com/mlh-audio/open-horn-designer/issues/new/choose). Sieht ein Ergebnis falsch aus, häng den exportierten Entwurf (`.json`) an.
+- **Fehler gefunden oder eine Idee?** Klick in der App auf „Feedback“ oder schreib ein [Issue](https://github.com/mlh-audio/open-horn-designer/issues/new/choose). Sieht ein Ergebnis falsch aus, häng den exportierten Entwurf (`.json`) an.
 - **Treiber ergänzen:** ohne Programmieren, siehe [Treiber ergänzen](docs/de/treiber.md). Nur Werte aus öffentlichen Datenblättern, immer mit Quelle.
 - **Sprache ergänzen:** ohne Programmieren, siehe [Sprache ergänzen](docs/de/sprachen.md).
 - **Eine fertige Box gemessen?** Teil sie gern in einem Issue. Vergleiche mit echten Messungen fehlen dem Projekt am meisten.

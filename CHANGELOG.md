@@ -6,6 +6,7 @@
 - Find a driver for a finished plan: “Keep dimensions” only swaps the driver, with limits for cutout and mounting depth. The amplifier limit is now power per driver, so 4-ohm and 8-ohm drivers compare fairly
 - New search behind “Optimize”: enter the operating range and your limits for volume, level, ripple, port air and impedance. The app finds up to five different proposals that meet every limit and can be built, says what limits them and what a relaxed limit would gain. If it is not possible, it names the change that makes it work. Also in `ohd` and the MCP server: command `optimize`
 - Six drivers from HOQS: F185C, N185C, N216C, N123, N124 and N62C. The database now has 1975 ready-to-use drivers from 33 manufacturers
+- “Feedback” button: report a bug or suggest an idea. Opens a filled-in GitHub form or an email with app version and operating system, nothing is sent by itself
 
 ## 0.1.0
 

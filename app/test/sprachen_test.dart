@@ -12,6 +12,7 @@ import 'package:open_horn_designer/src/bausteine.dart';
 import 'package:open_horn_designer/src/beschriftung.dart';
 import 'package:open_horn_designer/src/dialoge.dart';
 import 'package:open_horn_designer/src/eingaben.dart';
+import 'package:open_horn_designer/src/feedback.dart';
 import 'package:open_horn_designer/src/modell.dart';
 import 'package:open_horn_designer/src/optimieren.dart';
 import 'package:open_horn_designer/src/treibersuche.dart';
@@ -196,7 +197,7 @@ void main() {
     }
     final c = t.element(find.text('Open Horn Designer'));
     a.wechsleTyp('horn');
-    for (final d in [const NeuDialog(), const BauformDialog(), const UmbenennenDialog(), const OeffnenDialog(), const MessungDialog(), const ExportDialog(), const AuslegDialog(), const GroesseDialog(), const VerlaufDialog(), const KegelDialog(), const DreiDDialog(), const SchaltbildDialog(), const OptimierDialog(), const TreibersucheDialog(), EigenerTreiberDialog(db.first)]) {
+    for (final d in [const NeuDialog(), const BauformDialog(), const UmbenennenDialog(), const OeffnenDialog(), const MessungDialog(), const ExportDialog(), const AuslegDialog(), const GroesseDialog(), const VerlaufDialog(), const KegelDialog(), const DreiDDialog(), const SchaltbildDialog(), const OptimierDialog(), const TreibersucheDialog(), const FeedbackDialog(), EigenerTreiberDialog(db.first)]) {
       zeigeDialog(c, d);
       await t.pump();
       await t.pump(const Duration(milliseconds: 300));

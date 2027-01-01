@@ -15,12 +15,11 @@ import 'beschriftung.dart';
 import 'diagramm.dart';
 import 'dialoge.dart';
 import 'eingaben.dart';
+import 'feedback.dart';
 import 'modell.dart';
 import 'treibersuche.dart';
 import 'werkzeuge.dart';
 import 'zustand.dart';
-
-const version = '0.1';
 
 class Fenster extends StatelessWidget {
   const Fenster({super.key});
@@ -114,10 +113,10 @@ class _EntwurfsmenueState extends State<_Entwurfsmenue> {
 class _Seitenleiste extends StatelessWidget {
   final App a;
   const _Seitenleiste(this.a);
-  Widget _punkt(BuildContext c, String k, String symbol, String text) {
+  Widget _punkt(BuildContext c, String k, String symbol, String text, {VoidCallback? onTap}) {
     final s = schmal(c), an = a.seite == k, bild = Zeichen(symbol, farbe: an ? F.blau : F.t1), t = Text(text, overflow: TextOverflow.ellipsis, style: schrift(s ? 12 : 14, F.t1, FontWeight.w400, 1.3));
     return Taste(
-      onTap: () => k == 'drv' ? oeffneTreiberseite(a) : a.stelle(() => a.seite = k),
+      onTap: onTap ?? () => k == 'drv' ? oeffneTreiberseite(a) : a.stelle(() => a.seite = k),
       gewaehlt: an,
       bau: (_, ueber) => Container(
         height: s ? 58 : 38,
@@ -178,6 +177,8 @@ class _Seitenleiste extends StatelessWidget {
           ),
           const SizedBox(height: 8),
         ],
+        _punkt(context, 'feedback', 'feedback', tr('Feedback'), onTap: () => zeigeDialog(context, const FeedbackDialog())),
+        const SizedBox(height: 4),
         _punkt(context, 'set', 'set', tr('Einstellungen')),
       ]),
     );

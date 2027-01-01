@@ -19,6 +19,13 @@ Future<void> schreibeZustand(String text) async {
   await neu.rename(f.path);
 }
 
+/// Betriebssystem mit Version, fuer Rueckmeldungen.
+String systemname() {
+  final v = Platform.operatingSystemVersion.replaceAll('"', '').trim();
+  if (Platform.isMacOS) return v.replaceFirst('Version', 'macOS');
+  return Platform.isLinux ? v.split(' ').take(2).join(' ') : v;
+}
+
 /// Dieselbe Datei wie `ohd` und der MCP-Server.
 Future<Treiberauswahl> ladeAuswahl() async => ladeTreiberauswahl();
 Future<void> schreibeAuswahl(Treiberauswahl a) async => speichereTreiberauswahl(a);

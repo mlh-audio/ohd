@@ -155,7 +155,7 @@ To make a backup, export the design as `.json`. The automatically saved data is 
 - Windows: `%APPDATA%\Open Speaker Tools\Open Horn Designer`
 - Mac: `~/Library/Containers/org.openspeakertools.openHornDesigner`
 
-The app needs no internet and sends nothing.
+The app needs no internet and sends nothing by itself.
 
 ## Limits
 
@@ -165,4 +165,11 @@ The app needs no internet and sends nothing.
 - The AKABAK script has not yet been opened in AKABAK itself.
 - “Settings” in the app lists what has and has not been checked against Hornresp.
 
-Found a bug? Open an [issue](https://github.com/mlh-audio/open-horn-designer/issues) with the exported design and your system.
+## Feedback
+
+Found a bug or have an idea? Click “Feedback” at the bottom left, write your message and choose a way:
+
+- **On GitHub:** your browser opens with a filled-in form. GitHub is public and needs a free account.
+- **By email:** your email program opens with a message to openspeakertools@gmail.com.
+
+App version and operating system are already filled in. Nothing is sent until you send it yourself. If a result looks wrong, please attach the exported design (`.json`, as a ZIP).
