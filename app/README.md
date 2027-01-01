@@ -1,6 +1,6 @@
 # Open Horn Designer, the app
 
-User interface for Mac and Windows (Flutter). All calculations happen in the Dart engine in `../core`, the app contains no acoustics of its own. File names and comments in the source code are German.
+User interface for Mac, Windows and Linux (Flutter). All calculations happen in the Dart engine in `../core`, the app contains no acoustics of its own. File names and comments in the source code are German.
 
 ## Running and building
 
@@ -9,7 +9,7 @@ User interface for Mac and Windows (Flutter). All calculations happen in the Dar
     flutter build macos --release   # only on a Mac (needs Xcode)
     flutter build windows --release # only on Windows (needs Visual Studio with C++)
 
-The Windows installer is built from `windows/setup.iss` (Inno Setup 6), the Mac disk image in `.github/workflows/bauen.yml`.
+The Windows installer is built from `windows/setup.iss` (Inno Setup 6), the Mac disk image in `.github/workflows/bauen.yml`, the Linux AppImage with `linux/paket/appimage.sh`.
 
 Developed with Flutter 3.50.4 (Dart 3.14.4). The folder `core` must be next to `app`.
 

@@ -8,7 +8,7 @@ Commands, options and the field names in the output are English everywhere, so s
 
 ## Installing
 
-Download `ohd-windows.zip` or `ohd-mac.zip` from the [Releases](https://github.com/mlh-audio/open-horn-designer/releases) page and unpack it. Keep `treiberdatenbank.json`, the driver database, next to the program.
+Download `ohd-windows.zip`, `ohd-mac.zip` or `ohd-linux.tar.gz` from the [Releases](https://github.com/mlh-audio/open-horn-designer/releases) page and unpack it. Keep `treiberdatenbank.json`, the driver database, next to the program.
 
 The Mac package of `ohd` is built for Intel. On a Mac with an Apple chip it needs Rosetta 2 from Apple. If the terminal says “Bad CPU type in executable”, it is still missing: `softwareupdate --install-rosetta` sets it up. If you build `ohd` yourself, it runs without Rosetta. The app runs directly on both kinds of Mac.
 
@@ -16,7 +16,7 @@ Windows and macOS warn at the first start, just like with the app. The [manual](
 
 You can also build it yourself, see [core/README.md](../../core/README.md).
 
-In the examples the program is called `ohd`. If it is not in your search path, write `./ohd` (Mac) or `.\ohd.exe` (Windows) inside its folder. On Windows, enter each command on one line.
+In the examples the program is called `ohd`. If it is not in your search path, write `./ohd` (Mac, Linux) or `.\ohd.exe` (Windows) inside its folder. On Windows, enter each command on one line.
 
 ## Examples
 
