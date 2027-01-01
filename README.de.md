@@ -132,7 +132,7 @@ Mit `--json` wird die Ausgabe für Skripte lesbar. Alles Weitere steht unter [Be
 
 ### Claude und andere KI-Assistenten
 
-`ohd` ist auch ein [MCP](https://modelcontextprotocol.io)-Server mit 21 Werkzeugen. Er läuft auf deinem Rechner und öffnet keinen Netzwerkanschluss. In Claude Code richtet ihn eine Zeile ein:
+`ohd` ist auch ein [MCP](https://modelcontextprotocol.io)-Server mit 23 Werkzeugen. Er läuft auf deinem Rechner und öffnet keinen Netzwerkanschluss. In Claude Code richtet ihn eine Zeile ein:
 
 ```sh
 claude mcp add ohd -- /pfad/zu/ohd mcp
