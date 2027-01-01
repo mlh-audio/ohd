@@ -6,7 +6,7 @@ First preview.
 
 **Design**
 
-- App for Windows (installer) and Mac (disk image) in English and German, with 20 enclosure types
+- App for Windows (installer), Mac (disk image) and Linux (AppImage) in English and German, with 20 enclosure types
 - Chart and key figures stay in view while you change values. Each key figure shows its previous value, or the value of the held design
 - Second chart below the first, for example SPL and excursion, with a shared pointer
 - Guide lines in the charts for excursion (Xmax), air velocity (17 m/s for PA, 10 m/s for hi-fi) and group delay (1/f, hearing threshold from 500 Hz)
@@ -23,6 +23,7 @@ First preview.
 **Drivers**
 
 - Database with 1975 ready-to-use drivers from 33 manufacturers: Accuton, B&C, Beyma, BMS, Celestion, Dayton Audio, Eminence, FaitalPRO, Fane, Fostex, Gradient, HOQS, Lavoce, Mark Audio, Mivoc, Monacor, Morel, Oberton, Omnes Audio, Peerless, Precision Devices, PRV Audio, Purifi, RCF, SB Acoustics, SB Audience, Scan-Speak, SEAS, Sica, Tang Band, Visaton, Wavecor and 18 Sound
+- Mounting dimensions from datasheets and drawings on the “Drivers” page and in `show-driver`: overall size, bolt circle, screw holes, cutout, basket, depth, flange, magnet, displacement and weight. Overall size, bolt circle, cutout or basket, and depth are all known for 1686 drivers
 - Every driver is marked with what its manufacturer offers it for: hi-fi, PA, car audio or instruments, some with more than one. The “Drivers” page can show just one of them, and turns uses, whole manufacturers or single drivers on and off for the automatic search
 - Favorites: mark drivers with a star, including your own. Show only favorites, swap to one right from the design, or search only among them
 - Compare drivers: try up to six more drivers in your enclosure, as curves in the chart and side by side in a table

@@ -176,7 +176,9 @@ Json _treiberauswahl(Map a) {
 }
 
 const _einbauwoerter = {
-  'korb_mm': 'frame_mm', 'lochkreis_mm': 'bolt_circle_mm', 'loecher': 'holes', 'ausschnitt_mm': 'cutout_mm', 'tiefe_mm': 'depth_mm', 'flansch_mm': 'flange_mm', //
+  'korb_mm': 'frame_mm', 'breite_mm': 'width_mm', 'hoehe_mm': 'height_mm', 'lochkreis_mm': 'bolt_circle_mm', 'lochbild_mm': 'hole_pattern_mm', 'loecher': 'holes', //
+  'lochgroesse_mm': 'hole_mm', 'langloch_mm': 'slot_mm', 'senkung_mm': 'countersink_mm', 'schrauben': 'screws', 'ausschnitt_mm': 'cutout_mm', 'ausschnitt_hinten_mm': 'cutout_rear_mm',
+  'korb_hinten_mm': 'basket_mm', 'einbautiefe_mm': 'mounting_depth_mm', 'tiefe_mm': 'overall_depth_mm', 'flansch_mm': 'flange_mm', 'magnet_mm': 'magnet_mm', 'magnethoehe_mm': 'magnet_height_mm',
   'eigenvolumen_l': 'displacement_l', 'gewicht_kg': 'weight_kg', 'herkunft': 'dimensions_from', 'quelle': 'source',
 };
 
@@ -617,7 +619,7 @@ Future<Json> ausfuehren(String name, Map? angaben) async {
     case 'favorite_drivers':
       return _favoriten(a);
     case 'show_driver':
-      final t = _finde(a['name']), r = <String, dynamic>{..._kurz(t), if (!t.eigen) 'in_search': t.inSuche(ladeTreiberauswahl()), 'favorite': ladeFavoriten().hat(t.schluessel), 'mounting': {for (final e in t.einbau().entries) _einbauwoerter[e.key]!: e.value}, 'source': t.eigen ? meldung('eigene Angaben') : meldung('Datenblatt')};
+      final t = _finde(a['name']), r = <String, dynamic>{..._kurz(t), if (!t.eigen) 'in_search': t.inSuche(ladeTreiberauswahl()), 'favorite': ladeFavoriten().hat(t.schluessel), 'mounting': {for (final e in t.einbau().entries) if (e.value != null) _einbauwoerter[e.key]!: e.value}, 'source': t.eigen ? meldung('eigene Angaben') : meldung('Datenblatt')};
       try {
         r['drv'] = t.drv();
       } on Fehler catch (e) {

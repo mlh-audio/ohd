@@ -194,9 +194,11 @@ final class TreiberEintrag {
   double w(String k) => zahl(drv, k);
 
   /// Einbaumasse in mm, null = steht nicht im Datenblatt.
-  num? get ausschnitt => _mass('ausschnitt_mm');
-  num? get tiefe => _mass('tiefe_mm');
-  num? _mass(String k) => switch (_blatt?.einbau()[k]) { final num x when x > 0 => x, _ => null };
+  num? get ausschnitt => _blatt?.oeffnung;
+  num? get tiefe => _blatt?.einbautiefe;
+
+  /// Alle Einbaumasse aus dem Datenblatt, nur was dort steht.
+  Map<String, dynamic> get einbau => {for (final e in (_blatt?.einbau() ?? const {}).entries) if (e.value != null) e.key: e.value};
 
   /// Werte fuer die Treibersuche: Xmax nach der gemeinsamen Regel, damit Hersteller vergleichbar sind.
   Json get suchwerte => _blatt?.drv('vergleich') ?? drv;

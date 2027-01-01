@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Open Horn Designer
+GenericName=Loudspeaker simulation
+GenericName[de]=Lautsprecher-Simulation
+Comment=Design bass horns and speaker enclosures
+Comment[de]=Basshörner und Lautsprechergehäuse entwerfen
+Exec=open_horn_designer
+Icon=org.openspeakertools.open_horn_designer
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=speaker;horn;subwoofer;Hornresp;Lautsprecher;
+StartupWMClass=org.openspeakertools.open_horn_designer

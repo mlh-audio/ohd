@@ -5,11 +5,12 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horn_kern/horn_kern.dart' show Datenblatt;
 
-const texte = {'Hersteller', 'Modell', 'Bereich', 'Unterart', 'Quelle'};
+const texte = {'Hersteller', 'Modell', 'Bereich', 'Unterart', 'Quelle', 'Herkunft der Maße', 'Lochbild (mm)', 'Schrauben'};
 const zahlen = {
   'Größe (Zoll)', 'Nennimpedanz (Ohm)', 'Empfindlichkeit (dB)', 'AES-Leistung (W)', 'Program-Leistung (W)', 'Frequenz von (Hz)', 'Frequenz bis (Hz)', 'Re (Ohm)', 'Le (mH)', 'Bl (Tm)', //
   'Sd (cm²)', 'Mms (g)', 'Mmd (g)', 'Cms (mm/N)', 'Cms gerechnet (mm/N)', 'Rms (kg/s)', 'Rms gerechnet (kg/s)', 'fs (Hz)', 'Qts', 'Qes', 'Qms', 'Vas (Liter)', 'Xmax (mm)', 'Xmax zum Vergleichen (mm)',
   'Schwingspule (mm)', 'Außenmaß (mm)', 'Lochkreis (mm)', 'Ausschnitt (mm)', 'Gesamttiefe (mm)', 'Flanschdicke (mm)', 'Eigenvolumen (Liter)', 'Gewicht (kg)',
+  'Breite (mm)', 'Höhe (mm)', 'Löcher', 'Lochgröße (mm)', 'Langloch (mm)', 'Senkung (mm)', 'Ausschnitt hinten (mm)', 'Korbdurchmesser (mm)', 'Einbautiefe (mm)', 'Magnetdurchmesser (mm)', 'Magnethöhe (mm)',
 };
 
 void main() {
@@ -26,6 +27,16 @@ void main() {
         if (zahlen.contains(k)) expect(v, isA<num>(), reason: '$wer: $k muss eine Zahl sein');
         if (texte.contains(k)) expect('$v'.length, lessThan(120), reason: '$wer: $k ist zu lang, Katalogtexte gehoeren nicht hierher');
       }
+      double? m(String k) => (t['$k (mm)'] as num?)?.toDouble();
+      void kleiner(String a, String b, [double luft = 0]) {
+        if (m(a) != null && m(b) != null) expect(m(a), lessThanOrEqualTo(m(b)! + luft), reason: '$wer: $a passt nicht zu $b');
+      }
+
+      kleiner('Einbautiefe', 'Gesamttiefe', .5);
+      kleiner('Ausschnitt', 'Außenmaß');
+      kleiner('Korbdurchmesser', 'Außenmaß');
+      kleiner('Lochgröße', 'Langloch');
+      kleiner('Lochgröße', 'Senkung');
       expect(gesehen.add(wer), isTrue, reason: '$wer steht doppelt in der Datenbank');
     }
   });

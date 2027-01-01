@@ -32,6 +32,14 @@ Ist die „Intelligente App-Steuerung“ von Windows 11 eingeschaltet, kann Wind
 4. Systemeinstellungen öffnen, „Datenschutz & Sicherheit“ wählen, nach unten scrollen und „Dennoch öffnen“ klicken.
 5. Noch einmal bestätigen. Danach startet die App normal. Nach einem Update kann die Warnung wiederkommen, auch unter Windows.
 
+### Linux (64 Bit, x86)
+
+1. `open-horn-designer-x86_64.AppImage` laden. Das ist eine einzelne Datei, installiert wird nichts.
+2. Ausführen erlauben: Rechtsklick, „Eigenschaften“ und dort „Als Programm ausführbar“ einschalten (heißt je nach Oberfläche etwas anders). Oder im Terminal: `chmod +x open-horn-designer-x86_64.AppImage`.
+3. Doppelklicken.
+
+Nötig ist ein System ab 2022, zum Beispiel Ubuntu 22.04, Debian 12 oder ein aktuelles Fedora oder Arch, und GTK 3, das die üblichen Oberflächen schon mitbringen. Passiert nichts, starte die Datei im Terminal, dann siehst du die Meldung. Geht es darin um FUSE, hänge `--appimage-extract-and-run` an.
+
 ## Sprache
 
 Die App startet in der Sprache deines Systems, wenn es sie gibt, sonst auf Englisch. Umstellen kannst du sie unter „Einstellungen“ bei „Sprache“. Namen deiner Entwürfe und der bisherige Verlauf bleiben, wie sie sind.
@@ -180,7 +188,7 @@ Du hast einen Plan oder eine Hornresp-Datei und suchst dafür einen Treiber:
 3. „Ausschnitt höchstens“ und „Einbautiefe höchstens“ eintragen, damit der Treiber hineinpasst. Fehlt ein Maß im Datenblatt, bleibt der Treiber in der Liste und zeigt dort einen Strich. Prüfe es dann selbst.
 4. Suchen. Die Zeile „Jetzt“ zeigt zum Vergleich deinen jetzigen Treiber.
 
-Die App kennt nur die akustischen Maße. Lochkreis, Platz für den Magneten und Schrauben prüfst du am Plan.
+Lochkreis, Schraublöcher, Magnet und weitere Einbaumaße stehen auf der Seite „Treiber“ beim einzelnen Treiber. Klick dort auf „Einbaumaße“. Was der Hersteller nicht nennt, fehlt dort oder heißt „nicht angegeben“. Ob sie zum Plan passen, prüfst du selbst. Nennt ein Hersteller keinen Ausschnitt oder einen kleineren als den Korb, zählt der Korb hinter dem Flansch. Nennt er nur die Gesamttiefe, zählt diese.
 
 ## Dateien
 
@@ -191,6 +199,7 @@ Zum Sichern exportierst du den Entwurf als `.json`. Die automatisch gespeicherte
 
 - Windows: `%APPDATA%\Open Speaker Tools\Open Horn Designer`
 - Mac: `~/Library/Containers/org.openspeakertools.openHornDesigner`
+- Linux: `~/.local/share/org.openspeakertools.open_horn_designer`
 
 Die App braucht kein Internet und verschickt nichts von selbst.
 

@@ -22,4 +22,29 @@
 
 Rechnen kann die App mit einem Treiber erst, wenn auch `Re`, `Bl`, `Sd`, `Mms` oder `Mmd`, `Cms`, `Rms`, `Xmax` und `AES-Leistung` da sind. Andere Einträge bleiben in der Datei, erscheinen aber nicht in der App. Fehlt `Cms` oder `Rms` im Datenblatt, darf der aus anderen Datenblattwerten berechnete Wert unter `Cms gerechnet (mm/N)` oder `Rms gerechnet (kg/s)` stehen.
 
+## Einbaumaße
+
+Alle freiwillig, in mm. Die Spalten heißen zum Beispiel `Lochkreis (mm)`. Dazu kommen `Eigenvolumen (Liter)` und `Gewicht (kg)`.
+
+| Spalte | Bedeutung |
+|---|---|
+| `Außenmaß` | größtes Maß des Flansches, das gedruckt ist, bei eckigen Körben oft die Seite |
+| `Breite`, `Höhe` | bei eckigen oder abgeflachten Körben |
+| `Lochkreis` | Durchmesser durch die Lochmitten, bei Langlöchern die Mitte |
+| `Lochbild` | Lochabstand als Text, zum Beispiel `"75 x 75"`, wenn es keinen Kreis gibt |
+| `Löcher` | Zahl der Schraublöcher, ohne „(mm)“ |
+| `Lochgröße` | Durchmesser, bei Langlöchern die Breite |
+| `Langloch` | Länge des Langlochs |
+| `Senkung` | Durchmesser der Senkung |
+| `Schrauben` | empfohlene Schraube als Text, zum Beispiel `"M8"`, ohne „(mm)“ |
+| `Ausschnitt` | vom Hersteller empfohlenes Loch im Brett |
+| `Ausschnitt hinten` | dasselbe für den Einbau von hinten |
+| `Korbdurchmesser` | Korb hinter dem Flansch, muss durch den Ausschnitt passen |
+| `Einbautiefe` | Tiefe ab Flanschrückseite |
+| `Gesamttiefe` | Tiefe mit Flansch |
+| `Flanschdicke` | Dicke des Flansches, je nach Hersteller mit Dichtung |
+| `Magnetdurchmesser`, `Magnethöhe` | dickste Stelle hinten am Antrieb (Magnet, Abdeckung oder Korb) und seine Höhe |
+
+Stammen die Maße aus einer anderen Stelle als die übrigen Werte, steht das in `Herkunft der Maße`. Die Suche nimmt den Korbdurchmesser, wenn der Ausschnitt fehlt oder laut Hersteller kleiner als der Korb ist, und für die Einbautiefe ersatzweise die Gesamttiefe.
+
 Prüfen: `cd app`, dann `flutter test test/treiberdatenbank_test.dart`.

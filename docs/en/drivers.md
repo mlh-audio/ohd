@@ -32,4 +32,29 @@ The other columns use the usual parameter names.
 
 The app can only calculate with a driver once `Re`, `Bl`, `Sd`, `Mms` or `Mmd`, `Cms`, `Rms`, `Xmax` and `AES-Leistung` are there too. Other entries stay in the file but do not appear in the app. If the datasheet lacks `Cms` or `Rms`, you may enter the value calculated from other datasheet values as `Cms gerechnet (mm/N)` or `Rms gerechnet (kg/s)`.
 
+## Mounting dimensions
+
+All optional, in mm. Columns are named like `Lochkreis (mm)`. `Eigenvolumen (Liter)` (driver displacement) and `Gewicht (kg)` (weight) go with them.
+
+| Column | Meaning |
+|---|---|
+| `Außenmaß` | largest printed flange size, for square frames often the side |
+| `Breite`, `Höhe` | for square or flattened frames |
+| `Lochkreis` | diameter through the hole centers, for slots the middle |
+| `Lochbild` | hole spacing as text, for example `"75 x 75"`, if there is no circle |
+| `Löcher` | number of screw holes, without “(mm)” |
+| `Lochgröße` | diameter, for slots the width |
+| `Langloch` | length of the slot |
+| `Senkung` | countersink diameter |
+| `Schrauben` | recommended screw as text, for example `"M8"`, without “(mm)” |
+| `Ausschnitt` | cutout recommended by the manufacturer |
+| `Ausschnitt hinten` | the same for rear mounting |
+| `Korbdurchmesser` | basket behind the flange, must fit through the cutout |
+| `Einbautiefe` | depth from the back of the flange |
+| `Gesamttiefe` | depth including the flange |
+| `Flanschdicke` | flange thickness, with gasket for some manufacturers |
+| `Magnetdurchmesser`, `Magnethöhe` | widest part at the back of the motor (magnet, cover or basket) and its height |
+
+If the dimensions come from a different place than the other values, `Herkunft der Maße` says so. If the cutout is missing, or smaller than the basket according to the manufacturer, the search uses the basket diameter. If the mounting depth is missing, it uses the overall depth.
+
 Check: `cd app`, then `flutter test test/treiberdatenbank_test.dart`.
