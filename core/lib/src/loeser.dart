@@ -25,6 +25,7 @@ final class Kanal extends Bauteil {
   final List<Stueck> st;
   final bool um;
   const Kanal(super.i, this.j, this.st, {this.um = false});
+  double get flaeche => st.first.par ? st.first.a : st.first.a * st.first.a;
 }
 
 /// Oeffnung mit Flaeche [s] ins Freie. Mit [masse], [feder], [reibung] (akustisch) eine Passivmembran.
@@ -131,9 +132,12 @@ final class Kurven {
   /// Index in [grenzen].
   final Uint8List grenze;
   final Mehr? mehr;
+
+  /// Schnellste Luft in den Kanaelen zwischen zwei Kammern bei hoechster Spannung (m/s), nur gefuellt mit `innen`.
+  final Float64List vInnen;
   Kurven(this.f, {this.mehr})
       : spl = Float64List(f.length), z = Float64List(f.length), zPhase = Float64List(f.length), hub = Float64List(f.length), splMax = Float64List(f.length),
-        uMax = Float64List(f.length), v = Float64List(f.length), phase = Float64List(f.length), gd = Float64List(f.length), hubPm = Float64List(f.length),
+        uMax = Float64List(f.length), v = Float64List(f.length), phase = Float64List(f.length), gd = Float64List(f.length), hubPm = Float64List(f.length), vInnen = Float64List(f.length),
         grenze = Uint8List(f.length);
 }
 
@@ -196,16 +200,17 @@ final class Rechner {
   }
 
   /// [alles]: auch [Mehr] fuellen. [wiederverwenden]: Ergebnis landet in einem gemeinsamen Speicher und gilt nur bis zum naechsten Aufruf.
-  Kurven rechne(Netz n, Umgebung o, {bool alles = false, bool wiederverwenden = false}) {
+  /// [innen]: auch die Luft in Kanaelen zwischen zwei Kammern ausrechnen ([Kurven.vInnen]).
+  Kurven rechne(Netz n, Umgebung o, {bool alles = false, bool wiederverwenden = false, bool innen = false}) {
     final k = n.treiber.verlustfaktor;
-    if (k >= 1) return _rechne(n, o, alles, wiederverwenden);
+    if (k >= 1) return _rechne(n, o, alles, wiederverwenden, innen: innen);
     final strom = Float64List(F * 9);
     _rechne(n, o, false, true, merke: strom);
-    return _rechne(Netz(n.n, n.teile, n.treiber.mitBl(n.treiber.bl * k), n.s0, hals: n.hals), o, alles, wiederverwenden, strom: strom);
+    return _rechne(Netz(n.n, n.teile, n.treiber.mitBl(n.treiber.bl * k), n.s0, hals: n.hals), o, alles, wiederverwenden, strom: strom, innen: innen);
   }
 
   /// [merke]: nur Strom und Impedanz ausrechnen und dort ablegen. [strom]: diese Werte benutzen statt der eigenen.
-  Kurven _rechne(Netz n, Umgebung o, bool alles, bool wiederverwenden, {Float64List? merke, Float64List? strom}) {
+  Kurven _rechne(Netz n, Umgebung o, bool alles, bool wiederverwenden, {Float64List? merke, Float64List? strom, bool innen = false}) {
     final N = n.n, B = N * N * 2, c = o.c, rho = o.rho, d = n.treiber, ang = o.ang / o.boxen;
     if (_y.length < F * B) _y = Float64List(F * B);
     final Y = _y..fillRange(0, F * B, 0);
@@ -213,6 +218,8 @@ final class Rechner {
     Float64List? kv; // Leitwert der Kammer direkt vor der Membran
     if (alles) kv = Float64List(F * 2);
     Float64List? yh; // Leitwerte des Kanals [Netz.hals]: (Anfang, Anfang) und (Anfang, Ende)
+
+    final kanaele = <(Kanal, Float64List)>[];
 
     for (final t in n.teile) {
       final ii = (t.i * N + t.i) * 2;
@@ -260,7 +267,13 @@ final class Rechner {
             yh = Float64List(F * 4);
             for (final (o, j) in [(0, t.i), (2, t.j)]) _merke(Y, yh, o, (t.i * N + j) * 2, B, -1);
           }
+          final yk = innen && t.j >= 0 && !op.any((x) => x.i == t.j) ? Float64List(F * 4) : null;
+          if (yk != null) for (final (o, j) in [(0, t.i), (2, t.j)]) _merke(Y, yk, o, (t.i * N + j) * 2, B, -1);
           _kanal(t, N, B, Y);
+          if (yk != null) {
+            for (final (o, j) in [(0, t.i), (2, t.j)]) _merke(Y, yk, o, (t.i * N + j) * 2, B, 1);
+            kanaele.add((t, yk));
+          }
           if (yh != null && identical(t, n.hals)) for (final (o, j) in [(0, t.i), (2, t.j)]) _merke(Y, yh, o, (t.i * N + j) * 2, B, 1);
       }
     }
@@ -416,6 +429,15 @@ final class Rechner {
       K.splMax[i] = spl + 20 * log10(mg) + raum;
       K.v[i] = vmax * mg;
       K.hubPm[i] = xp * 1000 * mg;
+      if (innen) {
+        var vi = 0.0;
+        for (final (t, y) in kanaele) {
+          final a = t.i * 2, b = t.j * 2, g = i * 4;
+          final q1 = y[g] * q[a] - y[g + 1] * q[a + 1] + y[g + 2] * q[b] - y[g + 3] * q[b + 1], q2 = y[g] * q[a + 1] + y[g + 1] * q[a] + y[g + 2] * q[b + 1] + y[g + 3] * q[b];
+          vi = m.max(vi, m.sqrt2 * m.sqrt(q1 * q1 + q2 * q2) / t.flaeche);
+        }
+        K.vInnen[i] = vi * mg;
+      }
       // Winkel von j q G
       K.phase[i] = m.atan2(t1 * gr - t2 * gi, -(t1 * gi + t2 * gr));
       if (M != null) {

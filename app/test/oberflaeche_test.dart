@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' as m;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +13,7 @@ import 'package:open_horn_designer/src/beschriftung.dart';
 import 'package:open_horn_designer/src/bild.dart';
 import 'package:open_horn_designer/src/dialoge.dart';
 import 'package:open_horn_designer/src/modell.dart';
+import 'package:open_horn_designer/src/optimieren.dart';
 import 'package:open_horn_designer/src/treibersuche.dart';
 import 'package:open_horn_designer/src/werkzeuge.dart';
 import 'package:open_horn_designer/src/zustand.dart';
@@ -323,9 +323,9 @@ void main() {
       expect(t.takeException(), isNull);
       expect(s.treffer, hasLength(10));
       for (final x in s.treffer!) {
-        expect(x.passt, isTrue);
-        expect(x.z.volumen, lessThanOrEqualTo(80.01));
-        expect(x.z.zMin, greaterThanOrEqualTo(2.99));
+        expect(x.fund.verstoss, 0);
+        expect(x.fund.leistung.volumen, lessThanOrEqualTo(80.01));
+        expect(x.fund.leistung.impedanz, greaterThanOrEqualTo(2.99));
       }
       final zweiter = s.treiber[s.treffer![1].treiber];
       await druecke(t, find.byWidgetPredicate((w) => w is Taste && w.name == tr('Platz {0}: {1}', [2, zweiter.name])));
@@ -344,8 +344,7 @@ void main() {
       expect(a.entwurf['type'], 'br');
       expect(a.entwurf['drv']['label'], zweiter.drv['label']);
       expect(a.entwurf['drv']['xmax'], zweiter.drv['xmax'], reason: 'im Entwurf gilt das Datenblatt');
-      expect(a.ergebnis.z.f3, closeTo(s.treffer![1].z.f3!, .01));
-      expect(a.ergebnis.z.volumen, closeTo(s.treffer![1].z.volumen, .01));
+      expect(a.ergebnis.z.volumen, closeTo(s.treffer![1].fund.leistung.volumen, .01));
       expect(t.takeException(), isNull);
       a.meldungWeg();
       await t.pump(const Duration(seconds: 5));
@@ -367,7 +366,7 @@ void main() {
     await druecke(t, find.text('Suchen'));
     expect(find.textContaining('Kein Treiber ist dafür eingeschaltet'), findsOneWidget);
     await druecke(t, find.text('Eigene Treiber mitsuchen'));
-    await t.enterText(find.descendant(of: find.byWidgetPredicate((w) => w is Zahlkasten && w.name == 'Maximalpegel mindestens'), matching: find.byType(TextField)), '150');
+    await t.enterText(find.descendant(of: find.byWidgetPredicate((w) => w is Zahlkasten && w.name == 'Pegel überall mindestens'), matching: find.byType(TextField)), '150');
     await druecke(t, find.text('Suchen'));
     for (var i = 0; i < 600 && s.treffer == null; i++) {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
@@ -472,19 +471,57 @@ void main() {
     for (final x in [a, b, c]) x.dispose();
   });
 
-  test('Optimierer verbessert und hält das Volumen ein', () {
-    for (final z in Ziel.values) {
-      final d = App(db).entwurf, v = kennwerte(rein(d)).z, s = Suche(d, z, v.volumen * 1.1, m.Random(1));
-      while (s.n < Suche.schritte) s.schritt();
-      final n = kennwerte(rein(s.beste)).z;
-      expect(n.volumen, lessThan(v.volumen * 1.101));
-      expect(s.geaendert, isNotEmpty);
-      switch (z) {
-        case Ziel.tief: expect(n.f3, lessThan(v.f3!));
-        case Ziel.glatt: expect(n.welligkeit, lessThan(v.welligkeit));
-        case Ziel.laut: expect(n.maxSpl, greaterThan(v.maxSpl));
-      }
+  testWidgets('Optimieren: Vorschläge halten die Vorgaben ein und lassen sich übernehmen', (t) async {
+    final a = await starte(t);
+    Future<void> setze(String name, String wert) async {
+      final f = find.descendant(of: find.byWidgetPredicate((w) => w is Zahlkasten && w.name == name), matching: find.byType(TextField));
+      await t.ensureVisible(f);
+      await t.enterText(f, wert);
+      await t.pump();
     }
+
+    Future<Suchergebnis> suche() async {
+      await druecke(t, find.text('Suchen'));
+      final s = t.state<OptimierDialogState>(find.byType(OptimierDialog));
+      for (var i = 0; i < 1200 && s.ergebnis == null; i++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await t.pump();
+      }
+      await t.pump();
+      return s.ergebnis!;
+    }
+
+    final d = jsonEncode(a.entwurf['drv']), filter = jsonEncode(a.entwurf['env']);
+    await druecke(t, find.text('Werkzeuge'));
+    await druecke(t, find.text('Optimieren'));
+    await t.pump(const Duration(milliseconds: 300));
+    await setze('Luftvolumen höchstens', 'x');
+    await druecke(t, find.text('Suchen'));
+    expect(find.textContaining('5000'), findsOneWidget);
+    await setze('Luftvolumen höchstens', '250');
+    final e = await suche();
+    expect(e.vorschlaege, isNotEmpty);
+    expect(t.takeException(), isNull);
+    await druecke(t, find.byWidgetPredicate((w) => w is Taste && (w.name ?? '').startsWith('Vorschlag 2: ')));
+
+    // Zu viel verlangt: die App sagt, was fehlt und was helfen wuerde
+    await setze('Pegel überall mindestens', '145');
+    final x = await suche();
+    expect(x.vorschlaege, isEmpty);
+    expect(find.text('Alle Vorgaben zusammen gehen nicht.'), findsOneWidget);
+    expect(find.textContaining('statt 145 dB'), findsOneWidget);
+
+    await setze('Pegel überall mindestens', '');
+    final y = await suche();
+    await druecke(t, find.text('Übernehmen'));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(a.ergebnis.z.volumen, closeTo(y.vorschlaege.first.leistung.volumen, .1));
+    expect(a.ergebnis.z.volumen, lessThanOrEqualTo(250.01));
+    expect(jsonEncode(a.entwurf['drv']), d);
+    expect(jsonEncode(a.entwurf['env']), filter, reason: 'Endstufe, Raum und Filter bleiben');
+    expect(t.takeException(), isNull);
+    a.meldungWeg();
+    await t.pump(const Duration(seconds: 5));
   });
 
   test('Schaltbild und 3D-Bild zeigen jede Bauform vollständig', () {

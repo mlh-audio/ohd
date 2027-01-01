@@ -33,6 +33,20 @@ ohd new-design br "B&C 18DS115" sub18 --set br.vb=180 --set br.fb=35
 ohd simulate sub18 --image
 ```
 
+**The best box for a driver:** enclosure type and driver stay, the dimensions are searched. Here from 35 to 100 Hz in at most 200 litres.
+
+```sh
+ohd optimize sub18 --from 35 --to 100 --volume-max 200 --name sub18b
+```
+
+The result contains several proposals, and under `levers` what a relaxed requirement would gain. If it is not possible, `ways_out` names the change that helps.
+
+**The best driver for a box:** fits the dimensions to every 12-inch driver.
+
+```sh
+ohd find-drivers --type br --inch 12 --goal low --from 45 --to 120 --volume-max 80 --spl-min 115
+```
+
 **Try a million variants:** random values for volume, port diameter and tuning. Only boxes with at most 3 dB ripple and 20 m/s port velocity remain, the deepest first.
 
 ```sh
@@ -115,6 +129,8 @@ Other programs that support local MCP servers need the same two details: the pat
 | `new-design`, `edit-design`, `list-designs` | create, change and list designs |
 | `simulate` | calculate one design |
 | `compare` | 2 to 6 designs side by side |
+| `optimize` | find dimensions for a fixed driver, several proposals |
+| `find-drivers` | find matching drivers for an enclosure type |
 | `variants` | many variants at once, up to 1,000,000 |
 | `suggest-dimensions` | starting dimensions from textbook formulas |
 | `scale-design` | make the whole box larger or smaller |

@@ -2,37 +2,28 @@
 library;
 
 import 'dart:async';
-import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show compute, kIsWeb;
 import 'package:horn_kern/horn_kern.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'ansichten.dart';
 import 'aussehen.dart';
 import 'bausteine.dart';
 import 'beschriftung.dart';
-import 'diagramm.dart';
 import 'modell.dart';
+import 'vorgaben.dart';
 import 'zustand.dart';
-
-/// Ziele der Suche: Name und Erklaerung.
-const suchziele = <Suchziel, (String, String)>{
-  Suchziel.tief: ('Möglichst tief', 'Die tiefste untere Grenze. Ohne Maximalpegel gewinnen oft kleine, leise Treiber'),
-  Suchziel.laut: ('Möglichst laut', 'Der höchste Maximalpegel von 45 bis 120 Hz'),
-  Suchziel.glatt: ('Möglichst gleichmäßig', 'Die kleinste Welligkeit von 60 bis 150 Hz'),
-};
 
 /// Eingaben und Ergebnis der letzten Suche. Bleibt bis zum Beenden der App, damit ein geschlossener Dialog nichts kostet.
 final class Suchstand {
   String typ;
-  Suchziel ziel = Suchziel.tief;
+  Suchziel ziel = Suchziel.laut;
   double zoll = 0;
   (int, String) anzahl;
   bool eigene = true;
   final Map<String, String> felder;
 
   Json? basis;
+  Pflichtenheft? heft;
   List<TreiberEintrag> treiber = const [];
   List<Treffer>? treffer;
   int wahl = 0;
@@ -41,14 +32,14 @@ final class Suchstand {
   factory Suchstand.neu(App a) {
     final d = a.leer ? null : a.entwurf;
     return Suchstand(d?['type'] ?? 'br', d == null ? (1, 'parallel') : ((d['drv']['n'] as num).toInt(), d['drv']['n'] == 1 ? 'parallel' : d['drv']['wiring']), {
-      'v': d == null ? '100' : fmt(a.ergebnis.z.volumen.ceil(), 0), 'f': '', 'p': '', 'z': '3', 'u': d == null ? '60' : knapp(hole(d, 'env.umax')), //
+      ...uebliche(a), 'z': '3', 'u': d == null ? '60' : knapp(hole(d, 'env.umax')), //
     });
   }
 
   /// Treiber, die mitrechnen: eingeschaltete aus der Datenbank und eigene.
   List<TreiberEintrag> auswahl(App a) => [for (final t in a.treiber) if ((t.eigen ? eigene : a.inSuche(t)) && passtZoll(t.zoll, zoll)) t];
 
-  Json entwurf(int i) => trefferEntwurf(basis!, treiber[treffer![i].treiber].suchwerte, treffer![i].block);
+  Json entwurf(int i) => treffer![i].fund.entwurf;
 }
 
 class TreibersucheDialog extends StatefulWidget {
@@ -95,17 +86,15 @@ class _TreibersucheDialogState extends State<TreibersucheDialog> {
       });
 
   Future<void> _los() async {
-    final a = App.lese(context), werte = <String, double?>{};
-    for (final (k, lo, hi, leer) in const [('v', .5, 5000.0, true), ('f', 10.0, 200.0, true), ('p', 50.0, 160.0, true), ('z', .1, 100.0, true), ('u', 1.0, 400.0, false)]) {
-      final t = _f[k]!.text.trim(), w = lies(t);
-      if (t.isEmpty && leer) continue;
-      if (w == null || w < lo || w > hi) return setState(() => _fehler = tr('{0} geht von {1} bis {2}.', [_namen[k], knapp(lo), knapp(hi)]));
-      werte[k] = w;
-    }
+    final a = App.lese(context);
+    final (werte, falsch) = liesVorgaben(_alle, (k) => _f[k]!.text);
+    if (falsch != null) return setState(() => _fehler = falsch);
     final ts = s.auswahl(a);
     if (ts.isEmpty) return setState(() => _fehler = tr('Kein Treiber ist dafür eingeschaltet. Auf der Seite „Treiber“ stellst du ein, welche mitrechnen.'));
     final Json basis;
+    final Pflichtenheft heft;
     try {
+      heft = heftAus(werte);
       final d = a.leer ? neuerEntwurf(formName(s.typ), s.typ, ts.first.drv, luft: a.luft) : kopie(a.entwurf) as Json;
       d['type'] = s.typ;
       (d['drv'] as Json).addAll({'n': s.anzahl.$1, 'wiring': s.anzahl.$2});
@@ -122,19 +111,17 @@ class _TreibersucheDialogState extends State<TreibersucheDialog> {
     });
     _rolle();
     try {
-      // Ein Prozessorkern bleibt frei, damit das Fenster fluessig bleibt
-      final kerne = kIsWeb ? 1 : (Platform.numberOfProcessors - 1).clamp(1, 16);
-      final l = await sucheTreiber(basis, [for (final t in ts) t.suchwerte], s.ziel, Vorgaben(volumen: werte['v'], f3: werte['f'], pegel: werte['p'], impedanz: werte['z']),
-          rechne: (t) => compute(rechneSuchteil, t), kerne: kerne, abbruch: () => _lauf != lauf, fortschritt: (x) {
+      final l = await sucheTreiber(basis, [for (final t in ts) t.suchwerte], s.ziel, heft, rechne: rechneImHintergrund, kerne: suchkerne, abbruch: () => _lauf != lauf, fortschritt: (x) {
         // Nur sichtbare Schritte neu zeichnen, sonst kostet das Bild mehr Rechenzeit als noetig
         if (x - _anteil! >= .01) setState(() => _anteil = x);
       });
       if (l == null || _lauf != lauf) return;
       setState(() {
         // Erfuellt keiner alle Vorgaben, bleiben die naechsten stehen
-        s.treffer = l.any((t) => t.passt) ? [for (final t in l) if (t.passt) t] : l;
+        s.treffer = l.any(_passt) ? l.where(_passt).toList() : l;
         s.treiber = ts;
         s.basis = basis;
+        s.heft = heft;
         s.wahl = 0;
         _anteil = null;
         if (l.isEmpty) _fehler = tr('Mit diesen Werten kommt keine Kurve heraus.');
@@ -150,16 +137,14 @@ class _TreibersucheDialogState extends State<TreibersucheDialog> {
     }
   }
 
-  Map<String, String> get _namen => {'v': tr('Luftvolumen höchstens'), 'f': tr('Unten bis mindestens'), 'p': tr('Maximalpegel mindestens'), 'z': tr('Impedanz mindestens'), 'u': tr('Endstufe höchstens')};
+  static const _alle = [...vorgabefelder, feldEndstufe];
+  static bool _passt(Treffer t) => t.fund.verstoss == 0;
 
   static String _anzahlText((int, String) x) => x.$1 == 1 ? tr('1 Treiber') : x.$2 == 'seriell' ? tr('{0} Treiber in Reihe', [x.$1]) : tr('{0} Treiber parallel', [x.$1]);
 
   @override
   Widget build(BuildContext context) {
     final a = App.von(context), n = s.auswahl(a).length, laeuft = _anteil != null, l = s.treffer ?? const <Treffer>[];
-    Widget zahl(String k, String einheit) => Beschriftet(
-        _namen[k]!,
-        Zahlkasten(_f[k]!, einheit, name: _namen[k]!, onChanged: (t) => _aendere(() => s.felder[k] = t), onFertig: laeuft ? null : _los));
     const mehrere = [(1, 'parallel'), (2, 'parallel'), (2, 'seriell'), (4, 'parallel'), (4, 'seriell')];
     return Dialograhmen(tr('Passende Treiber finden'),
         breit: true,
@@ -176,7 +161,7 @@ class _TreibersucheDialogState extends State<TreibersucheDialog> {
           for (final MapEntry(key: z, value: (name, text)) in suchziele.entries)
             Padding(padding: const EdgeInsets.only(top: 6), child: Wahlfeld(tr(name), tr(text), gewaehlt: z == s.ziel, onTap: () => _aendere(() => s.ziel = z))),
           const SizedBox(height: 12),
-          Raster([zahl('v', 'L'), zahl('f', 'Hz'), zahl('p', 'dB'), zahl('z', 'Ω'), zahl('u', 'V')], mindestens: 200),
+          Raster([for (final x in _alle) Beschriftet(tr(x.name), Zahlkasten(_f[x.k]!, x.einheit, name: tr(x.name), onChanged: (t) => _aendere(() => s.felder[x.k] = t), onFertig: laeuft ? null : _los))], mindestens: 200),
           if (a.eigeneTreiber.isNotEmpty) ...[
             const SizedBox(height: 8),
             Align(alignment: Alignment.centerLeft, child: Hakenfeld(tr('Eigene Treiber mitsuchen'), s.eigene, () => _aendere(() => s.eigene = !s.eigene))),
@@ -184,7 +169,7 @@ class _TreibersucheDialogState extends State<TreibersucheDialog> {
           Hinweis(tr('{0} Treiber rechnen mit. Welche das sind, stellst du auf der Seite „Treiber“ ein.', [n]), rand: const EdgeInsets.only(top: 10)),
           if (laeuft) ...[
             SizedBox(key: _unten, height: 14),
-            Semantics(label: tr('Fortschritt'), child: ClipRRect(borderRadius: rund(4), child: LinearProgressIndicator(value: _anteil, minHeight: 8, color: F.blau, backgroundColor: F.tief))),
+            Suchbalken(_anteil!),
           ],
           if (l.isNotEmpty) ..._ergebnis(a, l),
         ],
@@ -201,55 +186,33 @@ class _TreibersucheDialogState extends State<TreibersucheDialog> {
   }
 
   List<Widget> _ergebnis(App a, List<Treffer> l) {
-    final schmaler = schmal(context), stil = schrift(schmaler ? 13 : 14), klein = schrift(12.5, F.t2, mittel, 1.2), mitPort = const {'br', 'bp'}.contains(s.typ) || familie.containsKey(s.typ);
-    Widget reihe(List<Widget> z) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Row(children: [for (final (i, w) in z.indexed) Expanded(flex: i == 0 ? 36 : 13, child: Align(alignment: i == 0 ? Alignment.centerLeft : Alignment.centerRight, child: w))]),
-        );
-    final t = l[s.wahl], d = s.entwurf(s.wahl), vorher = a.leer ? null : a.entwurf, k = s.ziel == Suchziel.laut ? 'max' : 'spl', r = bereiche[1];
+    final t = l[s.wahl], L = t.fund.leistung, d = s.entwurf(s.wahl), typ = d['type'], vorher = a.leer ? null : rein(a.entwurf);
     Widget wert(String n, String v, String e) => Wertfeld(n, v, e);
     return [
       SizedBox(key: _unten, height: 16),
-      if (!t.passt) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('Kein Treiber schafft alle Vorgaben. Am nächsten dran sind diese:'), style: schrift(14, F.gelb))),
-      Container(
-        decoration: BoxDecoration(color: F.kopf, border: Border.all(color: F.linie), borderRadius: rund(6)),
-        clipBehavior: Clip.antiAlias,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SizedBox(height: 40, child: reihe([for (final (i, x) in [tr('Treiber'), tr('Unten bis'), tr('Maximal'), tr('Welligkeit'), tr('Volumen')].indexed) Text(x, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: i == 0 ? TextAlign.left : TextAlign.right, style: klein)])),
-          for (final (i, x) in l.indexed)
-            Taste(
-              name: tr('Platz {0}: {1}', [i + 1, s.treiber[x.treiber].name]),
-              gewaehlt: i == s.wahl,
-              radius: 0,
-              onTap: () => setState(() => s.wahl = i),
-              bau: (_, ueber) => Container(
-                height: 38,
-                decoration: BoxDecoration(color: i == s.wahl ? F.ton : ueber ? F.feld : null, border: Border(top: const BorderSide(color: F.zart), left: BorderSide(color: i == s.wahl ? F.blau : Colors.transparent, width: 3))),
-                child: reihe([
-                  Text.rich(TextSpan(text: s.treiber[x.treiber].name, children: [TextSpan(text: '  ${s.treiber[x.treiber].eigen ? tr('eigener') : s.treiber[x.treiber].hersteller}', style: schrift(12.5, F.t3))]), maxLines: 1, overflow: TextOverflow.ellipsis, style: stil.copyWith(fontWeight: fett)),
-                  for (final y in ['${fmt(x.z.f3, 0)} Hz', '${fmt(x.z.maxSpl, 0)} dB', '${fmt(x.z.welligkeit, 1)} dB', '${fmt(x.z.volumen, x.z.volumen < 20 ? 1 : 0)} L']) Text(y, maxLines: 1, style: stil),
-                ]),
-              ),
-            ),
-        ]),
-      ),
+      if (!_passt(t)) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('Kein Treiber schafft alle Vorgaben. Am nächsten dran sind diese:'), style: schrift(14, F.gelb))),
+      Ergebnistabelle(tr('Treiber'), [
+        for (final (i, x) in l.indexed)
+          (
+            name: s.treiber[x.treiber].name,
+            zusatz: s.treiber[x.treiber].eigen ? tr('eigener') : s.treiber[x.treiber].hersteller,
+            taste: tr('Platz {0}: {1}', [i + 1, s.treiber[x.treiber].name]),
+            l: x.fund.leistung,
+            onTap: () => setState(() => s.wahl = i),
+          ),
+      ], s.wahl, s.heft!),
       const SizedBox(height: 12),
       Text(vorher == null ? s.treiber[t.treiber].name : tr('{0} (blau) und „{1}“ (grau)', [s.treiber[t.treiber].name, vorher['name']]), maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(13, F.t2)),
       const SizedBox(height: 6),
-      Container(
-        height: 190,
-        decoration: BoxDecoration(color: F.tief, border: Border.all(color: F.linie), borderRadius: rund(6)),
-        child: Kurvenbild([if (vorher != null) Linie(a.rechner.linien(vorher, r, k).first.$2, const Color(0xFF949499), breite: 1.6), Linie(a.rechner.linien(d, r, k).first.$2, F.blau)], k, r, still: true),
-      ),
+      Kurvenvergleich(vorher, d, laut: s.ziel == Suchziel.laut),
       const SizedBox(height: 10),
       Raster([
-        for (final q in regler[s.typ]!) wert(q.name, knapp(q.wert(d)), q.einheit),
-        if (t.block['np'] case final num np) wert(tr('Anzahl Ports'), knapp(np), ''),
-        if (mitPort) wert(tr('Luft im Port'), fmt(t.z.vMax, 0), 'm/s'),
-        wert(tr('Kleinste Impedanz'), fmt(t.z.zMin), 'Ω'),
-        wert(tr('Pegel im Mittel'), fmt(t.z.bezug, 0), 'dB'),
+        for (final q in regler[typ]!) wert(q.name, knapp(double.parse(q.wert(d).toStringAsFixed(1))), q.einheit),
+        if (d[typ]['np'] case final num np) wert(tr('Anzahl Ports'), knapp(np), ''),
+        if (L.luft > 0) wert(tr('Luftgeschwindigkeit'), fmt(L.luft, 0), 'm/s'),
+        wert(tr('Kleinste Impedanz'), fmt(L.impedanz), 'Ω'),
       ], mindestens: 130, abstand: 8, zeilen: 8),
-      Hinweis(tr('Die Reihenfolge richtet sich nach dem Ziel, dazu kosten Buckel im Pegel, starke Welligkeit und mehr als 20 m/s im Port Plätze. Der Maximalpegel gilt von 45 bis 120 Hz. Damit Hersteller vergleichbar sind, zählt Xmax hier nach einer gemeinsamen Regel, sofern bekannt. Im Entwurf steht wieder der Wert aus dem Datenblatt, der Maximalpegel kann dort abweichen. Filter und Weiche rechnen nicht mit.'), rand: const EdgeInsets.only(top: 10)),
+      Hinweis(tr('Pegel heißt: So laut spielt die Box überall im Einsatzbereich mindestens, in 1 m. Damit Hersteller vergleichbar sind, zählt Xmax hier nach einer gemeinsamen Regel, sofern bekannt. Im Entwurf steht wieder der Wert aus dem Datenblatt, der Pegel kann dort abweichen. Filter und Weiche rechnen nicht mit.'), rand: const EdgeInsets.only(top: 10)),
     ];
   }
 }

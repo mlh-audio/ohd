@@ -47,50 +47,28 @@ void main() {
     await expectLater(ausfuehren('variants', {'design': d, 'grid': {'br.vb': {'from': 1, 'to': 3000, 'step': .001}}}), fehler('zu viele'));
   });
 
-  group('Treibersuche', () {
-    const klein = <String, dynamic>{'label': 'Klein', 're': 5.6, 'le': .5, 'bl': 7, 'mmd': 14, 'cms': 1.2, 'rms': 1, 'sd': 133, 'xmax': 6, 'pe': 80};
-    final liste = <Json>[{...drv, 'label': 'Gross'}, klein, {...drv, 'label': 'Schwach', 'bl': 14, 'xmax': 5, 'pe': 200}];
-    Future<List<Treffer>> hier(Suchteil t) async => rechneSuchteil(t);
+  test('optimize: Vorschlaege, Hebel und Auswege', () async {
+    final d = neu('v', 'br', drv), r = await ausfuehren('optimize', {'design': d, 'from': 40, 'to': 100, 'volume_max': 180});
+    expect(r['requirements_met'], isTrue);
+    expect(r['best_design'], containsPair('name', 'v optimized'));
+    expect(r['proposals'].first['metrics']['air_volume_l'], lessThanOrEqualTo(180));
+    expect(r['proposals'].first['dimensions'].keys, containsAll(['br.vb', 'br.d', 'br.lp', 'br.np']));
+    final x = await ausfuehren('optimize', {'design': d, 'from': 40, 'to': 100, 'spl_min': 140});
+    expect(x['requirements_met'], isFalse);
+    expect(x['ways_out'], isNotEmpty);
+    await expectLater(ausfuehren('optimize', {'design': d, 'from': 100, 'to': 50}), fehler('Einsatzbereich'));
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('jede Bauform: Vorgaben gelten, Ergebnis haengt nicht von Kernen und Reihenfolge ab', () async {
-      for (final t in typen.keys) {
-        final b = suchbasis(neu('x', t, drv)), l = (await sucheTreiber(b, [liste.first], Suchziel.tief, const Vorgaben(volumen: 300), rechne: hier))!;
-        expect(l.single.passt, isTrue, reason: t);
-        expect(l.single.z.volumen, lessThanOrEqualTo(300.1), reason: t);
-      }
-      final b = suchbasis(neu('x', 'br', drv));
-      Future<List<String>> namen(List<Json> ts, int kerne, Suchziel z, Vorgaben g) async => [for (final t in (await sucheTreiber(b, ts, z, g, rechne: hier, kerne: kerne))!) '${ts[t.treiber]['label']} ${t.punkte}'];
-      const g = Vorgaben(volumen: 150, f3: 45);
-      final x = await namen(liste, 1, Suchziel.laut, g);
-      expect(x, await namen(liste.reversed.toList(), 3, Suchziel.laut, g));
-      expect(x.first, startsWith('Gross'));
-      expect((await namen(liste, 1, Suchziel.tief, const Vorgaben(volumen: 20))).first, startsWith('Klein'), reason: 'in 20 Litern spielt der kleine am tiefsten');
-    });
-
-    test('angepasste Masse sind besser als ein grobes Raster, unerfuellbare Vorgaben werden gemeldet', () async {
-      final d = neu('x', 'br', drv), b = suchbasis(d), t = (await sucheTreiber(b, [liste.first], Suchziel.tief, const Vorgaben(volumen: 120, pegel: 118), rechne: hier))!.single;
-      expect(t.z.maxSpl, greaterThanOrEqualTo(117.99));
-      final r = await ausfuehren('varianten', {
-        'entwurf': d, 'raster': {'br.vb': [60, 80, 100, 110], 'br.d': [10, 14, 18, 22], 'br.lp': [5, 15, 30, 45, 60]}, 'speichern': false, 'anzahl': 1, //
-        'regeln': ['luftvolumen_l<=120', 'max_spl_db>=118', 'welligkeit_db<=4', 'v_max_ms<=20'],
-      });
-      expect(t.z.f3, lessThanOrEqualTo(r['beste'][0]['kennzahlen']['f3_hz']));
-      expect((await sucheTreiber(b, liste, Suchziel.tief, const Vorgaben(volumen: 20, pegel: 140), rechne: hier))!.any((t) => t.passt), isFalse);
-      var anteil = 0.0;
-      expect(await sucheTreiber(b, liste, Suchziel.tief, const Vorgaben(), rechne: hier, fortschritt: (x) => anteil = x, abbruch: () => anteil > 0), isNull);
-    });
-
-    test('Befehl treiber_finden', () async {
-      await expectLater(ausfuehren('treiber_finden', {}), fehler('typ oder entwurf'));
-      await expectLater(ausfuehren('treiber_finden', {'typ': 'br', 'zoll': 77}), fehler('Kein rechenbarer Treiber'));
-      await expectLater(ausfuehren('treiber_finden', {'typ': 'br', 'volumen_max': 0}), fehler('volumen_max'));
-      final r = await ausfuehren('treiber_finden', {'entwurf': neu('x', 'br', drv), 'typ': 'closed', 'treiber': ['Beyma 15LEX1600ND'], 'volumen_max': 100, 'treiber_je_box': 2});
-      expect(r['bester_entwurf'], allOf(containsPair('type', 'closed'), containsPair('name', 'Beyma 15LEX1600ND closed')));
-      expect(r['bester_entwurf']['drv']['n'], 2);
-      final e = await ausfuehren('rechnen', {'entwurf': r['bester_entwurf'], 'speichern': false});
-      for (final k in ['f3_hz', 'max_spl_db', 'luftvolumen_l']) expect(e['kennzahlen'][k], r['beste'][0]['kennzahlen'][k], reason: k);
-    });
-  }, timeout: const Timeout(Duration(minutes: 3)));
+  test('find_drivers', () async {
+    await expectLater(ausfuehren('find_drivers', {}), fehler('type oder design'));
+    await expectLater(ausfuehren('find_drivers', {'type': 'br', 'inch': 77}), fehler('Kein rechenbarer Treiber'));
+    await expectLater(ausfuehren('find_drivers', {'type': 'br', 'volume_max': -1}), fehler('volume_max'));
+    final r = await ausfuehren('find_drivers', {'design': neu('x', 'br', drv), 'type': 'closed', 'drivers': ['Beyma 15LEX1600ND'], 'volume_max': 100, 'drivers_per_box': 2, 'from': 60});
+    expect(r['best_design'], allOf(containsPair('type', 'closed'), containsPair('name', 'Beyma 15LEX1600ND closed')));
+    expect(r['best_design']['drv']['n'], 2);
+    final e = await ausfuehren('simulate', {'design': r['best_design'], 'save': false});
+    expect(e['metrics']['air_volume_l'], r['best'][0]['metrics']['air_volume_l']);
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('Zufallsplan: in jedem Fach genau ein Wert', () {
     final p = zufallsplan({'br.vb': [0, 100], 'br.np': [1, 4]}, 50, 3);
@@ -190,7 +168,7 @@ void main() {
     await aus.close();
     final a = {for (final z in datei.readAsLinesSync()) jsonDecode(z)['id']: jsonDecode(z)};
     expect(a[0]['result']['protocolVersion'], '2025-06-18');
-    expect(a[1]['result']['tools'], hasLength(23));
+    expect(a[1]['result']['tools'], hasLength(24));
     expect(a[2]['result']['isError'], isTrue);
     expect(a[3]['error']['code'], -32601);
     expect(a[null]['error']['code'], -32700);

@@ -52,9 +52,9 @@ Stell die Maße ein und sieh Pegel, Maximalpegel, Impedanz, Auslenkung, Luftgesc
 
 ### Optimieren
 
-![Optimieren mit alter und vorgeschlagener Kurve](docs/images/de/optimize.png)
+![Optimieren mit fünf Vorschlägen im Vergleich zum jetzigen Entwurf](docs/images/de/optimize.png)
 
-Wähl tiefer, gleichmäßiger oder lauter. Die App probiert die Maße durch und zeigt den besten Vorschlag neben deinem Entwurf.
+Trag ein, was die Box können muss: Einsatzbereich, Volumen, Pegel, Welligkeit, Luftgeschwindigkeit. Die App sucht mehrere Vorschläge, die alles einhalten, vom lautesten bis zum kleinsten. Geht es nicht, sagt sie, welche Vorgabe du lockern müsstest.
 
 ### Vergleichen
 

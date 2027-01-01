@@ -47,6 +47,10 @@ const _bei = P(_zahlen, 'Frequenzen in Hz für die Ergebnistabelle, Standard Ter
 const _von = P(_zahl, 'Untere Frequenz in Hz', standard: 15.0), _bis = P(_zahl, 'Obere Frequenz in Hz', standard: 400.0), _punkte = P(_ganz, 'Anzahl Frequenzen', standard: 170);
 const _bild = P(_ja, 'Diagramm als PNG erzeugen', standard: false);
 const _neuerName = P(_text, 'Neuer Name'), _entwurfsname = P(_text, 'Name des Entwurfs'), _speichern = P(_ja, 'Entwurf speichern', standard: true);
+const _bandVon = P(_zahl, 'Beginn des Einsatzbereichs in Hz. Nur im Einsatzbereich zählen Pegel, Welligkeit und Luft', standard: 40.0), _bandBis = P(_zahl, 'Ende des Einsatzbereichs in Hz, z. B. die Trennfrequenz', standard: 120.0);
+const _splMin = P(_zahl, 'Maximalpegel überall im Einsatzbereich mindestens in dB (1 m)');
+const _welligMax = P(_zahl, 'Welligkeit im Einsatzbereich höchstens in dB, 0 = egal', standard: 6.0);
+const _luftMax = P(_zahl, 'Luft in Ports und Kanälen höchstens in m/s bei vollem Pegel, 0 = egal. 17 für PA, 10 für HiFi', standard: 17.0);
 const _projekt = P(_text, 'Pfad zur Projektdatei (*.projekt.json)', pflicht: true);
 
 /// Name: (Beschreibung, Angaben, schreibt Dateien?)
@@ -65,7 +69,7 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
     'only_complete': P(_ja, 'Nur Treiber mit vollständigen Werten', standard: true),
     'limit': P(_ganz, 'Höchstens so viele zeigen', standard: 30),
   }, false),
-  'driver_selection': ('Einstellen, welche Treiber search_drivers und variants nehmen. Gilt dauerhaft, auch für die Treiberseite der App. Ohne Angaben nur zeigen.', {
+  'driver_selection': ('Einstellen, welche Treiber search_drivers, find_drivers und variants nehmen. Gilt dauerhaft, auch für die Treiberseite der App. Ohne Angaben nur zeigen.', {
     'use': P(_bereich, 'Nur diesen Bereich nehmen, all = jeden'),
     'off': P(_texte, 'Abschalten: hifi, pa, car, instruments, Hersteller oder einzelne Treiber. Ein Treiber mit mehreren Bereichen bleibt dabei, solange einer an ist'),
     'on': P(_texte, 'Einschalten: hifi, pa, car, instruments, Hersteller oder einzelne Treiber. Ein einzelner Treiber geht vor Hersteller und Bereich'),
@@ -129,6 +133,42 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
     'points': _punkte,
     'reference_band': _bezug,
     'save': P(_ja, 'Alle Varianten als CSV ablegen', standard: true),
+  }, true),
+  'optimize': ('Maße eines Entwurfs mit festem Treiber optimieren: sucht mehrere verschiedene Vorschläge (lautester, tiefster, gleichmäßigster, kleinster, ausgewogener), die alle Grenzen einhalten, und nennt, was eine lockerere Vorgabe bringt. Geht es nicht, nennt er die kleinste Lockerung, die hilft.', {
+    'design': P(_entwurfSchema, 'Bauform, Treiber und Endstufe aus diesem Entwurf. Filter und Weiche zählen nicht mit', pflicht: true),
+    'from': _bandVon, 'to': _bandBis,
+    'volume_max': P(_zahl, 'Luftvolumen höchstens in Litern, 0 = egal. Standard: wie im Entwurf'),
+    'spl_min': _splMin, 'ripple_max': _welligMax, 'air_max': _luftMax,
+    'z_min': P(_zahl, 'Impedanz mindestens in Ohm, 0 = egal', standard: 0),
+    'seed': P(_ganz, 'Startwert des Zufalls, gleicher Wert ergibt gleiche Vorschläge', standard: 1),
+    'name': P(_text, 'Den ersten Vorschlag unter diesem Namen speichern'),
+    'overwrite': _ersetzen,
+  }, true),
+  'find_drivers': ('Passende Treiber für eine Bauform finden: passt die Maße an jeden Treiber einzeln an, rechnet hunderte Varianten je Treiber und zeigt die besten. Für feste Maße oder ein eigenes Raster: variants.', {
+    'type': P(_typ, 'Gehäusetyp. Pflicht ohne design'),
+    'design': P(_entwurfSchema, 'Startmaße, Umgebung und Treiberzahl aus diesem Entwurf. Filter und Weiche zählen nicht mit'),
+    'goal': P({
+      'type': 'string',
+      'enum': ['low', 'loud', 'smooth', 'small', 'balanced'],
+    }, 'low = spielt am tiefsten, loud = höchster Maximalpegel, smooth = gleichmäßigster Pegel, small = kleinste Box, balanced = ausgewogen. Bei low und small gewinnen ohne spl_min oft leise Treiber', standard: 'loud'),
+    'from': _bandVon, 'to': _bandBis,
+    'volume_max': P(_zahl, 'Luftvolumen höchstens in Litern'),
+    'spl_min': _splMin, 'ripple_max': _welligMax, 'air_max': _luftMax,
+    'z_min': P(_zahl, 'Impedanz mindestens in Ohm, 0 = egal', standard: 3),
+    'amplifier_v': P(_zahl, 'Endstufe höchstens in V (effektiv), Standard: wie im Entwurf, sonst 60'),
+    'drivers_per_box': P(_ganz, 'Treiber je Box, Standard: wie im Entwurf, sonst 1'),
+    'wiring': P({
+      'type': 'string',
+      'enum': ['parallel', 'series'],
+    }, 'Mehrere Treiber parallel oder in Reihe, Standard: wie im Entwurf, sonst parallel'),
+    'drivers': P(_texte, 'Nur diese Treiber, auch wenn sie abgeschaltet sind'),
+    'inch': P(_zahl, 'Nur Treiber dieser Größe in Zoll'),
+    'manufacturer': P(_text, 'Nur Treiber dieses Herstellers'),
+    'use': P(_bereich, 'Nur Treiber für HiFi, PA, Car-HiFi oder Instrumente, all = auch abgeschaltete. Standard: was in driver_selection an ist'),
+    'driver_rules': P(_texte, 'Treiberfilter wie "aes_w>=500"'),
+    'limit': P(_ganz, 'So viele beste zeigen', standard: 10),
+    'name': P(_text, 'Den besten Entwurf unter diesem Namen speichern'),
+    'overwrite': _ersetzen,
   }, true),
   'import_hornresp': ('Hornresp-Exportdatei (.txt) als Entwurf übernehmen.', {
     'file': P(_text, 'Pfad zur Datei', pflicht: true),
@@ -200,8 +240,10 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
 const anleitung = '''
 Der Open Horn Designer simuliert Lautsprechergehäuse und Basshörner in 1D (geprüft gegen Hornresp).
 Ablauf: search_drivers -> new_design -> simulate, dann edit_design oder variants. Felder eines Typs zeigt types.
-"Welcher 12-Zöller spielt in 80 Litern am tiefsten?": new_design (br, br.vb 80), dann variants mit inch 12 und grid br.fb; dazu eine Regel für max_spl_db, ripple_db oder v_max_ms, sonst gewinnt eine unbrauchbare Abstimmung.
-Soll es HiFi, PA, Car-HiFi oder ein Instrumentenverstärker werden, bei search_drivers und variants use angeben. Dauerhaft abschalten (Bereich, Hersteller, einzelne Treiber): driver_selection.
+"Welcher 12-Zöller spielt in 80 Litern am tiefsten?": find_drivers (type br, goal low, volume_max 80, inch 12, spl_min nach Bedarf) passt die Maße an jeden Treiber an. from und to sind der Einsatzbereich, für einen Sub z. B. 35 bis 100 Hz.
+"Mach aus diesem Treiber die beste Box": new_design, dann optimize. Zeig mehrere Vorschläge mit ihren Unterschieden, nenne levers, und bei requirements_met false die Auswege aus ways_out statt selbst Grenzen zu lockern.
+Feste Maße oder ein eigenes Raster: new_design, dann variants; dazu eine Regel für max_spl_db, ripple_db oder v_max_ms, sonst gewinnt eine unbrauchbare Abstimmung.
+Soll es HiFi, PA, Car-HiFi oder ein Instrumentenverstärker werden, bei search_drivers, find_drivers und variants use angeben. Dauerhaft abschalten (Bereich, Hersteller, einzelne Treiber): driver_selection.
 Ergebnisse immer als SIMULIERT nennen, nie als gemessen; Treiberwerte sind Datenblattwerte. Hinweise im Ergebnis (notes) weitergeben.
 Projektdatei einer Box: load_project, ändern, dann save_to_project erst ohne write und die Änderungen zeigen.
 1D ist Vorauswahl: Abstrahlverhalten und gefaltete Hörner im Detail brauchen 3D.

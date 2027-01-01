@@ -75,13 +75,32 @@ Alle Entwürfe werden automatisch gespeichert.
 
 ![Optimieren](../images/de/optimize.png)
 
-- **Optimieren** probiert viele Maße durch und zeigt den besten Vorschlag neben deinem jetzigen Entwurf.
+- **Optimieren** sucht Maße, die deine Vorgaben einhalten, siehe [unten](#optimieren).
 - **Passende Treiber finden** sucht umgekehrt den Treiber zur Box, siehe [Treiber](#passende-treiber-finden).
 - **Auf den Treiber auslegen** setzt Startmaße nach Lehrbuchformeln.
 - **Größe ändern** macht die ganze Box größer oder kleiner.
 - **Flächenverlauf und Maße** gibt die Fläche an jeder Stelle des Horns für den Bau aus.
 - **Volumen vor der Membran** rechnet den Hohlraum vor dem Konus aus.
 - **Schaltbild** zeigt, wie Treiber, Kammern und Kanäle in der Rechnung verbunden sind.
+
+### Optimieren
+
+Bauform und Treiber bleiben gleich, die App ändert nur die Maße.
+
+1. Einsatzbereich eintragen: unten der tiefste Ton, den die Box voll schaffen soll, oben die Trennfrequenz. Nur dort zählen Pegel, Welligkeit und Luft.
+2. Grenzen eintragen. Ein leeres Feld heißt egal.
+3. Auf „Suchen“ klicken. Nach ein paar Sekunden stehen bis zu fünf Vorschläge neben deinem jetzigen Entwurf: der lauteste, der tiefste, der gleichmäßigste, der kleinste und ein ausgewogener. Sind zwei praktisch gleich, erscheint nur einer.
+4. Einen anklicken, Kurve und Maße ansehen und übernehmen. „Rückgängig“ holt die alten Maße zurück.
+
+Darunter steht, was den Pegel begrenzt und welche lockerere Vorgabe wie viel bringt. Gelbe Werte verfehlen eine Vorgabe. Gehen nicht alle Vorgaben zusammen, zeigt die App stattdessen, mit welcher Änderung es ginge.
+
+| Begriff | Bedeutung |
+|---|---|
+| Pegel | so laut spielt die Box überall im Einsatzbereich mindestens, in 1 m |
+| Spielt ab | tiefste Frequenz, bis zu der alle Vorgaben eingehalten sind |
+| Luftgeschwindigkeit | schnellste Luft in Ports, Öffnungen und inneren Kanälen bei vollem Pegel |
+
+Die Vorschläge halten auch Regeln für den Bau ein: Der Treiber passt in die Kammer, Ports sind nicht zu lang oder zu groß für sie, Hörner werden nach außen weiter. Das sind Erfahrungswerte. Ob sich das Gehäuse gut falten lässt, prüft die App nicht.
 
 ## Vergleichen
 
@@ -106,12 +125,12 @@ Bei jedem Treiber steht, wofür ihn der Hersteller anbietet: HiFi, PA, Car-HiFi 
 Den Knopf findest du auf der Seite „Treiber“ und unter „Werkzeuge“.
 
 1. Bauform, Treibergröße und Zahl der Treiber je Box wählen.
-2. Ziel wählen: möglichst tief, laut oder gleichmäßig.
-3. Grenzen eintragen, zum Beispiel das Luftvolumen. Ein leeres Feld heißt egal. Bei „Möglichst tief“ lohnt sich ein Maximalpegel, sonst gewinnen oft kleine, leise Treiber.
+2. Ziel wählen: möglichst laut, ausgewogen, tief, gleichmäßig oder klein.
+3. Einsatzbereich und Grenzen eintragen wie beim [Optimieren](#optimieren). Bei „Möglichst tief“ und „Möglichst klein“ lohnt sich ein Mindestpegel, sonst gewinnen oft kleine, leise Treiber.
 4. Auf „Suchen“ klicken. Die App passt die Maße an jeden eingeschalteten Treiber einzeln an. Alle Treiber zusammen dauern je nach Rechner etwa eine halbe bis ganze Minute.
 5. Einen der besten anklicken, Kurve und Maße ansehen und als neuen Entwurf anlegen.
 
-Die Suche beginnt bei den Maßen deines offenen Entwurfs und übernimmt Raumwinkel und Luftwerte. Filter und Weiche rechnen nicht mit. Damit Hersteller vergleichbar sind, zählt Xmax nach einer gemeinsamen Regel, sofern dieser Wert bekannt ist. Im fertigen Entwurf steht der Wert aus dem Datenblatt, der Maximalpegel kann deshalb etwas abweichen.
+Die Suche beginnt bei den Maßen deines offenen Entwurfs und übernimmt Raumwinkel und Luftwerte. Filter und Weiche rechnen nicht mit. Damit Hersteller vergleichbar sind, zählt Xmax nach einer gemeinsamen Regel, sofern dieser Wert bekannt ist. Im fertigen Entwurf steht der Wert aus dem Datenblatt, der Pegel kann deshalb etwas abweichen.
 
 ## Dateien
 

@@ -52,9 +52,9 @@ Set the dimensions and see SPL, maximum SPL, impedance, excursion, air velocity,
 
 ### Optimize
 
-![Optimize dialog with the old and the suggested curve](docs/images/en/optimize.png)
+![Optimize dialog with five proposals next to the current design](docs/images/en/optimize.png)
 
-Choose lower, smoother or louder. The app tries out the dimensions and shows its best suggestion next to your design.
+Enter what the box has to do: operating range, volume, level, ripple, air velocity. The app finds several proposals that meet all of it, from the loudest to the smallest. If it is not possible, it tells you which requirement you would have to relax.
 
 ### Compare
 

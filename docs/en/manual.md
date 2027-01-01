@@ -75,13 +75,32 @@ All designs are saved automatically.
 
 ![Optimize](../images/en/optimize.png)
 
-- **Optimize** tries many dimensions and shows the best suggestion next to your current design.
+- **Optimize** looks for dimensions that meet your requirements, see [below](#optimize).
 - **Find matching drivers** works the other way round and looks for the driver, see [Drivers](#find-matching-drivers).
 - **Size for the driver** sets starting dimensions from textbook formulas.
 - **Change size** makes the whole box larger or smaller.
 - **Area profile and dimensions** lists the area at each point of the horn for building.
 - **Volume in front of the cone** calculates the cavity in front of the cone.
 - **Schematic** shows how driver, chambers and ducts are connected in the calculation.
+
+### Optimize
+
+Enclosure type and driver stay the same, the app only changes the dimensions.
+
+1. Enter the operating range: at the bottom the lowest note the box should play at full level, at the top the crossover frequency. Level, ripple and air only count inside it.
+2. Enter your limits. An empty field means it does not matter.
+3. Click “Search”. After a few seconds you see up to five proposals next to your current design: the loudest, the lowest, the smoothest, the smallest and a balanced one. If two are practically the same, only one appears.
+4. Click one, look at the curve and dimensions, and apply it. “Undo” brings the old dimensions back.
+
+Below the table you see what limits the level and how much a relaxed requirement would gain. Yellow values miss a requirement. If not all requirements are possible together, the app shows which change would make it work.
+
+| Term | Meaning |
+|---|---|
+| SPL | the box plays at least this loud everywhere in its operating range, at 1 m |
+| Plays from | lowest frequency down to which every requirement is met |
+| Air velocity | fastest air in ports, openings and inner channels at full level |
+
+The proposals also follow rules for building: the driver fits into its chamber, ports are not too long or too large for it, horns get wider towards the mouth. These are rules of thumb. The app does not check whether the enclosure folds well.
 
 ## Comparing
 
@@ -106,12 +125,12 @@ Every driver shows what its manufacturer offers it for: hi-fi, PA, car audio or 
 The button is on the “Drivers” page and under “Tools”.
 
 1. Choose the enclosure type, driver size and number of drivers per box.
-2. Choose a goal: as low, as loud or as smooth as possible.
-3. Enter your limits, for example the air volume. An empty field means no limit. With “As low as possible” it helps to enter a maximum level, otherwise small, quiet drivers often win.
+2. Choose a goal: as loud, balanced, as low, as smooth or as small as possible.
+3. Enter the operating range and limits as in [Optimize](#optimize). With “As low as possible” and “As small as possible” it helps to enter a minimum SPL, otherwise small, quiet drivers often win.
 4. Click “Search”. The app fits the dimensions to each driver that is turned on. All drivers together take about half a minute to a minute, depending on your computer.
 5. Click one of the best, look at the curve and dimensions, and create it as a new design.
 
-The search starts from the dimensions of your open design and keeps its radiation angle and air values. Filters and crossover are not included. To make manufacturers comparable, Xmax follows one common rule where that value is known. The finished design uses the datasheet value, so its maximum level can differ slightly.
+The search starts from the dimensions of your open design and keeps its radiation angle and air values. Filters and crossover are not included. To make manufacturers comparable, Xmax follows one common rule where that value is known. The finished design uses the datasheet value, so its level can differ slightly.
 
 ## Files
 
