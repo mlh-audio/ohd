@@ -10,19 +10,20 @@ const kurven = [["215,127,178",[[1031,1002,973,943,913,881,849,816,781,745,708,6
 
   // Weich von einer gerechneten Groesse zur naechsten
   const punkt = (r, s, i) => { const n = Math.max(0, Math.min(r.length - 1.001, s)), k = n | 0, t = n - k, w = t * t * (3 - 2 * t); return r[k][i] + (r[k + 1][i] - r[k][i]) * w; };
-  const weite = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  // So viel Scrollweg fuehrt zur naechsten Groesse, egal wie lang die Seite ist. Nach der letzten geht es rueckwaerts.
+  const weg = () => b > 800 ? 1150 : 850;
 
   function male(y) {
-    const s = y / weite() * 6, oben = Math.max(0, 1 - y / h), breit = b > 800;
+    const u = y / weg(), s = 6 - Math.abs(6 - u % 12), oben = Math.max(0, 1 - y / h), breit = b > 800;
     g.clearRect(0, 0, b, h);
     // Lichtflecken wandern langsamer als der Inhalt
     [['90,147,224', .78, .25, .13], ['69,181,181', .12, .95, .08], ['215,127,178', .9, 1.5, .07]].forEach(([f, x, v, a], i) => {
-      const mx = b * (x + .18 * Math.sin(s * .9 + i * 2)), my = h * (.5 + .55 * Math.sin(s * .75 + v * 3)), r = Math.max(b, h) * .6, l = g.createRadialGradient(mx, my, 0, mx, my, r);
+      const mx = b * (x + .18 * Math.sin(u * .9 + i * 2)), my = h * (.5 + .55 * Math.sin(u * .75 + v * 3)), r = Math.max(b, h) * .6, l = g.createRadialGradient(mx, my, 0, mx, my, r);
       l.addColorStop(0, `rgba(${f},${a})`); l.addColorStop(1, `rgba(${f},0)`); g.fillStyle = l; g.fillRect(0, 0, b, h);
     });
     g.lineJoin = 'round';
     kurven.forEach(([f, r], k) => {
-      const tiefe = .35 + k * .22, hoch = h * (breit ? .78 : .5), start = h * (breit ? .2 : .36) + (k - 1.5) * h * .07 * (1 - oben) - Math.sin(s * 1.05 + k) * h * .11 * tiefe * (1 - oben);
+      const tiefe = .35 + k * .22, hoch = h * (breit ? .78 : .5), start = h * (breit ? .2 : .36) + (k - 1.5) * h * .07 * (1 - oben) - Math.sin(u * 1.05 + k) * h * .17 * tiefe * (1 - oben);
       for (let e = schweif; e >= 0; e--) {
         const a = (e ? .17 * (1 - e / (schweif + 1)) : .38 + (breit ? .44 : .05) * oben) * (breit ? 1 : .6), l = g.createLinearGradient(0, 0, b, 0);
         l.addColorStop(0, `rgba(${f},${a * .12})`); l.addColorStop(.45, `rgba(${f},${a * (.45 + .2 * oben)})`); l.addColorStop(1, `rgba(${f},${a})`);
