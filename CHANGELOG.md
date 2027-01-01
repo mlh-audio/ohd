@@ -7,6 +7,7 @@
 - New search behind “Optimize”: enter the operating range and your limits for volume, level, ripple, port air and impedance. The app finds up to five different proposals that meet every limit and can be built, says what limits them and what a relaxed limit would gain. If it is not possible, it names the change that makes it work. Also in `ohd` and the MCP server: command `optimize`
 - Six drivers from HOQS: F185C, N185C, N216C, N123, N124 and N62C. The database now has 1975 ready-to-use drivers from 33 manufacturers
 - “Feedback” button: report a bug or suggest an idea. Opens a filled-in GitHub form or an email with app version and operating system, nothing is sent by itself
+- Enclosure icons checked against the calculation model. Paraflex: the driver was drawn the wrong way round, its magnet side now faces the short path and its front the long one. In the simplified Paraflex the calculation follows, which only shifts the phase by 180°. Small drawing fixes for the parallel 8th-order bandpass and the compound horn
 
 ## 0.1.0
 

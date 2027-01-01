@@ -165,6 +165,7 @@ double regelverstoss(Json d) {
     case 'tl':
       weg('segs', 'a0', .3);
     case 'pf':
+      // Die Kammer sitzt vor der Membran. Das Mass fuer hinten ist groesser und bleibt als Sicherheit
       o += _zuWenig(w('vc'), hinten);
       trichter(w('ss'), w('sm'), w('ls'), .5);
     default:

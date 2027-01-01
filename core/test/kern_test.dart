@@ -59,6 +59,14 @@ void main() {
     expect(() => setze(d, {'br.fb': 200}), fehler('Port waere kuerzer'));
   });
 
+  test('Vereinfachte Paraflex: Kammer und langer Weg vor der Membran, Magnetseite im kurzen Weg', () {
+    final n = netz(pruefe(jsonDecode(File('test/beispiele/pf.json').readAsStringSync())));
+    double weg(int i) => n.teile.whereType<Kanal>().firstWhere((k) => k.i == i).st.fold(0.0, (s, e) => s + e.L);
+    expect(n.teile.whereType<Kammer>().single.i, n.treiber.vorn);
+    expect(weg(n.treiber.vorn), closeTo(2.6, 1e-9));
+    expect(weg(n.treiber.hinten), closeTo(.8, 1e-9));
+  });
+
   test('Neue Funktionen wirken und stehen im Entwurf', () {
     final d = pruefe(neu('x', 'horn', drv)), n = pruefe(setze(d, {'env.boxen': 2}));
     expect(zusaetze(d), isEmpty);

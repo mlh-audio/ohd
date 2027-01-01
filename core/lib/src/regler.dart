@@ -73,7 +73,7 @@ final regler = <String, List<Regler>>{
   'od': [..._horn('od', 800, 8000, 80, 450), _p('Anfang', 'od.a0', 100, 1500, 10, 'cm²'), _p('Rückkammer', 'od.vrc', 5, 250, 1, 'L')],
   'ch': [..._horn('ch', 500, 6000, 60, 450, 'Mündung vorn'), _p('Rückkammer', 'ch.vrc', 0, 150, 1, 'L'), _p('Anfang Horn hinten', 'ch.a5', 100, 1500, 10, 'cm²')],
   'ph': [..._horn('ph', 500, 5000, 80, 450), _p('Anfang', 'ph.a0', 100, 1500, 10, 'cm²'), _p('Kammerlänge hinten', 'ph.l5', 5, 120, 1, 'cm'), _p('Weg hinten', 'ph.l6', 10, 300, 1, 'cm')],
-  'pf': [_p('Kurzer Weg (vorn)', 'pf.ls', 20, 160, 1, 'cm'), _p('Langer Weg (hinten)', 'pf.ll', 120, 400, 2, 'cm'), _p('Kammer', 'pf.vc', 5, 100, 1, 'L'), _p('Mündung', 'pf.sm', 800, 5000, 50, 'cm²')],
+  'pf': [_p('Kurzer Weg (Rückseite)', 'pf.ls', 20, 160, 1, 'cm'), _p('Langer Weg (Vorderseite)', 'pf.ll', 120, 400, 2, 'cm'), _p('Kammer', 'pf.vc', 5, 100, 1, 'L'), _p('Mündung', 'pf.sm', 800, 5000, 50, 'cm²')],
   for (final t in familie.keys)
     t: [
       for (final k in kammern(t)) _p(_kammername(t, k), '$t.v$k', 5, 300, 1, 'L', [k]),

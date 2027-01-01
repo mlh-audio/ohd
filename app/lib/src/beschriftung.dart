@@ -49,7 +49,7 @@ const erklaerung = <String, String>{
   'tl': 'Die Rückseite des Treibers läuft durch einen langen Kanal nach außen.',
   'horn': 'Mündung und Länge ziehen alle Abschnitte mit. Einzeln stellst du sie unter „Alle Werte“ ein.',
   'th': 'Der Treiber sitzt mit beiden Seiten im selben Horn, einmal am Anfang und einmal kurz vor der Mündung.',
-  'pf': 'Vorderseite in den kurzen Weg, Rückseite über die Kammer in den langen Weg, beide zu einer Mündung.',
+  'pf': 'Vorderseite über die Kammer in den langen Weg, Rückseite (Magnetseite) in den kurzen Weg, beide zu einer Mündung.',
   'pm': 'Statt eines Ports schwingt eine Membran ohne Antrieb mit. Kein Luftrauschen, dafür Gewicht.',
   'dbr': 'Zwei Kammern hintereinander: Kammer 1 öffnet in Kammer 2, erst die nach außen.',
   'abc': 'Beide Kammern haben einen Kanal nach außen und sind zusätzlich verbunden.',
@@ -62,7 +62,7 @@ const erklaerung = <String, String>{
   'bpc': 'Vorn zwei Kammern hintereinander, hinten ein eigener Kanal nach außen.',
   'od': 'Der Treiber sitzt seitlich im Horn. Das Stück davor ist am Ende geschlossen.',
   'ch': 'Vorderseite und Rückseite haben je ein eigenes Horn.',
-  'ph': 'Die vier Paraflex-Arten mit allen Maßen, aufgebaut wie in Hornresp.',
+  'ph': 'Die vier Paraflex-Arten mit allen Maßen, aufgebaut wie in Hornresp. Wie dort sitzt bei PH1 und PH3 die Vorderseite am Horn. Drehst du den Treiber um, ändert sich nur die Phase um 180°.',
 };
 
 const formNamen = <String, String>{'con': 'Kegel', 'exp': 'Expo', 'hyp': 'Hyperbel', 'par': 'Parabolisch', 'tra': 'Traktrix', 'os': 'OS-Waveguide'};
@@ -258,7 +258,7 @@ const werte = <String, List<Wert>>{
     (kurz: 'Atc', name: 'Querschnitt der Vorkammer, 0 = reines Volumen', pfad: 'horn.atc', einheit: 'cm²', stellen: 0, min: 0, max: 20000),
   ],
   'pf': [
-    (kurz: 'Vc', name: 'Kammer hinten', pfad: 'pf.vc', einheit: 'L', stellen: 1, min: 0.1, max: 1000),
+    (kurz: 'Vc', name: 'Kammer vor der Membran', pfad: 'pf.vc', einheit: 'L', stellen: 1, min: 0.1, max: 1000),
     (kurz: 'L1', name: 'Kurzer Weg, Länge', pfad: 'pf.ls', einheit: 'cm', stellen: 1, min: 1, max: 600),
     (kurz: 'S1', name: 'Kurzer Weg, Anfang', pfad: 'pf.ss', einheit: 'cm²', stellen: 0, min: 10, max: 10000),
     (kurz: 'L2', name: 'Langer Weg, Länge', pfad: 'pf.ll', einheit: 'cm', stellen: 1, min: 1, max: 1000),
