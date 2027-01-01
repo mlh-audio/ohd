@@ -125,9 +125,16 @@ The server runs on your computer and opens no network port.
 1. **Download:** unpack [ohd-mac.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-mac.zip) or [ohd-windows.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-windows.zip) and drag the folder `ohd` into your user folder. On a Mac you have to [allow the program](docs/en/automation.md#installing) once.
 2. **Connect:** in Claude Code, one command in the terminal is enough. For Claude Desktop, enter the path once [in the settings](docs/en/automation.md#setting-it-up-in-claude).
 
+   Mac:
+
    ```sh
-   claude mcp add --scope user ohd -- ~/ohd/ohd mcp                   # Mac
-   claude mcp add --scope user ohd -- "$HOME\ohd\ohd.exe" mcp         # Windows, in PowerShell
+   claude mcp add --scope user ohd -- ~/ohd/ohd mcp
+   ```
+
+   Windows, in PowerShell:
+
+   ```powershell
+   claude mcp add --scope user ohd -- "$HOME\ohd\ohd.exe" mcp
    ```
 3. **Ask:** restart Claude and go ahead.
 

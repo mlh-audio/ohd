@@ -112,9 +112,16 @@ First [install](#installing) `ohd` and start it once.
 
 **Claude Code:** Enter this command in the terminal, not inside a running chat.
 
+Mac:
+
 ```sh
-claude mcp add --scope user ohd -- ~/ohd/ohd mcp                   # Mac
-claude mcp add --scope user ohd -- "$HOME\ohd\ohd.exe" mcp         # Windows, in PowerShell
+claude mcp add --scope user ohd -- ~/ohd/ohd mcp
+```
+
+Windows, in PowerShell:
+
+```powershell
+claude mcp add --scope user ohd -- "$HOME\ohd\ohd.exe" mcp
 ```
 
 `--scope user` makes `ohd` available in every folder, not only in the one where you enter the command. Then restart Claude Code. `/mcp` shows whether `ohd` is connected.
