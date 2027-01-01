@@ -34,7 +34,8 @@ EN = {
     'einrichten': ('Set up in three steps', (
         ('Download', '<a href="{ohd_mac}">ohd for Mac</a> or <a href="{ohd_windows}">ohd for Windows</a>: unpack it and drag the folder <code>ohd</code> into your user folder. On a Mac you have to <a href="{automatik}#installing">allow the program</a> once.'),
         ('Connect', 'In Claude Code, one command in the terminal is enough. For Claude Desktop, enter the path once <a href="{automatik}#setting-it-up-in-claude">in the settings</a>.'),
-        ('Ask', 'Restart Claude and go ahead, for example: “Which 12-inch driver goes lowest in an 80 litre bass reflex box and still reaches 115&nbsp;dB?”'))),
+        ('Ask', 'Restart Claude and go ahead, for example: “Which 12-inch driver goes lowest in an 80 litre bass reflex box and still reaches 115&nbsp;dB?”')),
+        'Prefer a local AI? With programs such as Jan (open source) or LM Studio, the model runs on your own computer. <a href="{automatik}#with-an-ai-on-your-own-computer">How to set it up</a>. Small models have a harder time with that many tools.'),
     # Echter Ablauf ueber den MCP-Server, 01.01.2027: alle Aufrufe stehen in der README unter "Ask an AI"
     'gespraech': (
         ('frage', 'I need a PA subwoofer: 40 to 100 Hz, at most 150 litres, 1000 watts. Bass reflex or tapped horn, and with which driver?'),
@@ -100,7 +101,8 @@ DE = {
     'einrichten': ('In drei Schritten eingerichtet', (
         ('Laden', '<a href="{ohd_mac}">ohd für Mac</a> oder <a href="{ohd_windows}">ohd für Windows</a> auspacken und den Ordner <code>ohd</code> in deinen Benutzerordner ziehen. Auf dem Mac musst du das Programm einmal <a href="{automatik}#installieren">erlauben</a>.'),
         ('Verbinden', 'In Claude Code reicht ein Befehl im Terminal. Für Claude Desktop trägst du den Pfad einmal <a href="{automatik}#in-claude-einrichten">in die Einstellungen</a> ein.'),
-        ('Fragen', 'Claude neu starten und loslegen, zum Beispiel: „Welcher 12-Zöller spielt in 80 Litern Bassreflex am tiefsten und schafft noch 115&nbsp;dB?“'))),
+        ('Fragen', 'Claude neu starten und loslegen, zum Beispiel: „Welcher 12-Zöller spielt in 80 Litern Bassreflex am tiefsten und schafft noch 115&nbsp;dB?“')),
+        'Lieber eine lokale KI? Mit Programmen wie Jan (quelloffen) oder LM Studio läuft das Modell auf deinem eigenen Rechner. <a href="{automatik}#mit-einer-ki-auf-deinem-rechner">So richtest du es ein</a>. Kleine Modelle tun sich mit den vielen Werkzeugen schwerer.'),
     'gespraech': (
         ('frage', 'Ich brauche einen PA-Subwoofer: 40 bis 100 Hz, höchstens 150 Liter, 1000 Watt. Bassreflex oder Tapped Horn, und mit welchem Treiber?'),
         ('rufe', (('find_drivers', 'Tapped Horn, 1154 PA-Treiber, 11 s'), ('find_drivers', 'Bassreflex, 1154 PA-Treiber, 6 s'))),

@@ -2,7 +2,7 @@
 
 **English** | [Deutsch](../de/automatisierung.md)
 
-The program `ohd` calculates without the app: in the terminal, in scripts, or as a tool for AI assistants such as Claude. It uses the same engine as the app. All results are **calculated (1D), not measured**.
+The program `ohd` calculates without the app: in the terminal, in scripts, or as a tool for AI assistants such as Claude or a model on your own computer. It uses the same engine as the app. All results are **calculated (1D), not measured**.
 
 Commands, options and the field names in the output are English everywhere, so scripts work in every language. Help, notes and error messages are English too, or German with `--lang de`. To switch permanently, set the environment variable `OHD_LANG` to `de`.
 
@@ -147,6 +147,20 @@ On Windows the path is `"C:\\Users\\YOURNAME\\ohd\\ohd.exe"`, with double backsl
 3. Quit Claude Desktop completely and open it again. The first time, Claude asks whether it may use the tools of `ohd`.
 
 If it does not work, first check that `ohd` starts in the terminal. If it does, the path is usually wrong.
+
+## With an AI on your own computer
+
+`ohd` also works with programs that run a language model directly on your computer. Then your questions stay there too. According to their documentation, these two can start local MCP servers. We have not tried them with `ohd` yet, so tell us how it goes.
+
+**[Jan](https://docs.jan.ai/desktop/integrations/mcp-servers)** (open source, for Mac, Windows and Linux):
+
+1. Open “Settings”, then “MCP Servers”, and click “+ Add MCP Server”.
+2. Choose STDIO for “Transport”, enter the full path to `ohd` for “Command” and `mcp` for “Args”.
+3. Turn the server on. If a search takes longer than 30 seconds, raise “Tool call timeout”.
+
+**[LM Studio](https://lmstudio.ai/docs/app/mcp)** (free, version 0.3.17 or later, for Mac, Windows and Linux): open the “Program” tab on the right, choose “Install” and “Edit mcp.json”, and add the same entry as for Claude Desktop above.
+
+Use a model that can call tools (“tool use”) and set a context length of 16,000 tokens or more, because the descriptions of the 25 tools alone take several thousand. Small models more often pick the wrong tool or repeat results incorrectly. Check important numbers with `ohd simulate` or in the app.
 
 Other programs that support local MCP servers need the same two details: the path to `ohd` and the argument `mcp`.
 

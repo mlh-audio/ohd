@@ -105,7 +105,7 @@ Die Bauregeln sind Erfahrungswerte, und wie sich ein Horn falten lässt, prüft 
 
 ## Frag eine KI
 
-Die Befehlszeile `ohd` ist auch ein [MCP](https://modelcontextprotocol.io)-Server mit 25 Werkzeugen. Claude und andere KI-Assistenten benutzen damit dieselbe Suche wie die App. Du beschreibst mit eigenen Worten, was du brauchst, der Assistent wählt die Werkzeuge, und die Zahlen kommen aus dem Rechenkern.
+Die Befehlszeile `ohd` ist auch ein [MCP](https://modelcontextprotocol.io)-Server mit 25 Werkzeugen. Claude, andere KI-Assistenten und auch Modelle auf deinem eigenen Rechner benutzen damit dieselbe Suche wie die App. Du beschreibst mit eigenen Worten, was du brauchst, der Assistent wählt die Werkzeuge, und die Zahlen kommen aus dem Rechenkern.
 
 ![Gespräch: drei Fragen zu einem PA-Subwoofer, die benutzten Werkzeuge und die Antworten mit Tabellen](docs/images/de/ask-ai.gif)
 
@@ -162,6 +162,8 @@ Der Server läuft auf deinem Rechner und öffnet keinen Netzwerkanschluss.
    claude mcp add --scope user ohd -- "$HOME\ohd\ohd.exe" mcp
    ```
 3. **Fragen:** Claude neu starten und loslegen.
+
+**Lieber eine lokale KI?** Mit Programmen wie [Jan](https://docs.jan.ai/desktop/integrations/mcp-servers) (quelloffen) oder [LM Studio](https://lmstudio.ai/docs/app/mcp) läuft das Modell auf deinem eigenen Rechner. [So richtest du es ein](docs/de/automatisierung.md#mit-einer-ki-auf-deinem-rechner). Kleine Modelle tun sich mit den vielen Werkzeugen schwerer.
 
 Das kannst du noch fragen:
 

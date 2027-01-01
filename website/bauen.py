@@ -172,7 +172,7 @@ for s, T in SPRACHEN.items():
 <section class="breit paar"><div class="text">{kopf('befehl')}<p class="klein">{T['befehl'][2]}</p></div><div class="vorfuehrung"><pre class="terminal" tabindex="0" data-spiel="terminal">{terminal()}</pre><p class="klein">{spiel}</p></div></section>
 <section class="breit paar links"><div class="text">{kopf('mcp')}</div>
 <div class="vorfuehrung"><div class="gespraech" tabindex="0" data-spiel="gespraech">{gespraech(T['gespraech'])}</div><p class="klein">{spiel}{T['mcp'][2]}</p></div></section>
-<section class="breit einrichten"><h3>{T['einrichten'][0]}</h3><ol>{schritte}</ol>{VERBINDEN}</section>
+<section class="breit einrichten"><h3>{T['einrichten'][0]}</h3><ol>{schritte}</ol>{VERBINDEN}<p class="lokal">{f(T['einrichten'][2])}</p></section>
 </div>
 <section class="breit spalten"><div><h2>{T['hornresp'][0]}</h2>{f(T['hornresp'][1])}</div><div><h2>{T['gleich'][0]}</h2>{T['gleich'][1]}{tabelle(T['gleich'][2], T['gleich'][3])}{f(T['gleich'][4])}</div></section>
 <section class="breit paar" id="feedback"><div class="text">{kopf('feedback')}<p>{T['feedback'][2]}</p><div class="tun"><a class="knopf" href="{REPO}/issues/new/choose">{T['feedback'][3]}</a><a class="knopf leer" href="mailto:{POST}?subject=Open%20Horn%20Designer">{T['feedback'][4]}</a></div></div><div class="vorfuehrung">{film('feedback', s, w, T['aufnahme'] + 'Feedback')}<p class="klein">{spiel}</p></div></section>

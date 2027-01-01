@@ -2,7 +2,7 @@
 
 [English](../en/automation.md) | **Deutsch**
 
-Das Programm `ohd` rechnet ohne die App: im Terminal, in Skripten oder als Werkzeug für KI-Assistenten wie Claude. Es benutzt denselben Rechenkern wie die App. Alle Ergebnisse sind **gerechnet (1D), nicht gemessen**.
+Das Programm `ohd` rechnet ohne die App: im Terminal, in Skripten oder als Werkzeug für KI-Assistenten wie Claude oder ein Modell auf deinem eigenen Rechner. Es benutzt denselben Rechenkern wie die App. Alle Ergebnisse sind **gerechnet (1D), nicht gemessen**.
 
 Befehle, Angaben und die Feldnamen der Ausgabe sind überall englisch, damit Skripte in jeder Sprache laufen. Hilfe, Hinweise und Fehlermeldungen kommen mit `--lang de` auf Deutsch. Dauerhaft geht das mit der Umgebungsvariable `OHD_LANG`:
 
@@ -152,6 +152,20 @@ Unter Windows heißt der Pfad `"C:\\Users\\DEINNAME\\ohd\\ohd.exe"`, mit doppelt
 3. Claude Desktop ganz beenden und neu öffnen. Beim ersten Mal fragt Claude, ob es die Werkzeuge von `ohd` benutzen darf.
 
 Klappt es nicht, prüf zuerst, ob `ohd` im Terminal startet. Wenn ja, stimmt meist der Pfad nicht.
+
+## Mit einer KI auf deinem Rechner
+
+`ohd` geht auch mit Programmen, die ein Sprachmodell direkt auf deinem Rechner laufen lassen. Dann bleiben auch deine Fragen dort. Diese beiden können laut ihrer Anleitung lokale MCP-Server starten. Mit `ohd` ausprobiert haben wir sie noch nicht, schreib uns gern, wie es läuft.
+
+**[Jan](https://docs.jan.ai/desktop/integrations/mcp-servers)** (quelloffen, für Mac, Windows und Linux):
+
+1. „Settings“, dann „MCP Servers“ öffnen und auf „+ Add MCP Server“ klicken.
+2. Bei „Transport“ STDIO wählen, bei „Command“ den vollen Pfad zu `ohd` eintragen und bei „Args“ `mcp`.
+3. Den Server einschalten. Dauert eine Suche länger als 30 Sekunden, stell „Tool call timeout“ höher.
+
+**[LM Studio](https://lmstudio.ai/docs/app/mcp)** (kostenlos, ab Version 0.3.17, für Mac, Windows und Linux): Rechts den Reiter „Program“ öffnen, „Install“ und „Edit mcp.json“ wählen und denselben Eintrag wie oben bei Claude Desktop einsetzen.
+
+Nimm ein Modell, das Werkzeuge benutzen kann („tool use“), und stell eine Kontextlänge von 16.000 Tokens oder mehr ein, denn schon die Beschreibungen der 25 Werkzeuge brauchen mehrere Tausend. Kleine Modelle wählen öfter das falsche Werkzeug oder geben Ergebnisse falsch wieder. Prüf wichtige Zahlen dann mit `ohd simulate` oder in der App.
 
 Andere Programme, die lokale MCP-Server können, brauchen dieselben zwei Angaben: den Pfad zu `ohd` und die Angabe `mcp`.
 

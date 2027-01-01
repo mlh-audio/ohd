@@ -105,7 +105,7 @@ The building rules are rules of thumb, and the search does not check how a horn 
 
 ## Ask an AI
 
-The command line tool `ohd` is also an [MCP](https://modelcontextprotocol.io) server with 25 tools. Claude and other AI assistants use the same search as the app. You describe what you need in your own words, the assistant picks the tools, and the numbers come from the engine.
+The command line tool `ohd` is also an [MCP](https://modelcontextprotocol.io) server with 25 tools. Claude, other AI assistants and models on your own computer use the same search as the app. You describe what you need in your own words, the assistant picks the tools, and the numbers come from the engine.
 
 ![Chat: three questions about a PA subwoofer, the tools used and the answers with tables](docs/images/en/ask-ai.gif)
 
@@ -162,6 +162,8 @@ The server runs on your computer and opens no network port.
    claude mcp add --scope user ohd -- "$HOME\ohd\ohd.exe" mcp
    ```
 3. **Ask:** restart Claude and go ahead.
+
+**Prefer a local AI?** With programs such as [Jan](https://docs.jan.ai/desktop/integrations/mcp-servers) (open source) or [LM Studio](https://lmstudio.ai/docs/app/mcp), the model runs on your own computer. [How to set it up](docs/en/automation.md#with-an-ai-on-your-own-computer). Small models have a harder time with that many tools.
 
 More to ask:
 
