@@ -55,6 +55,6 @@ All optional, in mm. Columns are named like `Lochkreis (mm)`. `Eigenvolumen (Lit
 | `Flanschdicke` | flange thickness, with gasket for some manufacturers |
 | `Magnetdurchmesser`, `Magnethöhe` | widest part at the back of the motor (magnet, cover or basket) and its height |
 
-If the dimensions come from a different place than the other values, `Herkunft der Maße` says so. If the cutout is missing, the search uses the basket diameter. If the mounting depth is missing, it uses the overall depth.
+If the dimensions come from a different place than the other values, `Herkunft der Maße` says so. If the cutout is missing, or smaller than the basket according to the manufacturer, the search uses the basket diameter. If the mounting depth is missing, it uses the overall depth.
 
 Check: `cd app`, then `flutter test test/treiberdatenbank_test.dart`.

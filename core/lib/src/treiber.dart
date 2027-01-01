@@ -57,8 +57,12 @@ final class Datenblatt {
           e.key: d[e.value],
       };
 
-  /// Loch im Brett in mm. Ohne Empfehlung des Herstellers der Korb hinter dem Flansch, kleiner darf es nicht sein.
-  num? get oeffnung => (d['Ausschnitt (mm)'] ?? d['Korbdurchmesser (mm)']) as num?;
+  /// Loch im Brett in mm. Ohne Empfehlung des Herstellers der Korb hinter dem Flansch.
+  /// Kleiner als der Korb darf es nicht sein, bei manchen Herstellern ist die Empfehlung das aber.
+  num? get oeffnung {
+    final loch = d['Ausschnitt (mm)'] as num?, korb = d['Korbdurchmesser (mm)'] as num?;
+    return loch == null || (korb != null && korb > loch) ? korb : loch;
+  }
 
   /// Platz hinter dem Flansch in mm. Nennt das Datenblatt nur die Gesamttiefe, dann diese.
   num? get einbautiefe => (d['Einbautiefe (mm)'] ?? d['Gesamttiefe (mm)']) as num?;

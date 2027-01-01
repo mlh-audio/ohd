@@ -23,7 +23,7 @@ First preview.
 **Drivers**
 
 - Database with 1975 ready-to-use drivers from 33 manufacturers: Accuton, B&C, Beyma, BMS, Celestion, Dayton Audio, Eminence, FaitalPRO, Fane, Fostex, Gradient, HOQS, Lavoce, Mark Audio, Mivoc, Monacor, Morel, Oberton, Omnes Audio, Peerless, Precision Devices, PRV Audio, Purifi, RCF, SB Acoustics, SB Audience, Scan-Speak, SEAS, Sica, Tang Band, Visaton, Wavecor and 18 Sound
-- Mounting dimensions from datasheets and drawings on the “Drivers” page and in `show-driver`: overall size, bolt circle, screw holes, cutout, basket, depth, flange, magnet, displacement and weight. Overall size, bolt circle, cutout or basket, and depth are all known for 1685 drivers
+- Mounting dimensions from datasheets and drawings on the “Drivers” page and in `show-driver`: overall size, bolt circle, screw holes, cutout, basket, depth, flange, magnet, displacement and weight. Overall size, bolt circle, cutout or basket, and depth are all known for 1686 drivers
 - Every driver is marked with what its manufacturer offers it for: hi-fi, PA, car audio or instruments, some with more than one. The “Drivers” page can show just one of them, and turns uses, whole manufacturers or single drivers on and off for the automatic search
 - Favorites: mark drivers with a star, including your own. Show only favorites, swap to one right from the design, or search only among them
 - Compare drivers: try up to six more drivers in your enclosure, as curves in the chart and side by side in a table

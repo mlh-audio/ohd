@@ -45,6 +45,6 @@ Alle freiwillig, in mm. Die Spalten heißen zum Beispiel `Lochkreis (mm)`. Dazu 
 | `Flanschdicke` | Dicke des Flansches, je nach Hersteller mit Dichtung |
 | `Magnetdurchmesser`, `Magnethöhe` | dickste Stelle hinten am Antrieb (Magnet, Abdeckung oder Korb) und seine Höhe |
 
-Stammen die Maße aus einer anderen Stelle als die übrigen Werte, steht das in `Herkunft der Maße`. Die Suche nimmt für den Ausschnitt ersatzweise den Korbdurchmesser und für die Einbautiefe ersatzweise die Gesamttiefe.
+Stammen die Maße aus einer anderen Stelle als die übrigen Werte, steht das in `Herkunft der Maße`. Die Suche nimmt den Korbdurchmesser, wenn der Ausschnitt fehlt oder laut Hersteller kleiner als der Korb ist, und für die Einbautiefe ersatzweise die Gesamttiefe.
 
 Prüfen: `cd app`, dann `flutter test test/treiberdatenbank_test.dart`.

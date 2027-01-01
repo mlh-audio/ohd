@@ -16,6 +16,7 @@ void main() {
     final a = Datenblatt('Konus', {'Korbdurchmesser (mm)': 280, 'Gesamttiefe (mm)': 150}), b = Datenblatt('Konus', {'Ausschnitt (mm)': 284, 'Korbdurchmesser (mm)': 280, 'Einbautiefe (mm)': 138, 'Gesamttiefe (mm)': 150});
     expect([a.oeffnung, a.einbautiefe, b.oeffnung, b.einbautiefe], [280, 150, 284, 138]);
     expect([b.kurz()['cutout_mm'], b.kurz()['depth_mm']], [284, 138]);
+    expect(Datenblatt('Konus', {'Ausschnitt (mm)': 353, 'Korbdurchmesser (mm)': 355}).oeffnung, 355, reason: 'der Korb muss hindurch');
     expect([a.einbau()['ausschnitt_mm'], a.einbau()['korb_hinten_mm']], [null, 280], reason: 'das Datenblatt selbst bleibt unveraendert');
   });
 

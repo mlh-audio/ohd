@@ -178,7 +178,7 @@ Du hast einen Plan oder eine Hornresp-Datei und suchst dafür einen Treiber:
 3. „Ausschnitt höchstens“ und „Einbautiefe höchstens“ eintragen, damit der Treiber hineinpasst. Fehlt ein Maß im Datenblatt, bleibt der Treiber in der Liste und zeigt dort einen Strich. Prüfe es dann selbst.
 4. Suchen. Die Zeile „Jetzt“ zeigt zum Vergleich deinen jetzigen Treiber.
 
-Lochkreis, Schraublöcher, Magnet und weitere Einbaumaße stehen auf der Seite „Treiber“ beim Datenblatt, soweit der Hersteller sie nennt. Ob sie zum Plan passen, prüfst du selbst. Nennt ein Hersteller keinen Ausschnitt, zählt der Korb hinter dem Flansch. Nennt er nur die Gesamttiefe, zählt diese.
+Lochkreis, Schraublöcher, Magnet und weitere Einbaumaße stehen auf der Seite „Treiber“ beim Datenblatt, soweit der Hersteller sie nennt. Ob sie zum Plan passen, prüfst du selbst. Nennt ein Hersteller keinen Ausschnitt oder einen kleineren als den Korb, zählt der Korb hinter dem Flansch. Nennt er nur die Gesamttiefe, zählt diese.
 
 ## Dateien
 
