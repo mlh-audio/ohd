@@ -116,7 +116,7 @@ for s, T in SPRACHEN.items():
 <main>
 <div class="breit gross">{bild('entwurf', s, w, 2720, 1760, T['bild_entwurf'], True)}<div class="text quer">{kopf('entwurf')}</div></div>
 <section class="breit"><div class="text">{kopf('formen')}</div>{bauformen(s)}</section>
-<section class="breit paar"><div class="text">{kopf('vergleich')}</div>{bild('vergleich', s, w, 2244, 1478, T['bild_vergleich'])}</section>
+<section class="breit paar"><div class="text">{kopf('vergleich')}</div>{bild('vergleich', s, w, 2244, 1386, T['bild_vergleich'])}</section>
 <section class="breit paar links"><div class="text">{kopf('treiber')}</div>{bild('treiber', s, w, 2244, 1334, T['bild_treiber'])}</section>
 <div class="tief">
 <section class="breit paar"><div class="text">{kopf('befehl')}<p class="klein">{T['befehl'][2]}</p></div><pre class="terminal" tabindex="0">{TERMINAL}</pre></section>
