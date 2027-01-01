@@ -49,6 +49,14 @@ jobs:
           flutter --version
           (cd core && dart pub get)
           (cd app && flutter pub get --enforce-lockfile)
+      - name: Version des Releases passt zur App
+        # Sonst meldet die App ihre eigene Version für immer als neu
+        if: runner.os == 'Linux' && (startsWith(github.ref, 'refs/tags/v') || (inputs.version != '' && inputs.version != '-'))
+        env:
+          MARKE: ${{ inputs.version && format('v{0}', inputs.version) || github.ref_name }}
+        run: |
+          app=$(sed -nE 's/^version: ([0-9.]+).*/\1/p' app/pubspec.yaml)
+          test "${MARKE#v}" = "$app" || { echo "::error::Release ${MARKE#v}, aber in app/pubspec.yaml steht $app"; exit 1; }
       - name: Rechenkern prüfen
         working-directory: core
         run: dart analyze && dart test
@@ -228,6 +236,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           pattern: '{windows,mac,linux}'
@@ -239,10 +248,14 @@ jobs:
           MARKE: ${{ inputs.version && format('v{0}', inputs.version) || github.ref_name }}
         # Nicht als Pre-release anlegen: Die Download-Knöpfe der Webseite nutzen releases/latest, das überspringt Pre-releases.
         # Ein Entwurf ist nur für Mitwirkende sichtbar. Fehlt die Marke noch, entsteht sie erst beim Veröffentlichen.
+        # Die Neuerungen stehen oben, die App zeigt alles bis zur Trennlinie (---) an.
         run: |
+          awk -v v="${MARKE#v}" '/^## /{an = ($2 == v); next} an' CHANGELOG.md > text.md
+          grep -q '[^[:space:]]' text.md || echo "::warning::Kein Abschnitt für ${MARKE#v} in CHANGELOG.md"
+          printf '\n---\n\n%s\n' "Preview. All results are calculated (1D), not measured. Installing and first steps: [English](https://github.com/$GITHUB_REPOSITORY/blob/$MARKE/docs/en/manual.md) | [Deutsch](https://github.com/$GITHUB_REPOSITORY/blob/$MARKE/docs/de/anleitung.md)" >> text.md
           cd pakete
           sha256sum -- * > ../SHA256SUMS.txt
           gh release create "$MARKE" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
             --title "Open Horn Designer ${MARKE#v}" \
-            --notes "Preview. All results are calculated (1D), not measured. Installing and first steps: [English](https://github.com/$GITHUB_REPOSITORY/blob/$MARKE/docs/en/manual.md) | [Deutsch](https://github.com/$GITHUB_REPOSITORY/blob/$MARKE/docs/de/anleitung.md)" \
+            --notes-file ../text.md \
             * ../SHA256SUMS.txt

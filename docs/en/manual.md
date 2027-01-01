@@ -201,7 +201,13 @@ To make a backup, export the design as `.json`. The automatically saved data is 
 - Mac: `~/Library/Containers/org.openspeakertools.openHornDesigner`
 - Linux: `~/.local/share/org.openspeakertools.open_horn_designer`
 
-The app needs no internet and sends nothing by itself.
+The app needs no internet. Your designs stay on your computer.
+
+## New versions
+
+At startup, the app asks GitHub for the latest version. If there is a new one, “Version … is available” appears at the top right. Click it to see what is new and the “Download” button. Close the app before installing, your designs are kept. The app downloads and installs nothing by itself.
+
+As with any web page, GitHub sees your IP address. The app sends nothing else. To turn it off: “Settings”, “Check for a new version at startup”.
 
 ## Limits
 

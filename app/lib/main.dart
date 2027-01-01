@@ -12,6 +12,8 @@ import 'src/bausteine.dart';
 import 'src/modell.dart';
 import 'src/seiten.dart';
 import 'src/speicher.dart';
+import 'src/update.dart';
+import 'src/update_netz.dart';
 import 'src/zustand.dart';
 
 Future<void> main() async {
@@ -29,7 +31,7 @@ Future<void> main() async {
   // Beispiele und Meldungen entstehen in der Systemsprache, danach gilt die gespeicherte Wahl
   await ladeSprachen(rootBundle);
   setzeSprache('');
-  final app = App(db, sichere: schreibeZustand, sichereAuswahl: schreibeAuswahl, sichereFavoriten: schreibeFavoriten);
+  final app = App(db, sichere: schreibeZustand, sichereAuswahl: schreibeAuswahl, sichereFavoriten: schreibeFavoriten, holeRelease: () => holeText(neuestesRelease));
   Future<void> leseAuswahl() async {
     try {
       app.auswahlGelesen(await ladeAuswahl());
@@ -52,6 +54,7 @@ Future<void> main() async {
     return AppExitResponse.exit;
   }, onInactive: () => unawaited(app.sichereJetzt()), onResume: () => unawaited(leseAuswahl()));
   runApp(OpenHornDesigner(app));
+  unawaited(app.sucheUpdate());
 }
 
 class OpenHornDesigner extends StatelessWidget {

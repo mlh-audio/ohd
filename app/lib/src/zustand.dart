@@ -11,6 +11,7 @@ import 'ansichten.dart';
 import 'beschriftung.dart';
 import 'modell.dart';
 import 'treibersuche.dart';
+import 'update.dart';
 
 final class Eintrag {
   String text, stand;
@@ -33,7 +34,7 @@ typedef Meldung = ({String text, VoidCallback? zurueck});
 typedef Geloescht = ({Json entwurf, Verlauf verlauf, int stelle, bool imVergleich});
 
 class App extends ChangeNotifier {
-  App(this.datenbank, {this.sichere, this.sichereAuswahl, this.sichereFavoriten, this.auswahl = const Treiberauswahl()}) {
+  App(this.datenbank, {this.sichere, this.sichereAuswahl, this.sichereFavoriten, this.holeRelease, this.auswahl = const Treiberauswahl()}) {
     verbindeKern();
     _anfang();
   }
@@ -91,6 +92,13 @@ class App extends ChangeNotifier {
   /// Gewaehlte Sprache, leer = wie das System.
   String sprache = '';
 
+  /// Beim Start auf GitHub nach einer neuen Version sehen. [holeRelease] liefert die Antwort, null ohne Internet oder ohne Release.
+  bool updateHinweis = true;
+  final Future<String?> Function()? holeRelease;
+
+  /// Die neue Version, sobald eine gefunden ist.
+  Release? update;
+
   /// Geloeschte Entwuerfe dieser Sitzung, der letzte zuerst zurueck.
   final papierkorb = <Geloescht>[];
 
@@ -145,7 +153,7 @@ class App extends ChangeNotifier {
   String alsText() => jsonEncode({
         'v': 1, 'entwuerfe': entwuerfe, 'aktuell': aktuell, 'seite': seite, 'reiter': reiter, 'ansicht': ansicht, 'zweite': zweite, 'vergleichAnsicht': vergleichAnsicht, 'bereich': bereich, //
         'glaettung': glaettung, 'zoll': zoll, 'treiberbereich': treiberbereich, 'nurFavoriten': nurFavoriten, 'treibervergleich': treibervergleich, 'treiberansicht': treiberansicht, 'sortierung': [sortierung.$1, sortierung.$2], 'treiberwahl': treiberwahl, 'festgehalten': festgehalten, 'vergleich': vergleich,
-        'luft': luft, 'offen': offen, 'eigeneTreiber': eigeneTreiber, 'sprache': sprache,
+        'luft': luft, 'offen': offen, 'eigeneTreiber': eigeneTreiber, 'sprache': sprache, 'updateHinweis': updateHinweis,
         'verlaeufe': {
           for (final e in verlaeufe.entries)
             e.key: {'stelle': e.value.stelle, 'liste': [for (final x in e.value.liste) {'t': x.text, 's': x.stand}]},
@@ -188,6 +196,7 @@ class App extends ChangeNotifier {
       vergleich = [for (final x in o['vergleich'] as List) if (verlaeufe.containsKey(x)) x as String];
       luft = o['luft'];
       sprache = wahl(o['sprache'], sprachen.keys, '');
+      updateHinweis = o['updateHinweis'] != false;
       offen = {for (final e in (o['offen'] as Map).entries) e.key as String: e.value as bool};
       papierkorb.clear();
       _geradeGeloescht = false;
@@ -572,6 +581,21 @@ class App extends ChangeNotifier {
     sprache = kennung;
     setzeSprache(kennung);
     _melde();
+  }
+
+  Future<void> sucheUpdate() async {
+    if (!updateHinweis) return;
+    final r = neueresRelease(await holeRelease?.call(), version);
+    if (r == null || !updateHinweis) return;
+    update = r;
+    _melde(false);
+  }
+
+  void stelleUpdateHinweis(bool an) {
+    updateHinweis = an;
+    if (!an) update = null;
+    _melde();
+    if (an) unawaited(sucheUpdate());
   }
 
   /// Einstellung der Oberflaeche aendern.
