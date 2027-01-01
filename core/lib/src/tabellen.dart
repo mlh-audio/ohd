@@ -294,7 +294,17 @@ const typZusatz = <String, Map<String, Feld>>{
   },
   'od': {'tal': _tal, 'zu': _zu},
   'ch': {'atc': Feld('Querschnitt der Vorkammer, 0 = reines Volumen', 'cm²', 0, 20000, 0)},
+  'ph': {
+    'f6': Feld('Form der Abschnitte 5 und 6: 0 = konisch, 1 = exponentiell, 2 = parabolisch', '', 0, 2, 0),
+    'f7': Feld('Form von Abschnitt 7: 0 = konisch, 1 = exponentiell, 2 = parabolisch', '', 0, 2, 0),
+    'fr5': Feld('Daemmstoff in Abschnitt 5: laengenspezifischer Stroemungswiderstand, 0 = leer', 'Pa s/m²', 0, 200000, 0),
+    'fr6': Feld('Daemmstoff in Abschnitt 6: laengenspezifischer Stroemungswiderstand, 0 = leer', 'Pa s/m²', 0, 200000, 0),
+    'fr7': Feld('Daemmstoff in Abschnitt 7: laengenspezifischer Stroemungswiderstand, 0 = leer', 'Pa s/m²', 0, 200000, 0),
+  },
 };
+
+/// Formen der hinteren Paraflex-Abschnitte (Felder f6 und f7), wie sie Hornresp kennt.
+const phFormen = ['con', 'exp', 'par'];
 const segZusatz = <String, Feld>{'von': Feld('Anfangsflaeche nach einem Flaechensprung, 0 = wie das Ende davor', 'cm²', 0, 100000, 0)};
 
 /// Filterarten: Name und moegliche Ordnungen.

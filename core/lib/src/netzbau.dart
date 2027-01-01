@@ -254,21 +254,21 @@ Netz netz(Json d) {
           case 'ph':
             // Aufbau aus dem Systemmodell von Hornresp
             final s6 = w('s6') / 1e4, s8 = w('s8') / 1e4, l5 = w('l5') / 100, l6 = w('l6') / 100, art = w('art').toInt();
-            final s7 = m.pow(m.sqrt(s6) + (m.sqrt(s8) - m.sqrt(s6)) * l5 / (l5 + l6), 2).toDouble(), r = kn();
-            kanal(r, null, kegel(s7, s6, l5));
-            final w6 = kegel(s7, s8, l6), w7 = kegel(s8, w('s9') / 1e4, w('l7') / 100);
+            final f6 = phFormen[w('f6').toInt()], f7 = phFormen[w('f7').toInt()], s7 = phS7(b) / 1e4, r = kn();
+            kanal(r, null, abschnitt(f6, s7, s6, l5, fr: w('fr5')));
+            final w6 = abschnitt(f6, s7, s8, l6, fr: w('fr6')), w7 = abschnitt(f7, s8, w('s9') / 1e4, w('l7') / 100, fr: w('fr7'));
             if (art <= 2) {
               // PH1, PH2: Abschnitt 6 und 7 hintereinander zum Horn
               kanal(r, no[art == 1 ? 3 : 1], [...w6, ...w7]);
-              vorn = no[art == 1 ? 1 : 3]!;
-              hinten = r;
+              // Polung wie Hornresp: bei PH1 zeigt die Vorderseite ins Horn, bei PH2 in die Kammer
+              (vorn, hinten) = art == 1 ? (no[1]!, r) : (r, no[3]!);
             } else {
               // PH3, PH4: Abschnitt 7 sitzt am Treiber
               final q = kn();
               kanal(r, no[art == 3 ? 3 : 1], w6);
               art == 3 ? kanal(q, no[1], w7) : kanal(q, r, w7);
-              vorn = art == 3 ? q : no[3]!;
-              hinten = art == 3 ? r : q;
+              // Vorderseite am Abschnitt 7, auch das wie Hornresp
+              (vorn, hinten) = (q, art == 3 ? r : no[3]!);
             }
           case 'ch':
             if (w('vtc') > 0) {
@@ -292,10 +292,11 @@ Netz netz(Json d) {
     }
   }
   double t(String k, [double q = 1]) => zahl(D, k) * q;
-  final hals = const ['horn', 'od', 'th', 'ch', 'ph'].contains(typ) ? w('a0') / 1e4 : sd;
+  // Paraflex: Impedanz wie in Hornresp am Anfang von Abschnitt 2 ins Horn hinein
+  final hals = typ == 'ph' ? zahl((b['segs'] as List)[1], 'von', zahl((b['segs'] as List)[0], 's')) / 1e4 : (const ['horn', 'od', 'th', 'ch'].contains(typ) ? w('a0') / 1e4 : sd);
   final treiber = Treiber(re: t('re'), le: t('le', 1e-3), leb: t('leb', 1e-3), ke: t('ke'), rss: t('rss'), bl: t('bl'), mmd: t('mmd', 1e-3), cms: t('cms', 1e-3), rms: t('rms'), vl: t('vl') > 0,
       ams: t('ams', 1e-3), sd: t('sd', 1e-4), xmax: t('xmax', 1e-3), pe: t('pe'), n: t('n').toInt(), seriell: D['wiring'] == 'seriell' && t('n') > 1, vorn: vorn, hinten: hinten);
-  return Netz(n, teile, treiber, hals);
+  return Netz(n, teile, treiber, hals, hals: typ == 'ph' ? teile.whereType<Kanal>().elementAt(1) : null);
 }
 
 /// Unter der tiefsten Raummode steigt der Pegel. Glatter Uebergang, geschaetzt.
@@ -314,6 +315,16 @@ Umgebung umgebung(Json d) {
   return Umgebung(c: zahl(e, 'c'), rho: zahl(e, 'rho'), ang: zahl(e, 'ang') * m.pi, u: zahl(e, 'u'), rg: zahl(e, 'rg'), umax: zahl(e, 'umax'), pamp: zahl(e, 'pamp'), iamp: zahl(e, 'iamp'),
       weg: zahl(e, 'weg') / 100, abst: zahl(e, 'abst') / 100, boxen: zahl(e, 'boxen', 1).toInt(), wirkleistung: zahl(e, 'wirk') > 0, filter: filterAus(e['filter'] as Map?),
       raum: zahl(e, 'raumf') > 0 ? _raum(zahl(e, 'raumf'), zahl(e, 'raumd', 6)) : null, passiv: weichenteile(d));
+}
+
+/// Flaeche S7 (cm²) zwischen Abschnitt 5 und 6 der Paraflex. Hornresp fragt sie nicht ab: Beide Abschnitte sind ein Trichter von S6 nach S8.
+double phS7(Map b) {
+  final s6 = zahl(b, 's6'), s8 = zahl(b, 's8'), x = zahl(b, 'l5') / (zahl(b, 'l5') + zahl(b, 'l6'));
+  return switch (zahl(b, 'f6').toInt()) {
+    1 => s6 * m.pow(s8 / s6, x).toDouble(),
+    2 => s6 + (s8 - s6) * x,
+    _ => m.pow(m.sqrt(s6) + (m.sqrt(s8) - m.sqrt(s6)) * x, 2).toDouble(),
+  };
 }
 
 /// Luft in Kammern, Kanaelen und Ports (L). Ohne Holz, Treiber und Versteifung.
@@ -337,7 +348,9 @@ double luftvolumen(Json d) {
       a = zahl(s, 's');
     }
   }
-  if (typ == 'ph') return v + kon(w('s6'), w('s8'), w('l5') + w('l6')) + kon(w('s8'), w('s9'), w('l7'));
+  if (typ == 'ph') {
+    return v + (volumen(phFormen[w('f6').toInt()], w('s6'), w('s8'), w('l5') + w('l6')) + volumen(phFormen[w('f7').toInt()], w('s8'), w('s9'), w('l7'))) / 1000;
+  }
   if (typ == 'ch' && w('vtc') > 0 && w('ap') > 0) v += kon(w('ap'), w('tap') > 0 ? w('ap') : w('a0'), w('lp'));
   return v + (rueckOffen(b) ? 0 : w('vrc') + w('pa') * (w('pa') > 0 ? zahl(b, 'pl', 20) : 0) / 1000) + w('vtc');
 }
