@@ -23,6 +23,9 @@ const symbole = <String, String>{
   'chev': 'M0 0m9 6 6 6-6 6',
   'hist': 'M4 5v5h5M4.5 10a8 8 0 1 1-.5 4M12 8v4l3 2',
   'copy': 'M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2zM4 16V6a2 2 0 0 1 2-2h10',
+  'feedback': 'M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5',
+  'mail': 'M3 6h18v12H3zM3 7l9 6 9-6',
+  'extern': 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
   'pin': 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7',
 };
 
