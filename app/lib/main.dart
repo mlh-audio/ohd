@@ -29,12 +29,17 @@ Future<void> main() async {
   // Beispiele und Meldungen entstehen in der Systemsprache, danach gilt die gespeicherte Wahl
   await ladeSprachen(rootBundle);
   setzeSprache('');
-  final app = App(db, sichere: schreibeZustand, sichereAuswahl: schreibeAuswahl);
+  final app = App(db, sichere: schreibeZustand, sichereAuswahl: schreibeAuswahl, sichereFavoriten: schreibeFavoriten);
   Future<void> leseAuswahl() async {
     try {
       app.auswahlGelesen(await ladeAuswahl());
     } catch (_) {
       // Nicht lesbar: Es bleibt bei dem, was gerade gilt
+    }
+    try {
+      app.favoritenGelesen(await leseFavoriten());
+    } catch (_) {
+      // Ebenso
     }
   }
 

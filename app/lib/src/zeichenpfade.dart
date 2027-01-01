@@ -26,6 +26,7 @@ const symbole = <String, String>{
   'feedback': 'M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5',
   'mail': 'M3 6h18v12H3zM3 7l9 6 9-6',
   'extern': 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+  'stern': 'M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.7l5.9-.9z',
   'pin': 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7',
 };
 

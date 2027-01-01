@@ -63,8 +63,9 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
     'kind': P({
       'type': 'string',
       'enum': ['cone', 'coax', 'compression', 'tweeter', 'horn', 'all'],
-    }, 'Produktart: Konus, Koax, Kompressionstreiber, Hochtöner, Hörner oder alle', standard: 'cone'),
+    }, 'Produktart: Konus, Koax, Kompressionstreiber, Hochtöner, Hörner oder alle. Standard: cone, mit favorites all'),
     'use': P(_bereich, 'Nur Treiber für HiFi (auch Studio, Heimkino), PA (auch Beschallung), Car-HiFi oder Instrumente (Gitarre, Bass). Manche gehören zu mehreren. all = auch abgeschaltete Treiber. Standard: was in driver_selection an ist'),
+    'favorites': P(_ja, 'Nur die Favoriten des Benutzers, auch abgeschaltete und seine eigenen Treiber', standard: false),
     'rules': P(_texte, 'Regeln wie "xmax_comparison_mm>=7". Felder: inch, impedance_ohm, fs_hz, qts, vas_l, bl_tm, sd_cm2, xmax_mm, xmax_comparison_mm, aes_w, cutout_mm, depth_mm'),
     'only_complete': P(_ja, 'Nur Treiber mit vollständigen Werten', standard: true),
     'limit': P(_ganz, 'Höchstens so viele zeigen', standard: 30),
@@ -74,6 +75,10 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
     'off': P(_texte, 'Abschalten: hifi, pa, car, instruments, Hersteller oder einzelne Treiber. Ein Treiber mit mehreren Bereichen bleibt dabei, solange einer an ist'),
     'on': P(_texte, 'Einschalten: hifi, pa, car, instruments, Hersteller oder einzelne Treiber. Ein einzelner Treiber geht vor Hersteller und Bereich'),
     'reset': P(_ja, 'Vorher alles wieder einschalten', standard: false),
+  }, true),
+  'favorite_drivers': ('Lieblingstreiber zeigen, hinzufügen und entfernen, z. B. was im Regal liegt. Dieselbe Liste wie die Sterne in der App. Ohne Angaben nur zeigen.', {
+    'add': P(_texte, 'Diese Treiber aufnehmen, Hersteller und Modell'),
+    'remove': P(_texte, 'Diese Treiber aus der Liste nehmen'),
   }, true),
   'show_driver': ('Einen Treiber mit Simulationswerten, Einbaumaßen und Datenlücken zeigen.', {'name': P(_text, 'Hersteller und Modell, z. B. "B&C 12NDL88"', pflicht: true)}, false),
   'new_design': ('Neuen Entwurf aus Typ, Treiber und Werten anlegen und speichern.', {
@@ -118,6 +123,7 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
     'inch': P(_zahl, 'Alle rechenbaren Treiber dieser Größe in Zoll'),
     'manufacturer': P(_text, 'Alle rechenbaren Treiber dieses Herstellers (mit inch kombinierbar)'),
     'use': P(_bereich, 'Alle rechenbaren Treiber für HiFi, PA, Car-HiFi oder Instrumente (mit inch und manufacturer kombinierbar), all = auch abgeschaltete. Standard: was in driver_selection an ist'),
+    'favorites': P(_ja, 'Nur die Favoriten des Benutzers, auch abgeschaltete und seine eigenen Treiber', standard: false),
     'driver_rules': P(_texte, 'Treiberfilter wie "aes_w>=500"'),
     'rules': P(_texte, 'Ergebnisregeln wie "max_spl_db>=115". Felder: f3_hz, f6_hz, f10_hz, reference_level_db, ripple_db, max_spl_db, z_min_ohm, fb_hz, air_volume_l, v_max_ms (m/s)'),
     'sort': P(_text, 'Kennzahl, kleinster Wert vorn; mit "-" davor größter vorn', standard: 'f3_hz'),
@@ -168,6 +174,7 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
     'inch': P(_zahl, 'Nur Treiber dieser Größe in Zoll'),
     'manufacturer': P(_text, 'Nur Treiber dieses Herstellers'),
     'use': P(_bereich, 'Nur Treiber für HiFi, PA, Car-HiFi oder Instrumente, all = auch abgeschaltete. Standard: was in driver_selection an ist'),
+    'favorites': P(_ja, 'Nur die Favoriten des Benutzers, auch abgeschaltete und seine eigenen Treiber', standard: false),
     'driver_rules': P(_texte, 'Treiberfilter wie "aes_w>=500"'),
     'limit': P(_ganz, 'So viele beste zeigen', standard: 10),
     'name': P(_text, 'Den besten Entwurf unter diesem Namen speichern'),
@@ -248,6 +255,7 @@ Ablauf: search_drivers -> new_design -> simulate, dann edit_design oder variants
 Welcher Treiber passt in einen fertigen Plan: Box mit new_design oder import_hornresp anlegen, dann find_drivers mit keep_dimensions, inch und amplifier_w.
 Ein eigenes Raster: new_design, dann variants; dazu eine Regel für max_spl_db, ripple_db oder v_max_ms, sonst gewinnt eine unbrauchbare Abstimmung.
 Soll es HiFi, PA, Car-HiFi oder ein Instrumentenverstärker werden, bei search_drivers, find_drivers und variants use angeben. Dauerhaft abschalten (Bereich, Hersteller, einzelne Treiber): driver_selection.
+"Welcher meiner Favoriten passt am besten in 80 Liter?": find_drivers mit favorites und volume_max. favorite_drivers zeigt und ändert die Liste; ändern nur, wenn der Benutzer es möchte.
 Ergebnisse immer als SIMULIERT nennen, nie als gemessen; Treiberwerte sind Datenblattwerte. Hinweise im Ergebnis (notes) weitergeben.
 Projektdatei einer Box: load_project, ändern, dann save_to_project erst ohne write und die Änderungen zeigen.
 1D ist Vorauswahl: Abstrahlverhalten und gefaltete Hörner im Detail brauchen 3D.

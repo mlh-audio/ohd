@@ -425,9 +425,12 @@ class _EigenerTreiberDialogState extends State<EigenerTreiberDialog> {
         a.eigeneTreiber.removeWhere((j) => j['name'] == alt);
         a.eigeneTreiber.insert(0, t.alsEigener(n));
         a.treiberwahl = 'eigen:$n';
+        if (alt != null) a.treibervergleich = [for (final k in a.treibervergleich) k == 'eigen:$alt' ? 'eigen:$n' : k];
         a.suche = '';
         a.zoll = 0;
+        a.nurFavoriten = false;
       });
+      if (alt != null && a.favoriten.hat('eigen:$alt')) a.aendereFavoriten((f) => f.ersetzt('eigen:$alt', 'eigen:$n', t.alsEigener(n)));
       a.sage(tr('„{0}“ gespeichert', [n]));
     } catch (e) {
       setState(() => _fehler = fehlertext(e));

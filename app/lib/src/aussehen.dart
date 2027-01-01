@@ -101,9 +101,10 @@ class Zeichen extends StatelessWidget {
   final String name;
   final double groesse;
   final Color farbe;
-  const Zeichen(this.name, {super.key, this.groesse = 18, this.farbe = F.t1});
+  final bool voll;
+  const Zeichen(this.name, {super.key, this.groesse = 18, this.farbe = F.t1, this.voll = false});
   @override
-  Widget build(BuildContext context) => CustomPaint(size: Size.square(groesse), painter: _Linien(symbole[name]!, 24, 24, farbe, 1.7));
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(groesse), painter: _Linien(symbole[name]!, 24, 24, farbe, 1.7, const [], voll));
 }
 
 /// Schnittbild einer Bauform. Der blaue Keil ist der Treiber.
@@ -132,10 +133,14 @@ class _Linien extends CustomPainter {
   final double w, h, strich;
   final Color farbe;
   final List<(double, double, double)> keile;
-  const _Linien(this.d, this.w, this.h, this.farbe, this.strich, [this.keile = const []]);
+
+  /// Auch innen gefuellt.
+  final bool voll;
+  const _Linien(this.d, this.w, this.h, this.farbe, this.strich, [this.keile = const [], this.voll = false]);
   @override
   void paint(Canvas c, Size s) {
     c.scale(s.width / w, s.height / h);
+    if (voll) c.drawPath(_pfad(d), Paint()..color = farbe);
     c.drawPath(
         _pfad(d),
         Paint()
@@ -154,7 +159,7 @@ class _Linien extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Linien a) => a.d != d || a.farbe != farbe;
+  bool shouldRepaint(_Linien a) => a.d != d || a.farbe != farbe || a.voll != voll;
 }
 
 /// Logo: 'ohd' ist das Horn des Open Horn Designers.

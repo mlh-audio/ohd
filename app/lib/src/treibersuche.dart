@@ -21,6 +21,9 @@ final class Suchstand {
   (int, String) anzahl;
   bool eigene = true;
 
+  /// Nur Favoriten rechnen, auch abgeschaltete und eigene.
+  bool nurFavoriten = false;
+
   /// Masse des offenen Entwurfs festhalten und nur den Treiber tauschen.
   bool fest = false;
   final Map<String, String> felder;
@@ -48,7 +51,7 @@ final class Suchstand {
   List<TreiberEintrag> auswahl(App a) {
     final f = festBei(a), ausschnitt = f ? lies(felder['a']!) : null, tiefe = f ? lies(felder['t']!) : null;
     bool passt(num? ist, double? grenze) => ist == null || grenze == null || ist <= grenze;
-    return [for (final t in a.treiber) if ((t.eigen ? eigene : a.inSuche(t)) && passtZoll(t.zoll, zoll) && passt(t.ausschnitt, ausschnitt) && passt(t.tiefe, tiefe)) t];
+    return [for (final t in a.treiber) if ((nurFavoriten ? a.istFavorit(t) : t.eigen ? eigene : a.inSuche(t)) && passtZoll(t.zoll, zoll) && passt(t.ausschnitt, ausschnitt) && passt(t.tiefe, tiefe)) t];
   }
 
   Json entwurf(int i) => treffer![i].fund.entwurf;
@@ -133,7 +136,7 @@ class _TreibersucheDialogState extends State<TreibersucheDialog> {
     final (werte, falsch) = liesVorgaben(_felder(fest), (k) => _f[k]!.text);
     if (falsch != null) return setState(() => _fehler = falsch);
     final ts = s.auswahl(a);
-    if (ts.isEmpty) return setState(() => _fehler = tr('Kein Treiber ist dafür eingeschaltet. Auf der Seite „Treiber“ stellst du ein, welche mitrechnen.'));
+    if (ts.isEmpty) return setState(() => _fehler = s.nurFavoriten ? tr('Kein Favorit passt zu diesen Angaben. Favoriten legst du auf der Seite „Treiber“ mit dem Stern an.') : tr('Kein Treiber ist dafür eingeschaltet. Auf der Seite „Treiber“ stellst du ein, welche mitrechnen.'));
     final Json basis;
     final Pflichtenheft heft;
     try {
@@ -221,11 +224,12 @@ class _TreibersucheDialogState extends State<TreibersucheDialog> {
             if (!fest || z != Suchziel.klein) Padding(padding: const EdgeInsets.only(top: 6), child: Wahlfeld(tr(name), tr(text), gewaehlt: z == s.ziel, onTap: () => _aendere(() => s.ziel = z))),
           const SizedBox(height: 12),
           Raster([for (final x in _felder(fest)) Beschriftet(tr(x.name), Zahlkasten(_f[x.k]!, x.einheit, name: tr(x.name), onChanged: (t) => _aendere(() => s.felder[x.k] = t), onFertig: laeuft ? null : _los))], mindestens: 200),
-          if (a.eigeneTreiber.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Align(alignment: Alignment.centerLeft, child: Hakenfeld(tr('Eigene Treiber mitsuchen'), s.eigene, () => _aendere(() => s.eigene = !s.eigene))),
-          ],
-          Hinweis(tr('{0} Treiber rechnen mit. Welche das sind, stellst du auf der Seite „Treiber“ ein.', [n]), rand: const EdgeInsets.only(top: 10)),
+          const SizedBox(height: 8),
+          Wrap(spacing: 14, children: [
+            Hakenfeld(tr('Nur Favoriten ({0})', [a.favoritenliste.length]), s.nurFavoriten, () => _aendere(() => s.nurFavoriten = !s.nurFavoriten)),
+            if (a.eigeneTreiber.isNotEmpty && !s.nurFavoriten) Hakenfeld(tr('Eigene Treiber mitsuchen'), s.eigene, () => _aendere(() => s.eigene = !s.eigene)),
+          ]),
+          Hinweis(s.nurFavoriten ? tr('{0} Favoriten rechnen mit, auch abgeschaltete und eigene.', [n]) : tr('{0} Treiber rechnen mit. Welche das sind, stellst du auf der Seite „Treiber“ ein.', [n]), rand: const EdgeInsets.only(top: 10)),
           if (fest) Hinweis(tr('Welligkeit und Impedanz sind so vorbelegt, dass der jetzige Treiber sie einhält. Fehlt ein Einbaumaß im Datenblatt, rechnet der Treiber trotzdem mit.'), rand: const EdgeInsets.only(top: 4)),
           if (laeuft) ...[
             SizedBox(key: _unten, height: 14),

@@ -17,6 +17,7 @@ import 'package:open_horn_designer/src/eingaben.dart';
 import 'package:open_horn_designer/src/modell.dart';
 import 'package:open_horn_designer/src/optimieren.dart';
 import 'package:open_horn_designer/src/treibersuche.dart';
+import 'package:open_horn_designer/src/treibervergleich.dart';
 import 'package:open_horn_designer/src/vorgaben.dart';
 import 'package:open_horn_designer/src/werkzeuge.dart';
 import 'package:open_horn_designer/src/zustand.dart';
@@ -408,6 +409,163 @@ void main() {
       expect(a.datenbank.every(a.inSuche), isTrue);
       await druecke(t, find.text('HiFi').first);
       expect(find.textContaining('$hifi von ${a.treiber.length} Treibern.'), findsOneWidget);
+    }
+  });
+
+  for (final sprache in ['de', 'en']) testWidgets('Favoriten: Stern, Filter, schneller Wechsel, nur darin suchen, Sprache $sprache', (t) async {
+    aktiveSprache.value = sprachen[sprache]!;
+    for (final g in const [Size(1280, 860), Size(860, 700)]) {
+      final a = await starte(t, g);
+      Finder stern(TreiberEintrag x) => find.byWidgetPredicate((w) => w is Taste && w.name == tr('{0} als Favorit', [x.name])).first;
+      a.stelle(() => a.seite = 'drv');
+      await t.pump();
+      expect(t.takeException(), isNull);
+      await druecke(t, find.text(tr('Favoriten ({0})', [0])));
+      expect(find.text(tr('Noch keine Favoriten. Klick auf den Stern vor einem Treiber, dann steht er hier.')), findsOneWidget);
+      await druecke(t, find.text(tr('Favoriten ({0})', [0])));
+      final x = a.treiber.firstWhere((x) => x.id == a.treiberwahl), y = db.firstWhere((y) => y.hersteller == 'Lavoce' && y.zoll == 15);
+      await druecke(t, stern(x));
+      expect(a.treiberwahl, x.id);
+      a.stelle(() => a.suche = y.name);
+      await t.pump();
+      await druecke(t, stern(y));
+      a.stelle(() {
+        a.suche = '';
+        a.nurFavoriten = true;
+      });
+      await t.pump();
+      expect(a.favoritenliste.map((f) => f.id), [x.id, y.id]);
+      expect(find.textContaining(tr('{0} von {1} Treibern. Fs, Qts und Vas sind aus den Grundwerten gerechnet. Pfeiltasten blättern.', [2, a.treiber.length])), findsOneWidget);
+
+      // Im Entwurf stehen sie gleich unter "Wechseln"
+      a.stelle(() => a.seite = 'design');
+      await t.pump();
+      await druecke(t, find.byWidgetPredicate((w) => w is Taste && w.name == tr('Treiber wechseln')).first);
+      await druecke(t, find.textContaining('${y.name}, '));
+      expect(a.entwurf['drv']['label'], y.drv['label']);
+      a.meldungWeg();
+      await t.pump(const Duration(seconds: 5));
+
+      // Nur Favoriten: auch abgeschaltete rechnen mit
+      a.waehleFuerSuche(const Treiberauswahl(bereicheAus: {...bereichsnamen}));
+      final s = Suchstand.neu(a)..nurFavoriten = true;
+      expect(s.auswahl(a).map((f) => f.id).toSet(), {x.id, y.id});
+      s.zoll = 15;
+      expect(s.auswahl(a).single.id, y.id);
+      a.stelle(() => a.seite = 'drv');
+      await t.pump();
+      await druecke(t, find.text(tr('Passende Treiber finden')));
+      await t.pump(const Duration(milliseconds: 300));
+      await druecke(t, find.text(tr('Nur Favoriten ({0})', [2])));
+      expect(find.text(tr('{0} Favoriten rechnen mit, auch abgeschaltete und eigene.', [2])), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await t.tap(find.text(tr('Schließen')).first);
+      await t.pump(const Duration(milliseconds: 300));
+      await t.pump(const Duration(milliseconds: 300));
+      final b = App(db)..lade(a.alsText());
+      expect(b.nurFavoriten, isTrue);
+      b.dispose();
+    }
+  });
+
+  testWidgets('Favoriten: eigener Treiber und gemeinsame Datei', (t) async {
+    var datei = const Favoriten().mit('von ohd');
+    var kaputt = false;
+    final a = App(db, sichereFavoriten: (tun) async {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      if (kaputt) throw StateError('voll');
+      return datei = tun(datei);
+    });
+    addTearDown(a.dispose);
+    a.eigeneTreiber.add(db.first.alsEigener('Meiner'));
+    a.schalteFavorit(a.treiber.first);
+    a.schalteFavorit(db[1]);
+    a.schalteFavorit(db[2]);
+    a.schalteFavorit(db[1]);
+    expect(a.favoritenliste.map((x) => x.id), ['eigen:Meiner', db[2].id]);
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump(const Duration(milliseconds: 100));
+    expect(datei.liste.keys, ['von ohd', 'eigen:Meiner', db[2].id], reason: 'was ohd inzwischen eintrug, bleibt');
+    expect(datei.eigene.single.drv()['bl'], db.first.drv['bl']);
+    a.loescheEigenen(a.treiber.first);
+    await t.pump(const Duration(milliseconds: 100));
+    expect(datei.liste.keys, ['von ohd', db[2].id]);
+    a.meldungWeg();
+    kaputt = true;
+    a.schalteFavorit(db[3]);
+    await t.pump(const Duration(milliseconds: 100));
+    expect(a.meldung.value!.text, 'Die Favoriten ließen sich nicht speichern.');
+    a.meldungWeg();
+    await t.pump(const Duration(seconds: 5));
+  });
+
+  for (final sprache in ['de', 'en']) testWidgets('Treiber vergleichen: alle im eigenen Entwurf, Maße bleiben, Sprache $sprache', (t) async {
+    aktiveSprache.value = sprachen[sprache]!;
+    for (final g in const [Size(1280, 860), Size(840, 600)]) {
+      final a = await starte(t, g), zwoelf = [for (final x in db) if (x.hersteller == 'Lavoce' && x.zoll == 12) x].take(6).toList();
+      a.waehle(a.entwuerfe[1]['id']);
+      final vorher = jsonEncode(a.entwurf);
+      a.stelle(() => a.seite = 'drv');
+      await t.pump();
+      await druecke(t, find.text(tr('Treiber vergleichen ({0})', [0])));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text(tr('Noch kein Treiber im Vergleich. „Treiber dazunehmen“ zeigt deine Favoriten und den Weg zur ganzen Liste.')), findsOneWidget);
+      await t.tap(find.text(tr('Schließen')).first);
+      await t.pump(const Duration(milliseconds: 300));
+      await t.pump(const Duration(milliseconds: 300));
+
+      // Von der Treiberseite
+      a.stelle(() => a.treiberwahl = zwoelf[0].id);
+      await t.pump();
+      await druecke(t, find.text(tr('Zum Vergleich')));
+      expect(a.treibervergleich, [zwoelf[0].id]);
+      await druecke(t, find.text(tr('Im Vergleich')));
+      expect(a.treibervergleich, isEmpty);
+
+      // Im Entwurf neben "Wechseln": Favoriten dazu, die Kurven stehen im Diagramm
+      for (final x in zwoelf) a.schalteFavorit(x);
+      a.stelle(() => a.seite = 'design');
+      await t.pump();
+      final dazu = find.byWidgetPredicate((w) => w is Taste && w.name == tr('Treiber zum Vergleich hinzufügen'));
+      await druecke(t, dazu);
+      await druecke(t, find.textContaining('${zwoelf[0].name}, '));
+      expect(a.treibervergleich, [zwoelf[0].id]);
+      await druecke(t, dazu);
+      await druecke(t, find.text(tr('Alle {0} Favoriten', [5])));
+      expect(a.treibervergleich, hasLength(6));
+      for (final v in ansichten.keys) {
+        a.stelle(() => a.ansicht = v);
+        await t.pump();
+        expect(t.takeException(), isNull, reason: v);
+      }
+      a.stelle(() => a.ansicht = 'spl');
+      await t.pump();
+      expect(t.widgetList<Kurvenbild>(find.byType(Kurvenbild)).first.linien.where((l) => !l.geist), hasLength(7));
+      await druecke(t, find.text(tr('Zahlen vergleichen')));
+      await t.pump(const Duration(milliseconds: 300));
+      final bild = t.widget<Kurvenbild>(find.descendant(of: find.byType(TreibervergleichDialog), matching: find.byType(Kurvenbild)));
+      expect(bild.linien, hasLength(7));
+      // Zahlen wie nach dem Einsetzen
+      final e = a.rechner.kennzahlen(a.probeMit(zwoelf[1])!);
+      expect(find.text('${fmt(e.z.bezug, 1)} dB'), findsWidgets);
+      for (final v in hauptansichten) {
+        await druecke(t, find.descendant(of: find.byType(TreibervergleichDialog), matching: find.text(ansichten[v]!.name)).first);
+        expect(a.treiberansicht, v);
+      }
+      await druecke(t, find.byWidgetPredicate((w) => w is Taste && w.name == tr('{0} aus dem Vergleich nehmen', [zwoelf[0].name])));
+      expect(a.treibervergleich, hasLength(5));
+      await druecke(t, find.text(tr('Treiber dazunehmen')));
+      await druecke(t, find.textContaining('${zwoelf[0].name}, '));
+      expect(a.treibervergleich.last, zwoelf[0].id);
+      expect(jsonEncode(a.entwurf), vorher, reason: 'Vergleichen ändert nichts');
+      await druecke(t, find.byWidgetPredicate((w) => w is Taste && w.name == tr('{0} verwenden', [zwoelf[1].name])));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(a.entwurf['drv']['label'], zwoelf[1].drv['label']);
+      expect(a.entwurf['br'], jsonDecode(vorher)['br']);
+      expect(a.ergebnis.z.bezug, closeTo(e.z.bezug, 1e-9));
+      expect(t.takeException(), isNull);
+      a.meldungWeg();
+      await t.pump(const Duration(seconds: 5));
     }
   });
 

@@ -33,7 +33,7 @@ typedef Meldung = ({String text, VoidCallback? zurueck});
 typedef Geloescht = ({Json entwurf, Verlauf verlauf, int stelle, bool imVergleich});
 
 class App extends ChangeNotifier {
-  App(this.datenbank, {this.sichere, this.sichereAuswahl, this.auswahl = const Treiberauswahl()}) {
+  App(this.datenbank, {this.sichere, this.sichereAuswahl, this.sichereFavoriten, this.auswahl = const Treiberauswahl()}) {
     verbindeKern();
     _anfang();
   }
@@ -45,6 +45,26 @@ class App extends ChangeNotifier {
 
   /// Welche Treiber die automatische Suche nimmt. Liegt in einer eigenen Datei, die auch `ohd` und der MCP-Server lesen.
   Treiberauswahl auswahl;
+
+  /// Lieblingstreiber, ebenfalls gemeinsam mit `ohd` und dem MCP-Server. Das Sichern liest die Datei neu und aendert sie dann.
+  Favoriten favoriten = const Favoriten();
+  final Future<Favoriten> Function(Favoriten Function(Favoriten))? sichereFavoriten;
+  Future<void> _favoritenkette = Future.value();
+  int _favoritenOffen = 0;
+
+  /// Die Treiberliste zeigt nur Favoriten.
+  bool nurFavoriten = false;
+
+  /// Treiber im direkten Vergleich und das Diagramm dazu.
+  List<String> treibervergleich = [];
+
+  /// Mehr Kurven lassen sich nicht auseinanderhalten.
+  static const hoechstensVergleich = 6;
+  String treiberansicht = 'spl';
+  List<TreiberEintrag> get vergleichstreiber {
+    final da = {for (final t in treiber) if (treibervergleich.contains(t.id)) t.id: t};
+    return [for (final k in treibervergleich) ?da[k]];
+  }
   final rechner = Rechenspeicher();
 
   /// Eingaben und Ergebnis der letzten Treibersuche in dieser Sitzung.
@@ -105,6 +125,9 @@ class App extends ChangeNotifier {
     ansicht = vergleichAnsicht = probeAnsicht = 'spl';
     zweite = '';
     suche = treiberbereich = '';
+    nurFavoriten = false;
+    treibervergleich = [];
+    treiberansicht = 'spl';
     treiberwahl = treiberNach('12NDL88ND').id;
     bereich = 0;
     glaettung = 0;
@@ -121,7 +144,7 @@ class App extends ChangeNotifier {
 
   String alsText() => jsonEncode({
         'v': 1, 'entwuerfe': entwuerfe, 'aktuell': aktuell, 'seite': seite, 'reiter': reiter, 'ansicht': ansicht, 'zweite': zweite, 'vergleichAnsicht': vergleichAnsicht, 'bereich': bereich, //
-        'glaettung': glaettung, 'zoll': zoll, 'treiberbereich': treiberbereich, 'sortierung': [sortierung.$1, sortierung.$2], 'treiberwahl': treiberwahl, 'festgehalten': festgehalten, 'vergleich': vergleich,
+        'glaettung': glaettung, 'zoll': zoll, 'treiberbereich': treiberbereich, 'nurFavoriten': nurFavoriten, 'treibervergleich': treibervergleich, 'treiberansicht': treiberansicht, 'sortierung': [sortierung.$1, sortierung.$2], 'treiberwahl': treiberwahl, 'festgehalten': festgehalten, 'vergleich': vergleich,
         'luft': luft, 'offen': offen, 'eigeneTreiber': eigeneTreiber, 'sprache': sprache,
         'verlaeufe': {
           for (final e in verlaeufe.entries)
@@ -156,6 +179,9 @@ class App extends ChangeNotifier {
       glaettung = wahl(o['glaettung'], const [0, 6, 12], 0);
       zoll = (o['zoll'] as num).toDouble();
       treiberbereich = wahl(o['treiberbereich'], const ['', ...bereichsnamen], '');
+      nurFavoriten = o['nurFavoriten'] == true;
+      treibervergleich = [for (final x in (o['treibervergleich'] ?? const []) as List) if (x is String) x];
+      treiberansicht = wahl(o['treiberansicht'], hauptansichten, 'spl');
       sortierung = (o['sortierung'][0], o['sortierung'][1]);
       treiberwahl = o['treiberwahl'];
       festgehalten = o['festgehalten'] == null ? null : auffuellen(o['festgehalten']);
@@ -480,7 +506,60 @@ class App extends ChangeNotifier {
     notifyListeners();
   }
 
+  void zumVergleich(List<TreiberEintrag> l) => stelle(() => treibervergleich = {for (final t in vergleichstreiber) t.id, for (final t in l) t.id}.take(hoechstensVergleich).toList());
+  void ausVergleich(TreiberEintrag t) => stelle(() => treibervergleich = [for (final k in treibervergleich) if (k != t.id) k]);
+
+  bool istFavorit(TreiberEintrag t) => favoriten.hat(t.id);
+
+  /// Favoriten, die es in der App gibt, in der Reihenfolge, in der sie dazukamen.
+  List<TreiberEintrag> get favoritenliste {
+    final da = {for (final t in treiber) if (istFavorit(t)) t.id: t};
+    return [for (final k in favoriten.liste.keys) ?da[k]];
+  }
+
+  void schalteFavorit(TreiberEintrag t) {
+    final an = !istFavorit(t);
+    aendereFavoriten((f) => an ? f.mit(t.id, t.eigen ? t.alsEigener(t.name) : null) : f.ohne(t.id));
+  }
+
+  /// Gilt sofort, gespeichert wird der Reihe nach.
+  void aendereFavoriten(Favoriten Function(Favoriten) tun) {
+    favoriten = tun(favoriten);
+    notifyListeners();
+    final sichern = sichereFavoriten;
+    if (sichern == null) return;
+    _favoritenOffen++;
+    _favoritenkette = _favoritenkette.then((_) async {
+      try {
+        final neu = await sichern(tun);
+        if (_favoritenOffen == 1) favoriten = neu;
+      } catch (_) {
+        sage(tr('Die Favoriten ließen sich nicht speichern.'));
+      }
+      _favoritenOffen--;
+      notifyListeners();
+    });
+  }
+
+  void favoritenGelesen(Favoriten neu) {
+    if (_favoritenOffen > 0) return;
+    favoriten = neu;
+    notifyListeners();
+  }
+
+  void loescheEigenen(TreiberEintrag t) {
+    if (istFavorit(t)) aendereFavoriten((f) => f.ohne(t.id));
+    stelle(() {
+      eigeneTreiber.removeWhere((j) => j['name'] == t.name);
+      treibervergleich = [for (final k in treibervergleich) if (k != t.id) k];
+      treiberwahl = treiber.first.id;
+    });
+    sage(tr('Eigener Treiber gelöscht'));
+  }
+
   void allesZuruecksetzen() {
+    final eigene = [for (final t in favoritenliste) if (t.eigen) t.id];
+    if (eigene.isNotEmpty) aendereFavoriten((f) => eigene.fold(f, (f, k) => f.ohne(k)));
     _anfang();
     rechner.leere();
     _melde();

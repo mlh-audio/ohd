@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:horn_kern/befehle.dart' show ladeTreiberauswahl, speichereTreiberauswahl;
-import 'package:horn_kern/horn_kern.dart' show Treiberauswahl;
+import 'package:horn_kern/befehle.dart' show aendereFavoriten, ladeFavoriten, ladeTreiberauswahl, speichereTreiberauswahl;
+import 'package:horn_kern/horn_kern.dart' show Favoriten, Treiberauswahl;
 import 'package:path_provider/path_provider.dart';
 
 Future<File> _datei() async => File('${(await getApplicationSupportDirectory()).path}${Platform.pathSeparator}zustand.json');
@@ -29,3 +29,5 @@ String systemname() {
 /// Dieselbe Datei wie `ohd` und der MCP-Server.
 Future<Treiberauswahl> ladeAuswahl() async => ladeTreiberauswahl();
 Future<void> schreibeAuswahl(Treiberauswahl a) async => speichereTreiberauswahl(a);
+Future<Favoriten> leseFavoriten() async => ladeFavoriten();
+Future<Favoriten> schreibeFavoriten(Favoriten Function(Favoriten) tun) async => aendereFavoriten(tun).neu;

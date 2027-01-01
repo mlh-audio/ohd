@@ -18,6 +18,7 @@ import 'eingaben.dart';
 import 'feedback.dart';
 import 'modell.dart';
 import 'treibersuche.dart';
+import 'treibervergleich.dart';
 import 'vorgaben.dart';
 import 'werkzeuge.dart';
 import 'zustand.dart';
@@ -720,9 +721,10 @@ class _DiagrammkarteState extends State<_Diagrammkarte> {
     Punkte erste(Json x) => switch (q.linien(x, r, v)) { [(_, final p), ...] => _glatt(a, v, p), _ => punkte(const [], const []) };
     final me = d['meas'], k = v == 'max' ? q.kurven(d, r) : null;
     return Kurvenbild([
-      if (v != 'komp') for (final (i, g) in _fruehere().indexed) Linie(erste(g), F.blau, geist: true, deckung: .42 - i * .08),
+      if (v != 'komp' && a.vergleichstreiber.isEmpty) for (final (i, g) in _fruehere().indexed) Linie(erste(g), F.blau, geist: true, deckung: .42 - i * .08),
       if (a.festgehalten != null) Linie(erste(a.festgehalten!), F.gelb, breite: 1.8),
       if (me != null && v == 'spl') Linie(_glatt(a, v, punkte([for (final p in me['pts']) (p[0] as num).toDouble()], [for (final p in me['pts']) (p[1] as num).toDouble() + (me['off'] as num)])), F.gruen, breite: 1.8, gestrichelt: true),
+      for (final x in vergleichsproben(a)) if (x.d != null) Linie(erste(x.d!), x.farbe, breite: 1.8),
       Linie(erste(d), F.blau),
     ], v, r, xmax: hole(d, 'drv.xmax'), f3: a.ergebnis.z.f3, grenze: k == null ? null : (k.f, k.grenze), glaettung: glaettbar.contains(v) ? a.glaettung : 0, zeiger: _zeiger);
   }
@@ -745,7 +747,8 @@ class _DiagrammkarteState extends State<_Diagrammkarte> {
     } else {
       return [
         _eintrag(F.blau, tr('Aktuell')),
-        if (v != 'komp' && _fruehere().isNotEmpty) _eintrag(F.blau, tr('Frühere Stände'), deckung: .45),
+        for (final x in vergleichsproben(a)) if (x.d != null) _eintrag(x.farbe, x.t.name),
+        if (v != 'komp' && a.vergleichstreiber.isEmpty && _fruehere().isNotEmpty) _eintrag(F.blau, tr('Frühere Stände'), deckung: .45),
         if (a.festgehalten != null) _eintrag(F.gelb, tr('{0} (festgehalten)', [a.festgehalten!['name']])),
         if (me != null) ...[
           _eintrag(F.gruen, v == 'spl' ? tr('{0} (gemessen)', [me['name']]) : tr('{0} (gemessen), nur unter Pegel sichtbar', [me['name']]), gestrichelt: true),
@@ -1061,7 +1064,7 @@ class _TreiberseiteState extends State<_Treiberseite> {
     final (k, auf) = a.sortierung;
     final l = <_T>[
       for (final t in a.treiber)
-        if (passtZoll(t.zoll, a.zoll) && (a.treiberbereich.isEmpty || t.bereiche.contains(a.treiberbereich)) && worte.every('${t.hersteller} ${t.name}'.toLowerCase().contains))
+        if (passtZoll(t.zoll, a.zoll) && (!a.nurFavoriten || a.istFavorit(t)) && (a.treiberbereich.isEmpty || t.bereiche.contains(a.treiberbereich)) && worte.every('${t.hersteller} ${t.name}'.toLowerCase().contains))
           () {
             final x = thieleSmall(t.drv, c: c.toDouble(), rho: rho.toDouble());
             return (e: t, fs: x.fs, qts: x.qts, vas: x.vas);
@@ -1082,7 +1085,7 @@ class _TreiberseiteState extends State<_Treiberseite> {
     if (_suche.text != a.suche) _suche.text = a.suche;
     final g = schrift(s ? 13 : 14);
     final imSpiel = a.datenbank.where(a.inSuche).length;
-    Widget reihe(List<Widget> z, [Widget? kaestchen]) => Padding(padding: EdgeInsets.symmetric(horizontal: s ? 10 : 14), child: Row(children: [SizedBox(width: 30, child: kaestchen), for (final (i, w) in z.indexed) Expanded(flex: i == 0 ? (s ? 36 : 34) : i == 6 ? 13 : 10, child: Align(alignment: i == 0 ? Alignment.centerLeft : Alignment.centerRight, child: w))]));
+    Widget reihe(List<Widget> z, [Widget? kaestchen, Widget? stern]) => Padding(padding: EdgeInsets.symmetric(horizontal: s ? 10 : 14), child: Row(children: [SizedBox(width: 28, child: stern), SizedBox(width: 28, child: kaestchen), for (final (i, w) in z.indexed) Expanded(flex: i == 0 ? (s ? 36 : 34) : i == 6 ? 13 : 10, child: Align(alignment: i == 0 ? Alignment.centerLeft : Alignment.centerRight, child: w))]));
     return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Expanded(
         child: Padding(
@@ -1098,6 +1101,8 @@ class _TreiberseiteState extends State<_Treiberseite> {
                 child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   SizedBox(width: 220, child: Textzeile(_suche, name: tr('Treiber suchen'), leertext: tr('Treiber oder Hersteller'), onChanged: (t) => a.stelle(() => a.suche = t))),
                   Segment<String>([('', tr('Alle Bereiche')), for (final b in bereichsnamen) (b, _bereichText(b))], a.treiberbereich, (b) => a.stelle(() => a.treiberbereich = b)),
+                  Knopf(tr('Favoriten ({0})', [a.favoritenliste.length]), symbol: 'stern', symbolfarbe: F.gelb, vollesSymbol: a.nurFavoriten, an: a.nurFavoriten, onTap: () => a.stelle(() => a.nurFavoriten = !a.nurFavoriten)),
+                  if (!a.leer) Knopf(tr('Treiber vergleichen ({0})', [a.vergleichstreiber.length]), symbol: 'cmp', onTap: () => zeigeTreibervergleich(context)),
                   Segment<double>([for (final z in zollgroessen) (z, zollText(z))], a.zoll, (z) => a.stelle(() => a.zoll = z)),
                 ]),
               ),
@@ -1126,7 +1131,7 @@ class _TreiberseiteState extends State<_Treiberseite> {
               Container(height: 1, color: F.linie),
               Expanded(
                 child: l.isEmpty
-                    ? Padding(padding: EdgeInsets.all(14), child: Hinweis(tr('Kein Treiber gefunden. Ändere die Suche oder leg einen eigenen an.')))
+                    ? Padding(padding: EdgeInsets.all(14), child: Hinweis(!a.nurFavoriten ? tr('Kein Treiber gefunden. Ändere die Suche oder leg einen eigenen an.') : a.favoritenliste.isEmpty ? tr('Noch keine Favoriten. Klick auf den Stern vor einem Treiber, dann steht er hier.') : tr('Kein Favorit passt zu Suche, Bereich und Größe.')))
                     : CallbackShortcuts(
                         bindings: {const SingleActivator(LogicalKeyboardKey.arrowUp): () => _blaettere(l, -1), const SingleActivator(LogicalKeyboardKey.arrowDown): () => _blaettere(l, 1)},
                         child: Focus(focusNode: _fokus, skipTraversal: true, child: Scrollbar(
@@ -1157,7 +1162,13 @@ class _TreiberseiteState extends State<_Treiberseite> {
                                         gewaehlt: a.inSuche(t.e),
                                         onTap: () => _schalte(a, t.e),
                                         bau: (_, _) => Align(alignment: Alignment.centerLeft, child: Kaestchen(a.inSuche(t.e))),
-                                      )),
+                                      ), Taste(
+                                  name: tr('{0} als Favorit', [t.e.name]),
+                                  tipp: a.istFavorit(t.e) ? tr('Aus den Favoriten nehmen') : tr('Zu den Favoriten'),
+                                  gewaehlt: a.istFavorit(t.e),
+                                  onTap: () => a.schalteFavorit(t.e),
+                                  bau: (_, ueber) => Align(alignment: Alignment.centerLeft, child: Zeichen('stern', farbe: a.istFavorit(t.e) ? F.gelb : ueber ? F.t1 : F.aus, voll: a.istFavorit(t.e))),
+                                )),
                               ),
                             );
                           },
@@ -1228,6 +1239,15 @@ class _Datenblatt extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const SizedBox(height: 12),
             a.leer ? Knopf(tr('Neuer Entwurf damit'), symbol: 'plus', art: Art.haupt, onTap: () => zeigeDialog(context, const NeuDialog())) : Knopf(tr('Verwenden in „{0}“', [a.entwurf['name']]), art: Art.haupt, onTap: () => a.setzeTreiber(t)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              Knopf(a.istFavorit(t) ? tr('Favorit') : tr('Zu den Favoriten'), name: tr('{0} als Favorit', [t.name]), symbol: 'stern', symbolfarbe: F.gelb, vollesSymbol: a.istFavorit(t), an: a.istFavorit(t), klein: true, onTap: () => a.schalteFavorit(t)),
+              if (!a.leer)
+                () {
+                  final dabei = a.vergleichstreiber.any((x) => x.id == t.id), voll = a.vergleichstreiber.length >= hoechstensVergleich;
+                  return Knopf(dabei ? tr('Im Vergleich') : tr('Zum Vergleich'), symbol: 'cmp', an: dabei, klein: true, tipp: !dabei && voll ? tr('Höchstens {0} Treiber auf einmal', [hoechstensVergleich]) : null, onTap: !dabei && voll ? null : () => dabei ? a.ausVergleich(t) : a.zumVergleich([t]));
+                }(),
+            ]),
             if (!a.leer) _Probe(a, t),
             for (final h in t.hinweise)
               Padding(padding: const EdgeInsets.only(top: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [const Zeichen('warn', farbe: F.gelb, groesse: 16), const SizedBox(width: 8), Expanded(child: Text(h, style: schrift(13, F.gelb)))])),
@@ -1258,13 +1278,7 @@ class _Datenblatt extends StatelessWidget {
             if (t.eigen) ...[
               Knopf(tr('Bearbeiten'), onTap: () => zeigeDialog(context, EigenerTreiberDialog(t, bearbeite: true))),
               const SizedBox(height: 8),
-              Knopf(tr('Löschen'), art: Art.schlecht, onTap: () => zeigeDialog(context, FrageDialog(tr('„{0}“ löschen?', [t.name]), tr('Entwürfe mit diesem Treiber behalten seine Werte.'), tr('Löschen'), () {
-                    a.stelle(() {
-                      a.eigeneTreiber.removeWhere((j) => j['name'] == t.name);
-                      a.treiberwahl = a.treiber.first.id;
-                    });
-                    a.sage(tr('Eigener Treiber gelöscht'));
-                  }))),
+              Knopf(tr('Löschen'), art: Art.schlecht, onTap: () => zeigeDialog(context, FrageDialog(tr('„{0}“ löschen?', [t.name]), tr('Entwürfe mit diesem Treiber behalten seine Werte.'), tr('Löschen'), () => a.loescheEigenen(t)))),
             ] else
               Knopf(tr('Als eigenen kopieren'), symbol: 'copy', onTap: () => zeigeDialog(context, EigenerTreiberDialog(TreiberEintrag(tr('{0} (eigener)', [t.name]), '', t.zoll, null, t.drv)))),
           ]),
