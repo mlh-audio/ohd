@@ -25,7 +25,7 @@ Bass horns, tapped horns, Paraflex and subwoofers. A free Hornresp alternative f
 - **Finds the box for you:** enter what it has to do, get several buildable proposals
 - **20 enclosure types:** sealed, bass reflex, passive radiator, bandpass, transmission line, bass horn, tapped horn, compound horn, Paraflex and more
 - **1975 drivers** from 33 manufacturers such as 18 Sound, B&C, Celestion, Dayton Audio, FaitalPRO, RCF, SB Acoustics and Scan-Speak, ready to use
-- **Checked against Hornresp:** 137 stored comparisons, [same curves except for small differences](#how-accurate-is-it)
+- **Validated against Hornresp:** [same curves except for small differences](#how-accurate-is-it)
 - **A million variants in seconds** on the command line
 - **Works with AI:** a built-in MCP server lets Claude and other assistants search, optimize and compare boxes for you, [see it in action](#ask-an-ai)
 - Free, open source, runs offline, in English and German
@@ -56,8 +56,8 @@ In the recording, a tapped horn for a B&C 15DS100ND shrinks from 326 to 125 litr
 | Where you start | What you use | What you get |
 |---|---|---|
 | **You have a driver** | Optimize | dimensions for it, up to five different proposals |
-| **You have a goal** | Find matching drivers | the box fitted to each of the 1975 drivers individually, the ten best of them |
-| **You have a plan** | Keep dimensions | the best drivers for a finished box, limited by cutout and mounting depth if you like |
+| **You need a driver** | Find matching drivers | a separate box for each of the 1975 drivers, following your requirements, and the ten best pairs |
+| **Your box is already fixed** | Keep dimensions | the best drivers for exactly these dimensions, only those that fit your cutout and mounting depth if you like |
 
 What sets the search apart:
 
@@ -177,7 +177,7 @@ Hornresp is Windows software, there is no Mac version. Open Horn Designer is an 
 
 ## How accurate is it?
 
-The engine was validated against [Hornresp](http://www.hornresp.net/), the well-known horn simulator by David McBean. **137 stored comparisons run with every test, and the results are the same except for small differences:**
+The engine was validated against [Hornresp](http://www.hornresp.net/), the well-known horn simulator by David McBean. **The results are the same except for small differences:**
 
 | Compared with Hornresp | Largest difference |
 |---|---|
@@ -185,9 +185,9 @@ The engine was validated against [Hornresp](http://www.hornresp.net/), the well-
 | Most bandpasses, damping material in the horn | 0.1 dB |
 | 6th order series and 8th order parallel bandpass | 0.35 dB, at one narrow resonance above 490 Hz |
 
-These are 42 reference cases. Another 67 cover filters, crossover, lossy voice coil and similar extras. Most of those stay within 0.02 dB. The rest stay within 0.45 dB, mainly where Hornresp is known to calculate differently.
+Filters, crossover, lossy voice coil and similar extras were compared too. Most of those stay within 0.02 dB. The rest stay within 0.45 dB, mainly where Hornresp is known to calculate differently.
 
-The four Paraflex layouts have 28 cases of their own: PH1 to PH4 agree within 0.001 dB, and within 0.01 dB with damping material in the rear segments.
+The four Paraflex layouts PH1 to PH4 agree within 0.001 dB, and within 0.01 dB with damping material in the rear segments.
 
 What you should know:
 

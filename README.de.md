@@ -25,7 +25,7 @@ Basshörner, Tapped Horns, Paraflex und Subwoofer. Eine kostenlose Hornresp-Alte
 - **Findet die Box für dich:** Trag ein, was sie können muss, und du bekommst mehrere baubare Vorschläge
 - **20 Bauformen:** geschlossen, Bassreflex, Passivmembran, Bandpass, Transmission Line, Basshorn, Tapped Horn, Compound Horn, Paraflex und mehr
 - **1975 Treiber** von 33 Herstellern wie 18 Sound, B&C, Celestion, Dayton Audio, FaitalPRO, RCF, SB Acoustics und Scan-Speak, sofort benutzbar
-- **Gegen Hornresp geprüft:** 137 gespeicherte Vergleiche, [gleiche Kurven bis auf kleine Abweichungen](#wie-genau-ist-das)
+- **Gegen Hornresp validiert:** [gleiche Kurven bis auf kleine Abweichungen](#wie-genau-ist-das)
 - **Eine Million Varianten in Sekunden** auf der Befehlszeile
 - **Arbeitet mit KI:** Über den eingebauten MCP-Server suchen, optimieren und vergleichen Claude und andere Assistenten Boxen für dich, [so sieht das aus](#frag-eine-ki)
 - Kostenlos, quelloffen, läuft ohne Internet, auf Deutsch und Englisch
@@ -56,8 +56,8 @@ In der Aufnahme schrumpft ein Tapped Horn für einen B&C 15DS100ND von 326 auf 1
 | Womit du anfängst | Was du benutzt | Was du bekommst |
 |---|---|---|
 | **Du hast einen Treiber** | Optimieren | Maße dazu, bis zu fünf verschiedene Vorschläge |
-| **Du hast ein Ziel** | Passende Treiber finden | die Box an jeden der 1975 Treiber einzeln angepasst, davon die zehn besten |
-| **Du hast einen Plan** | Maße festhalten | die besten Treiber für eine fertige Box, auf Wunsch begrenzt nach Ausschnitt und Einbautiefe |
+| **Du suchst einen Treiber** | Passende Treiber finden | für jeden der 1975 Treiber eine eigene Box nach deinen Vorgaben, davon die zehn besten Kombinationen |
+| **Deine Box steht schon fest** | Maße festhalten | die besten Treiber für genau diese Abmessungen, auf Wunsch nur solche, die zu Ausschnitt und Einbautiefe passen |
 
 Was die Suche besonders macht:
 
@@ -177,7 +177,7 @@ Hornresp ist ein Windows-Programm, eine Mac-Version gibt es nicht. Open Horn Des
 
 ## Wie genau ist das?
 
-Der Rechenkern wurde gegen [Hornresp](http://www.hornresp.net/) validiert, den bekannten Hornsimulator von David McBean. **137 gespeicherte Vergleiche laufen bei jedem Test mit, und bis auf kleine Abweichungen kommt dasselbe heraus:**
+Der Rechenkern wurde gegen [Hornresp](http://www.hornresp.net/) validiert, den bekannten Hornsimulator von David McBean. **Bis auf kleine Abweichungen kommt dasselbe heraus:**
 
 | Verglichen mit Hornresp | Größte Abweichung |
 |---|---|
@@ -185,9 +185,9 @@ Der Rechenkern wurde gegen [Hornresp](http://www.hornresp.net/) validiert, den b
 | Die meisten Bandpässe, Dämmstoff im Horn | 0,1 dB |
 | Bandpass 6. Ordnung in Reihe und 8. Ordnung parallel | 0,35 dB, an einer schmalen Resonanz über 490 Hz |
 
-Das sind 42 Referenzfälle. Weitere 67 prüfen Filter, Weiche, Spule mit Verlusten und ähnliche Zusätze. Die meisten davon bleiben unter 0,02 dB. Der Rest bleibt unter 0,45 dB, vor allem dort, wo Hornresp bekannt anders rechnet.
+Auch Filter, Weiche, Spule mit Verlusten und ähnliche Zusätze sind verglichen. Die meisten Abweichungen bleiben dort unter 0,02 dB. Der Rest bleibt unter 0,45 dB, vor allem dort, wo Hornresp bekannt anders rechnet.
 
-Die vier Paraflex-Arten haben 28 eigene Fälle: PH1 bis PH4 stimmen auf 0,001 dB überein, mit Dämmstoff in den hinteren Abschnitten auf 0,01 dB.
+Die vier Paraflex-Arten PH1 bis PH4 stimmen auf 0,001 dB überein, mit Dämmstoff in den hinteren Abschnitten auf 0,01 dB.
 
 Das solltest du wissen:
 

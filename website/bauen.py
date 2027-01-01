@@ -141,11 +141,11 @@ for s, T in SPRACHEN.items():
 </div>
 <main>
 <div class="breit gross">{bild('entwurf', s, w, 2720, 1760, T['bild_entwurf'], True)}<div class="text quer">{kopf('entwurf')}</div></div>
-<section class="breit"><div class="text">{kopf('suche')}</div><div class="vorfuehrung">{film(s, w, T['film'])}<p class="klein">{spiel}{T['spiel_klein']}</p></div>
-<div class="wege">{''.join(f'<div><h3>{n}</h3><p>{f(t)}</p></div>' for n, t in T['wege'])}</div></section>
 <section class="breit"><div class="text">{kopf('formen')}</div>{bauformen(s)}</section>
 <section class="breit paar"><div class="text">{kopf('vergleich')}</div>{bild('vergleich', s, w, 2244, 1386, T['bild_vergleich'])}</section>
 <section class="breit paar links"><div class="text">{kopf('treiber')}</div>{bild('treiber', s, w, 2244, 1334, T['bild_treiber'])}</section>
+<section class="breit"><div class="text">{kopf('suche')}</div><div class="vorfuehrung">{film(s, w, T['film'])}<p class="klein">{spiel}{T['spiel_klein']}</p></div>
+<div class="wege">{''.join(f'<div><h3>{n}</h3><p>{f(t)}</p></div>' for n, t in T['wege'])}</div></section>
 <div class="tief">
 <section class="breit paar"><div class="text">{kopf('befehl')}<p class="klein">{T['befehl'][2]}</p></div><div class="vorfuehrung"><pre class="terminal" tabindex="0" data-spiel="terminal">{terminal()}</pre><p class="klein">{spiel}</p></div></section>
 <section class="breit paar links"><div class="text">{kopf('mcp')}<p>{T['mcp'][2]}</p><pre tabindex="0">claude mcp add ohd -- {'/path/to' if s == 'en' else '/pfad/zu'}/ohd mcp</pre></div>
