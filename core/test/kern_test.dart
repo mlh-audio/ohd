@@ -12,6 +12,14 @@ Matcher fehler(String t) => throwsA(isA<Fehler>().having((e) => e.text, 'text', 
 void main() {
   final f = logRaster(15, 400, 100);
 
+  test('Einbaumasse: Korb und Gesamttiefe springen nur ein, wenn Ausschnitt oder Einbautiefe fehlen', () {
+    final a = Datenblatt('Konus', {'Korbdurchmesser (mm)': 280, 'Gesamttiefe (mm)': 150}), b = Datenblatt('Konus', {'Ausschnitt (mm)': 284, 'Korbdurchmesser (mm)': 280, 'Einbautiefe (mm)': 138, 'Gesamttiefe (mm)': 150});
+    expect([a.oeffnung, a.einbautiefe, b.oeffnung, b.einbautiefe], [280, 150, 284, 138]);
+    expect([b.kurz()['cutout_mm'], b.kurz()['depth_mm']], [284, 138]);
+    expect(Datenblatt('Konus', {'Ausschnitt (mm)': 353, 'Korbdurchmesser (mm)': 355}).oeffnung, 355, reason: 'der Korb muss hindurch');
+    expect([a.einbau()['ausschnitt_mm'], a.einbau()['korb_hinten_mm']], [null, 280], reason: 'das Datenblatt selbst bleibt unveraendert');
+  });
+
   test('Beispiele der unabhaengigen Python-Fassung: gleiche Zahlen fuer jeden Typ', () {
     final soll = jsonDecode(File('test/beispiele/erwartet.json').readAsStringSync()) as Map, F = [for (final x in soll['f_hz']) (x as num).toDouble()];
     expect((soll['entwuerfe'] as Map).keys.toSet(), typen.keys.toSet());

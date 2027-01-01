@@ -178,7 +178,7 @@ You have a plan or a Hornresp file and need a driver for it:
 3. Enter “Cutout at most” and “Mounting depth at most” so that the driver fits. If a datasheet lacks a dimension, the driver stays in the list and shows a dash there. Check it yourself in that case.
 4. Search. The “Now” row shows your current driver for comparison.
 
-The app only knows the acoustic dimensions. Check the bolt circle, space for the magnet and screws against the plan.
+Bolt circle, screw holes, magnet and other mounting dimensions are on the “Drivers” page: select a driver and click “Mounting dimensions”. Anything the manufacturer does not state is left out or marked “not stated”. Check yourself whether they fit the plan. If a manufacturer gives no cutout, or one smaller than the basket, the basket behind the flange counts. If only the overall depth is given, that counts.
 
 ## Files
 
