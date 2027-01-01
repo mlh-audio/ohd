@@ -3,6 +3,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math' as m;
 import 'dart:typed_data';
 
@@ -13,10 +14,15 @@ import '../entwurf.dart';
 import '../hornresp.dart' as hr;
 import '../kennzahlen.dart';
 import '../loeser.dart';
+import '../netzbau.dart';
+import '../pflichtenheft.dart';
+import '../suche.dart';
 import '../tabellen.dart';
 import '../text.dart';
 import '../treiber.dart';
 import '../treiberauswahl.dart';
+import '../treibersuche.dart';
+import '../vorschlaege.dart';
 import 'ablage.dart';
 import 'befehlstabelle.dart';
 import 'bild.dart';
@@ -24,7 +30,7 @@ import 'projekt.dart';
 import 'varianten.dart';
 
 const _terz = <num>[20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000];
-const _treiberfelder = ['inch', 'impedance_ohm', 'fs_hz', 'qts', 'vas_l', 'bl_tm', 'sd_cm2', 'xmax_mm', 'xmax_comparison_mm', 'aes_w'];
+const _treiberfelder = ['inch', 'impedance_ohm', 'fs_hz', 'qts', 'vas_l', 'bl_tm', 'sd_cm2', 'xmax_mm', 'xmax_comparison_mm', 'aes_w', 'cutout_mm', 'depth_mm'];
 
 /// Was den Pegel begrenzt, in der Reihenfolge von [grenzen].
 const _grenzwoerter = ['excursion', 'heat', 'amplifier'];
@@ -306,6 +312,90 @@ Future<Json> _varianten(Map a) async {
   return r;
 }
 
+const _zielwoerter = {'low': Suchziel.tief, 'loud': Suchziel.laut, 'smooth': Suchziel.glatt, 'small': Suchziel.klein, 'balanced': Suchziel.ausgewogen};
+String _zielwort(Suchziel z) => _zielwoerter.entries.firstWhere((e) => e.value == z).key;
+const _musswoerter = {Muss.volumen: 'volume_max', Muss.pegel: 'spl_min', Muss.von: 'from', Muss.welligkeit: 'ripple_max', Muss.luft: 'air_max', Muss.impedanz: 'z_min'};
+
+Pflichtenheft _heft(Map a, double? volumen) {
+  for (final k in const ['volume_max', 'ripple_max', 'air_max', 'z_min', 'spl_min']) if (a[k] != null && !(a[k] >= 0)) throw Fehler(meldung('{0} darf nicht negativ sein', [k]));
+  double? w(String k) => a[k] == null || a[k] == 0 ? null : (a[k] as num).toDouble();
+  return Pflichtenheft(von: w('from') ?? 0, bis: w('to') ?? 0, volumen: volumen, pegel: w('spl_min'), welligkeit: w('ripple_max'), luft: w('air_max'), impedanz: w('z_min'))..pruefe();
+}
+
+Json _leistung(Leistung l) => {
+      'max_spl_db': rund(l.pegel), 'max_spl_at_hz': rund(l.pegelF), 'limited_by': _grenzwoerter[l.bremse], 'plays_from_hz': rund(l.von), 'ripple_db': rund(l.welligkeit), //
+      'air_ms': rund(l.luft), 'z_min_ohm': rund(l.impedanz), 'air_volume_l': rund(l.volumen),
+    };
+Json _masse(Json d, Pflichtenheft g) => {for (final s in suchmasse(d, g, bau: true)) s.id: rund(s.wert(d), 3), if (d[d['type']]['np'] != null) '${d['type']}.np': d[d['type']]['np']};
+Json _vorgaben(Pflichtenheft g) => {'to': g.bis, for (final e in _musswoerter.entries) e.value: g[e.key]};
+Future<List<Fund?>> _suche(List<Suchauftrag> l) => Isolate.run(() => rechneAuftraege(l));
+final _kerne = m.min(Platform.numberOfProcessors, 16);
+
+Future<Json> _optimieren(Map a) async {
+  final uhr = Stopwatch()..start(), d = ladeEntwurf(a['design']);
+  final g = _heft(a, a['volume_max'] == null ? luftvolumen(d) : a['volume_max'] == 0 ? null : (a['volume_max'] as num).toDouble());
+  final e = (await optimiere(d, g, rechne: _suche, kerne: _kerne, saat: a['seed']))!;
+  Json fertig(Json x, String zusatz) => pruefe({...d, 'name': kuerze('${d['name']} $zusatz', 80), x['type'] as String: x[x['type']]});
+  final erster = e.vorschlaege.isEmpty ? null : (fertig(e.vorschlaege.first.entwurf, _zielwort(e.vorschlaege.first.arten.first))..['name'] = a['name'] ?? '${d['name']} optimized');
+  return {
+    'type': d['type'], 'driver': d['drv']['label'], 'requirements_met': e.vorschlaege.isNotEmpty, 'requirements': _vorgaben(g), 'method': _art, //
+    'proposals': [for (final v in e.vorschlaege) {'best_at': [for (final z in v.arten) _zielwort(z)], 'metrics': _leistung(v.leistung), 'dimensions': _masse(v.entwurf, g), 'design': fertig(v.entwurf, _zielwort(v.arten.first))}],
+    if (e.hebel.isNotEmpty) 'levers': [for (final h in e.hebel) {_musswoerter[h.muss]!: h.wert, 'gain_db': rund(h.gewinn, 1)}],
+    if (e.vorschlaege.isEmpty) ...{
+      'note': e.auswege.isEmpty ? meldung('Das geht mit diesem Treiber und dieser Bauform nicht, auch nicht mit einer gelockerten Vorgabe.') : meldung('Alle Vorgaben zusammen gehen nicht. Jeder Weg unter ways_out nennt die Vorgaben, die dafür gelockert werden müssen.'),
+      'ways_out': [for (final w in e.auswege) {'change': {for (final (x, v) in w.lockern) _musswoerter[x]!: v}, 'metrics': _leistung(w.leistung), 'dimensions': _masse(w.entwurf, g), 'design': fertig(w.entwurf, 'relaxed')}],
+      if (e.naechster case final n?) 'closest': {'metrics': _leistung(n.leistung), 'missed': [for (final x in n.leistung.verfehlt(g)) _musswoerter[x]], 'dimensions': _masse(n.entwurf, g)},
+    },
+    'best_design': ?erster, if (a['name'] != null && erster != null) 'file': speichereEntwurf(erster, a['overwrite']), 'duration_s': rund(uhr.elapsedMicroseconds / 1e6, 2),
+  };
+}
+
+Future<Json> _treiberFinden(Map a) async {
+  final uhr = Stopwatch()..start();
+  if (a['type'] == null && a['design'] == null) throw Fehler(meldung('find_drivers: type oder design angeben'));
+  final fest = a['keep_dimensions'] as bool;
+  if (fest && a['design'] == null) throw Fehler(meldung('keep_dimensions braucht ein design, dessen Masse bleiben'));
+  // Bei einer fertigen Box gilt nur, was ausdruecklich gefordert ist: Luft und Welligkeit lassen sich dort nicht mehr wegbauen
+  final g = _heft({...a, if (!fest) for (final (k, v) in const [('ripple_max', 6), ('air_max', 17), ('z_min', vierOhm)]) if (a[k] == null) k: v}, a['volume_max'] == null || a['volume_max'] == 0 ? null : (a['volume_max'] as num).toDouble());
+  if (a['amplifier_w'] != null && !(a['amplifier_w'] > 0)) throw Fehler(meldung('{0} muss groesser als 0 sein', ['amplifier_w']));
+  final tr = [for (final r in a['driver_rules'] ?? const []) _regel(r, _treiberfelder)];
+  var ts = [for (final x in a['drivers'] ?? const []) treiberdb.finde(x)], aus = 0;
+  if (ts.isEmpty) {
+    (an: ts, :aus) = _sucheTreiber(a, regeln: tr);
+    if (ts.isEmpty) throw Fehler('${meldung('Kein rechenbarer Treiber passt auf den Filter.')}${aus > 0 ? ' ${_abgeschaltet(aus)}' : ''}');
+  } else if (a['inch'] != null || (a['manufacturer'] ?? '') != '' || a['use'] != null || tr.isNotEmpty) {
+    throw Fehler(meldung('find_drivers: entweder drivers nennen oder mit inch, manufacturer, use und driver_rules filtern'));
+  }
+  final xmax = ts.length > 1 ? 'comparison' : 'catalog', drvs = [for (final t in ts) t.drv(xmaxwoerter[xmax]!)];
+  final vorlage = a['design'] == null ? null : ladeEntwurf(a['design']), typ = (a['type'] ?? vorlage!['type']) as String;
+  if (fest && typ != vorlage!['type']) throw Fehler(meldung('Mit keep_dimensions muss type zum Entwurf passen'));
+  // Andere Bauform als im Entwurf: Standardmasse, aber seine Umgebung und Treiberzahl
+  final d = vorlage != null && vorlage['type'] == typ
+      ? kopie(vorlage) as Json
+      : neu('${vorlage?['name'] ?? 'find_drivers'}', typ, {...drvs.first, 'n': vorlage?['drv']['n'] ?? 1, 'wiring': vorlage?['drv']['wiring'] ?? 'parallel'}, vorlage?['env']);
+  if (a['drivers_per_box'] != null) d['drv']['n'] = a['drivers_per_box'];
+  if (a['wiring'] != null) d['drv']['wiring'] = a['wiring'] == 'series' ? 'seriell' : 'parallel';
+  final l = (await sucheTreiber(suchbasis(d), drvs, _zielwoerter[a['goal']]!, g, rechne: _suche, kerne: _kerne, anzahl: a['limit'], fest: fest, endstufe: (a['amplifier_w'] as num?)?.toDouble()))!;
+  if (l.isEmpty) throw Fehler(meldung('Mit diesen Angaben ließ sich kein Treiber rechnen'));
+  final treffer = [for (final t in l) if (t.fund.verstoss == 0) t], beste = treffer.isEmpty ? l : treffer, b0 = beste.first;
+  final erster = pruefe({...b0.fund.entwurf, 'drv': {...drvs[b0.treiber], 'n': d['drv']['n'], 'wiring': d['drv']['wiring']}, 'name': a['name'] ?? kuerze('${drvs[b0.treiber]['label']} $typ', 80)});
+  final hin = {for (final t in beste) ...(drvs[t.treiber]['quelle']['hinweise'] as List).cast<String>()}.toList()..sort();
+  return {
+    'drivers_calculated': ts.length, if (aus > 0) 'drivers_turned_off': aus, 'type': typ, 'goal': a['goal'], 'dimensions_kept': fest, 'amplifier_w_per_driver': a['amplifier_w'], 'requirements_met': treffer.isNotEmpty, 'requirements': _vorgaben(g), //
+    if (treffer.isEmpty) 'note': meldung('Kein Treiber schafft alle Vorgaben. Gezeigt werden die, die am nächsten dran sind.'),
+    'xmax': xmax, 'method': _art,
+    'best': [
+      for (final (i, t) in beste.indexed)
+        {
+          'rank': i + 1, 'driver': drvs[t.treiber]['label'], ..._masse(t.fund.entwurf, g), 'metrics': _leistung(t.fund.leistung), //
+          if (t.fund.verstoss > 0) 'missed': [for (final x in t.fund.leistung.verfehlt(g)) _musswoerter[x]],
+        },
+    ],
+    if (hin.isNotEmpty) 'notes': hin,
+    'best_design': erster, if (a['name'] != null) 'file': speichereEntwurf(erster, a['overwrite']), 'duration_s': rund(uhr.elapsedMicroseconds / 1e6, 2),
+  };
+}
+
 bool Function(Map) _alsFilter(Regel r) => (t) => t[r.feld] is num && r.passt(t[r.feld]);
 
 String _lies(String p) {
@@ -506,6 +596,10 @@ Future<Json> ausfuehren(String name, Map? angaben) async {
       return _rechnen(a);
     case 'compare':
       return _vergleichen(a);
+    case 'optimize':
+      return _optimieren(a);
+    case 'find_drivers':
+      return _treiberFinden(a);
     case 'variants':
       return _varianten(a);
     case 'import_hornresp':

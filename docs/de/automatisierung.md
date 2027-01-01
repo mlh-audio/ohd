@@ -38,6 +38,26 @@ ohd new-design br "B&C 18DS115" sub18 --set br.vb=180 --set br.fb=35
 ohd simulate sub18 --image
 ```
 
+**Die beste Box zu einem Treiber:** Bauform und Treiber bleiben, die Maße werden gesucht. Im Beispiel von 35 bis 100 Hz in höchstens 200 Litern.
+
+```sh
+ohd optimize sub18 --from 35 --to 100 --volume-max 200 --name sub18b
+```
+
+Das Ergebnis enthält mehrere Vorschläge und unter `levers`, was eine lockerere Vorgabe bringt. Geht es nicht, steht unter `ways_out`, welche Änderung hilft.
+
+**Den besten Treiber zu einer Box:** passt die Maße an jeden 12-Zöller einzeln an.
+
+```sh
+ohd find-drivers --type br --inch 12 --goal low --from 45 --to 120 --volume-max 80 --spl-min 115
+```
+
+**Den besten Treiber zu einem fertigen Plan:** Die Maße bleiben, nur der Treiber wechselt. `--amplifier-w` ist die Leistung je Treiber.
+
+```sh
+ohd find-drivers --design sub18 --keep-dimensions --inch 18 --driver-rules "depth_mm<=220" --amplifier-w 1000 --from 35 --to 100
+```
+
 **Eine Million Varianten probieren:** zufällige Werte für Volumen, Portdurchmesser und Abstimmung. Übrig bleiben nur Boxen mit höchstens 3 dB Welligkeit und 20 m/s im Port, die tiefste zuerst.
 
 ```sh
@@ -120,6 +140,8 @@ Andere Programme, die lokale MCP-Server können, brauchen dieselben zwei Angaben
 | `new-design`, `edit-design`, `list-designs` | Entwürfe anlegen, ändern, auflisten |
 | `simulate` | einen Entwurf rechnen |
 | `compare` | 2 bis 6 Entwürfe nebeneinander |
+| `optimize` | Maße zu einem festen Treiber suchen, mehrere Vorschläge |
+| `find-drivers` | passende Treiber zu einer Bauform suchen |
 | `variants` | viele Varianten auf einmal, bis 1.000.000 |
 | `suggest-dimensions` | Startmaße aus Lehrbuchformeln |
 | `scale-design` | die ganze Box größer oder kleiner machen |

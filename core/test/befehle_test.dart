@@ -47,6 +47,42 @@ void main() {
     await expectLater(ausfuehren('variants', {'design': d, 'grid': {'br.vb': {'from': 1, 'to': 3000, 'step': .001}}}), fehler('zu viele'));
   });
 
+  test('optimize: Vorschlaege, Hebel und Auswege', () async {
+    final d = neu('v', 'br', drv), r = await ausfuehren('optimize', {'design': d, 'from': 40, 'to': 100, 'volume_max': 180});
+    expect(r['requirements_met'], isTrue);
+    expect(r['best_design'], containsPair('name', 'v optimized'));
+    expect(r['proposals'].first['metrics']['air_volume_l'], lessThanOrEqualTo(180));
+    expect(r['proposals'].first['dimensions'].keys, containsAll(['br.vb', 'br.d', 'br.lp', 'br.np']));
+    final x = await ausfuehren('optimize', {'design': d, 'from': 40, 'to': 100, 'spl_min': 140});
+    expect(x['requirements_met'], isFalse);
+    expect(x['ways_out'], isNotEmpty);
+    await expectLater(ausfuehren('optimize', {'design': d, 'from': 100, 'to': 50}), fehler('Einsatzbereich'));
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
+  test('find_drivers', () async {
+    await expectLater(ausfuehren('find_drivers', {}), fehler('type oder design'));
+    await expectLater(ausfuehren('find_drivers', {'type': 'br', 'inch': 77}), fehler('Kein rechenbarer Treiber'));
+    await expectLater(ausfuehren('find_drivers', {'type': 'br', 'volume_max': -1}), fehler('volume_max'));
+    final r = await ausfuehren('find_drivers', {'design': neu('x', 'br', drv), 'type': 'closed', 'drivers': ['Beyma 15LEX1600ND'], 'volume_max': 100, 'drivers_per_box': 2, 'from': 60});
+    expect(r['best_design'], allOf(containsPair('type', 'closed'), containsPair('name', 'Beyma 15LEX1600ND closed')));
+    expect(r['best_design']['drv']['n'], 2);
+    final e = await ausfuehren('simulate', {'design': r['best_design'], 'save': false});
+    expect(e['metrics']['air_volume_l'], r['best'][0]['metrics']['air_volume_l']);
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
+  test('find_drivers mit festen Massen', () async {
+    final d = neu('x', 'br', drv);
+    await expectLater(ausfuehren('find_drivers', {'type': 'br', 'keep_dimensions': true}), fehler('keep_dimensions'));
+    await expectLater(ausfuehren('find_drivers', {'design': d, 'type': 'bp', 'keep_dimensions': true}), fehler('type'));
+    await expectLater(ausfuehren('find_drivers', {'design': d, 'amplifier_w': 0}), fehler('amplifier_w'));
+    final r = await ausfuehren('find_drivers', {'design': d, 'keep_dimensions': true, 'inch': 15, 'driver_rules': ['depth_mm<=190'], 'amplifier_w': 500, 'limit': 5});
+    expect(r['dimensions_kept'], isTrue);
+    expect(r['amplifier_w_per_driver'], 500);
+    expect(r['best'], hasLength(5));
+    expect(r['best_design']['br'], pruefe(d)['br']);
+    expect({for (final x in r['best']) x['metrics']['air_volume_l']}, hasLength(1));
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
   test('Zufallsplan: in jedem Fach genau ein Wert', () {
     final p = zufallsplan({'br.vb': [0, 100], 'br.np': [1, 4]}, 50, 3);
     expect({for (final x in p['br.vb']!) (x as num) ~/ 2}, hasLength(50));
@@ -145,7 +181,7 @@ void main() {
     await aus.close();
     final a = {for (final z in datei.readAsLinesSync()) jsonDecode(z)['id']: jsonDecode(z)};
     expect(a[0]['result']['protocolVersion'], '2025-06-18');
-    expect(a[1]['result']['tools'], hasLength(22));
+    expect(a[1]['result']['tools'], hasLength(24));
     expect(a[2]['result']['isError'], isTrue);
     expect(a[3]['error']['code'], -32601);
     expect(a[null]['error']['code'], -32700);
