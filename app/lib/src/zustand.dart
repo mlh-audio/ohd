@@ -84,7 +84,11 @@ class App extends ChangeNotifier {
   void _anfang() {
     final a = neuerEntwurf(tr('Basshorn 15 Zoll'), 'horn', treiberNach('15LEX1600ND').drv),
         b = neuerEntwurf(tr('Reflexbox 12 Zoll'), 'br', treiberNach('12NDL88ND').drv, masse: {'vb': 60, 'np': 2, 'd': 10, 'lp': 12}),
-        c = neuerEntwurf(tr('Paraflex-Versuch'), 'pf', treiberNach('WAN124.01').drv, masse: {'ls': 80, 'ss': 600, 'vc': 25, 'll': 230, 'sl': 600, 'sm': 2000, 'le': 15});
+        // ausgelegt auf 37 Hz, im Bass auf 2 dB glatt (PH1)
+        c = neuerEntwurf(tr('Paraflex 18 Zoll'), 'ph', treiberNach('18SW115ND').drv, masse: {
+          'a0': 392, 'art': 1, 's6': 617, 'l5': 37, 's8': 561, 'l6': 119, 's9': 1091, 'l7': 56, //
+          'segs': [for (final (s, l) in const [(894, 21), (1105, 26), (1441, 38), (2339, 51)]) <String, dynamic>{'s': s, 'l': l, 'form': 'par'}],
+        });
     entwuerfe = [a, b, c];
     verlaeufe = {for (final d in entwuerfe) d['id']: Verlauf([Eintrag(tr('Anfang'), jsonEncode(d))])};
     eigeneTreiber = [];
@@ -94,7 +98,7 @@ class App extends ChangeNotifier {
     ansicht = vergleichAnsicht = 'spl';
     suche = treiberbereich = '';
     treiberwahl = treiberNach('12NDL88ND').id;
-    bereich = 2;
+    bereich = 0;
     glaettung = 0;
     zoll = 0;
     sortierung = ('zoll', true);
