@@ -70,39 +70,24 @@
     knopf.onclick = () => stopp ? stopp() : los();
     if (ruhig) continue;
     // Im Karussell laeuft immer nur die sichtbare Karte, sonst jede Vorfuehrung einmal von selbst
-    const karte = e.closest('.bahn > article'); let imBild = false;
-    e.an = () => { if (imBild && !stopp) los(); }; e.aus = () => stopp?.();
+    const karte = e.closest('.bahn');
     const sicht = new IntersectionObserver((l) => {
-      imBild = l.at(-1).isIntersecting;
-      if (!imBild) { if (karte) e.aus(); } else if (!karte?.inert) { if (!karte) sicht.disconnect(); e.an(); }
+      if (l.at(-1).isIntersecting) { if (!karte) sicht.disconnect(); if (!stopp) los(); } else if (karte) stopp?.();
     }, { threshold: .45 });
     sicht.observe(e);
   }
 
-  // Szenen: Das Karussell bleibt stehen, und Scrollen fuehrt von Karte zu Karte. Auf sehr flachen Fenstern und bei reduzierter Bewegung schiebt man es wie ohne Skript zur Seite.
-  const hoch = matchMedia('(min-height: 600px)'), szenen = () => !ruhig && hoch.matches;
-  const stelle = () => document.documentElement.classList.toggle('szenen', szenen());
-  stelle();
-
   for (const k of document.querySelectorAll('.karussell')) {
-    const bahn = k.querySelector('.bahn'), karten = [...bahn.children], reiter = [...k.querySelectorAll('.reiter a')], letzte = karten.length - 1; let da = -1;
-    for (const i of karten.keys()) { const r = document.createElement('i'); r.className = 'rast'; r.style.setProperty('--n', i); k.append(r); }
-    const weg = () => k.offsetHeight - k.querySelector('.halt').offsetHeight;
-    const zeige = (n) => szenen()
-      ? scrollTo({ top: k.getBoundingClientRect().top + scrollY + weg() * n / letzte, behavior: 'smooth' })
-      : bahn.scrollTo({ left: karten[n].offsetLeft - karten[0].offsetLeft, behavior: ruhig ? 'auto' : 'smooth' });
+    const bahn = k.querySelector('.bahn'), karten = [...bahn.children], reiter = [...k.querySelectorAll('.reiter a')]; let da = -1;
+    const zeige = (n) => bahn.scrollTo({ left: karten[n].offsetLeft - karten[0].offsetLeft, behavior: ruhig ? 'auto' : 'smooth' });
     const merke = () => {
-      const n = szenen()
-        ? Math.min(letzte, Math.max(0, Math.round(-k.getBoundingClientRect().top / weg() * letzte)))
-        : Math.round(bahn.scrollLeft / (karten[1].offsetLeft - karten[0].offsetLeft));
+      const n = Math.round(bahn.scrollLeft / (karten[1].offsetLeft - karten[0].offsetLeft));
       if (n === da) return;
       da = n; reiter.forEach((r, i) => i === n ? r.setAttribute('aria-current', 'true') : r.removeAttribute('aria-current'));
-      karten.forEach((x, i) => { x.inert = i !== n; x.classList.toggle('vorbei', i < n); if (i !== n) x.querySelector('[data-spiel]').aus?.(); });
-      if (!ruhig) karten[n].querySelector('[data-spiel]').an?.();
+      karten.forEach((x, i) => { x.inert = i !== n; });
       const leiste = reiter[n].closest('ul'), r = reiter[n].parentElement; leiste.scrollTo({ left: r.offsetLeft - leiste.offsetLeft - (leiste.clientWidth - r.offsetWidth) / 2, behavior: 'smooth' });
     };
     reiter.forEach((r, n) => { r.onclick = (x) => { x.preventDefault(); zeige(n); }; });
-    bahn.addEventListener('scroll', merke, { passive: true }); addEventListener('scroll', merke, { passive: true });
-    hoch.addEventListener('change', () => { stelle(); bahn.scrollLeft = 0; da = -1; merke(); }); merke();
+    bahn.addEventListener('scroll', merke, { passive: true }); merke();
   }
 })();

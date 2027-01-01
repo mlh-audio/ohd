@@ -31,7 +31,7 @@ Bass horns, tapped horns, Paraflex and subwoofers. A free Hornresp alternative f
 - **Finds the box for you:** enter what it has to do, get several buildable proposals
 - **20 enclosure types:** sealed, bass reflex, passive radiator, bandpass, transmission line, bass horn, tapped horn, compound horn, Paraflex and more
 - **1975 drivers** from 33 manufacturers such as 18 Sound, B&C, Celestion, Dayton Audio, FaitalPRO, RCF, SB Acoustics and Scan-Speak, ready to use
-- **Validated against Hornresp:** [same curves except for small differences](#how-accurate-is-it)
+- **Validated against Hornresp:** [the same boxes calculated in both programs and compared](#how-accurate-is-it)
 - **A million variants in seconds** on the command line
 - **Works with AI:** a built-in MCP server lets Claude and other assistants search, optimize and compare boxes for you, [see it in action](#ask-an-ai)
 - Free, open source, runs offline, in English and German
@@ -249,7 +249,7 @@ Hornresp is Windows software, there is no Mac version. Open Horn Designer is an 
 
 ## How accurate is it?
 
-The engine was validated against [Hornresp](http://www.hornresp.net/), the well-known horn simulator by David McBean. **The results are the same except for small differences:**
+The engine was validated against [Hornresp](http://www.hornresp.net/), the well-known horn simulator by David McBean. **We calculated the same boxes in both programs. This is how far the SPL differs at most:**
 
 | Compared with Hornresp | Largest difference |
 |---|---|

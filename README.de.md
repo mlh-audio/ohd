@@ -31,7 +31,7 @@ Basshörner, Tapped Horns, Paraflex und Subwoofer. Eine kostenlose Hornresp-Alte
 - **Findet die Box für dich:** Trag ein, was sie können muss, und du bekommst mehrere baubare Vorschläge
 - **20 Bauformen:** geschlossen, Bassreflex, Passivmembran, Bandpass, Transmission Line, Basshorn, Tapped Horn, Compound Horn, Paraflex und mehr
 - **1975 Treiber** von 33 Herstellern wie 18 Sound, B&C, Celestion, Dayton Audio, FaitalPRO, RCF, SB Acoustics und Scan-Speak, sofort benutzbar
-- **Gegen Hornresp validiert:** [gleiche Kurven bis auf kleine Abweichungen](#wie-genau-ist-das)
+- **Gegen Hornresp validiert:** [dieselben Boxen in beiden Programmen berechnet und verglichen](#wie-genau-ist-das)
 - **Eine Million Varianten in Sekunden** auf der Befehlszeile
 - **Arbeitet mit KI:** Über den eingebauten MCP-Server suchen, optimieren und vergleichen Claude und andere Assistenten Boxen für dich, [so sieht das aus](#frag-eine-ki)
 - Kostenlos, quelloffen, läuft ohne Internet, auf Deutsch und Englisch
@@ -249,7 +249,7 @@ Hornresp ist ein Windows-Programm, eine Mac-Version gibt es nicht. Open Horn Des
 
 ## Wie genau ist das?
 
-Der Rechenkern wurde gegen [Hornresp](http://www.hornresp.net/) validiert, den bekannten Hornsimulator von David McBean. **Bis auf kleine Abweichungen kommt dasselbe heraus:**
+Der Rechenkern wurde gegen [Hornresp](http://www.hornresp.net/) validiert, den bekannten Hornsimulator von David McBean. **Wir haben dieselben Boxen in beiden Programmen berechnet. So weit liegt der Pegel höchstens auseinander:**
 
 | Verglichen mit Hornresp | Größte Abweichung |
 |---|---|
