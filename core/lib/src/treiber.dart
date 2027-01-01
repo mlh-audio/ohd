@@ -69,6 +69,7 @@ final class Datenblatt {
   Json kurz() => {
         'driver': id, 'kind': blatt, 'use': bereiche, 'inch': d['Größe (Zoll)'], 'impedance_ohm': d['Nennimpedanz (Ohm)'], 'fs_hz': d['fs (Hz)'], 'qts': d['Qts'], 'vas_l': d['Vas (Liter)'], //
         'bl_tm': d['Bl (Tm)'], 'sd_cm2': d['Sd (cm²)'], 'xmax_mm': d['Xmax (mm)'], 'xmax_comparison_mm': d['Xmax zum Vergleichen (mm)'], 'aes_w': d['AES-Leistung (W)'],
+        'cutout_mm': d['Ausschnitt (mm)'], 'depth_mm': d['Gesamttiefe (mm)'],
         'complete': rechenbar,
       };
 

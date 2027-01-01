@@ -146,7 +146,7 @@ void _text(StringSink aus, Object? o, [String ein = '']) {
       }
     }
   } else if (o is List && o.isNotEmpty && o.every((x) => x is Map)) {
-    final z = [for (final x in o) {for (final e in (x as Map).entries) if (e.value is! Map && e.value is! List) e.key: e.value, ...?(x['metrics'] as Map?)}];
+    final z = [for (final x in o) {for (final e in (x as Map).entries) if (e.value is! Map && e.value is! List) e.key: e.value, if (x['change'] is Map) 'change': (x['change'] as Map).entries.map((e) => '${e.key}=${_zeile(e.value)}').join(' '), ...?(x['metrics'] as Map?)}];
     final sp = [for (final k in {for (final x in z) ...x.keys}) if (z.any((x) => x[k] != null)) '$k'];
     if (sp.length > 16 || o.any((x) => (x as Map).values.any((v) => v is List && v.isNotEmpty))) {
       for (final x in o) {

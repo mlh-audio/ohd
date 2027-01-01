@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'ansichten.dart';
 import 'beschriftung.dart';
 import 'modell.dart';
+import 'treibersuche.dart';
 
 final class Eintrag {
   String text, stand;
@@ -45,6 +46,9 @@ class App extends ChangeNotifier {
   /// Welche Treiber die automatische Suche nimmt. Liegt in einer eigenen Datei, die auch `ohd` und der MCP-Server lesen.
   Treiberauswahl auswahl;
   final rechner = Rechenspeicher();
+
+  /// Eingaben und Ergebnis der letzten Treibersuche in dieser Sitzung.
+  Suchstand? suchstand;
 
   List<Json> entwuerfe = [];
   Map<String, Verlauf> verlaeufe = {};
@@ -107,6 +111,7 @@ class App extends ChangeNotifier {
     luft = {'c': 343, 'rho': 1.205};
     offen = {};
     papierkorb.clear();
+    suchstand = null;
     _geradeGeloescht = false;
   }
 
@@ -316,8 +321,8 @@ class App extends ChangeNotifier {
   }
 
   /// Name der Bauform, bei Bedarf mit Nummer. [ausser] zaehlt nicht als vergeben.
-  String _freierName(String typ, [Object? ausser]) {
-    final n = formName(typ);
+  String _freierName(String typ, [Object? ausser]) => _freierText(formName(typ), ausser);
+  String _freierText(String n, [Object? ausser]) {
     var name = n, i = 2;
     while (entwuerfe.any((d) => d['id'] != ausser && d['name'] == name)) name = '$n ${i++}';
     return name;
@@ -399,6 +404,19 @@ class App extends ChangeNotifier {
       auffuellen(d);
     }, fertig: tr('{0} eingesetzt', [t.name]), rueckgaengig: true);
     if (ok) stelle(() => seite = 'design');
+  }
+
+  /// Fund der Treibersuche als neuer Entwurf, mit den Datenblattwerten des Treibers.
+  void nimmTreffer(TreiberEintrag t, Json fund) {
+    final d = auffuellen(kopie(fund) as Json), name = _freierText('${formName(d['type'])} ${t.name}');
+    d
+      ..['name'] = name
+      ..['drv'] = {...kopie(t.drv) as Json, 'n': fund['drv']['n'], 'wiring': fund['drv']['wiring']}
+      ..['src'] = _herkunft(t);
+    auffuellen(d);
+    seite = 'design';
+    nimmAuf(d);
+    sage(tr('„{0}“ angelegt', [name]));
   }
 
   void luftAufAlle() {
