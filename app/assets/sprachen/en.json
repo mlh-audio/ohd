@@ -280,7 +280,7 @@
   "Luftwerte wie in Hornresp gesetzt": "Air values set as in Hornresp",
   "Auf alle Entwürfe anwenden": "Apply to all designs",
   "Über den Rechenkern": "About the calculation engine",
-  "Die App rechnet mit einem 1D-Netzwerk aus Kanälen, Kammern, Port und Treiber. Alles läuft auf diesem Rechner, es werden keine Daten verschickt.": "The app calculates with a 1D network of ducts, chambers, port and driver. Everything runs on this computer, no data is sent.",
+  "Die App rechnet mit einem 1D-Netzwerk aus Kanälen, Kammern, Port und Treiber. Alles läuft auf diesem Rechner, deine Entwürfe werden nicht verschickt.": "The app calculates with a 1D network of ducts, chambers, port and driver. Everything runs on this computer, your designs are not sent anywhere.",
   "Gegen 42 gespeicherte Hornresp-Ergebnisse geprüft (beides simuliert): Hörner, geschlossene Box, Bassreflex und Passivmembran weichen höchstens 0,05 dB ab, Bandpässe und Dämmstoff im Horn höchstens 0,1 dB. Beim 6. Ordnung in Reihe und 8. Ordnung parallel sind es an einer schmalen Stelle über 490 Hz bis 0,35 dB. Sonderform A ist nicht gegen Hornresp geprüft, bei Sonderform C und Doppelkammer-Reflex nur die Impedanz.": "Checked against 42 stored Hornresp results (both simulated): horns, sealed box, bass reflex and passive radiator deviate by at most 0.05 dB, bandpass boxes and damping material in the horn by at most 0.1 dB. For the 6th order series and 8th order parallel types it is up to 0.35 dB in one narrow spot above 490 Hz. Special type A has not been checked against Hornresp, for special type C and dual chamber reflex only the impedance has.",
   "Mehrere Ports, die vereinfachte Paraflex, Traktrix, OS-Waveguide und die Linkwitz-Transformation sind nicht gegen Hornresp geprüft. Dämmstoff in Kammern ist geschätzt, die Dämmschicht an der Rückwand kann oberhalb von 100 Hz deutlich abweichen. Abstrahlung, Klirr, Kompression und Raum sind Richtwerte. Das AKABAK-Skript ist noch nicht in AKABAK selbst geöffnet.": "Multiple ports, the simplified Paraflex, tractrix, OS waveguide and the Linkwitz transform have not been checked against Hornresp. Damping material in chambers is an estimate, and the lining on the rear wall can deviate clearly above 100 Hz. Directivity, distortion, compression and room are rough guides. The AKABAK script has not yet been opened in AKABAK itself.",
   "Treiberdatenbank": "Driver database",
@@ -1381,7 +1381,7 @@
   "Feedback senden": "Send feedback",
   "Fehler|Meldung": "Bug",
   "Idee": "Idea",
-  "Die App verschickt nichts von selbst. Du siehst die Nachricht noch einmal und sendest sie dann selbst ab.": "The app sends nothing by itself. You see the message once more and then send it yourself.",
+  "Die App verschickt keine Nachricht von selbst. Du siehst die Nachricht noch einmal und sendest sie dann selbst ab.": "The app sends no message by itself. You see the message once more and then send it yourself.",
   "Etwas geht nicht oder sieht falsch aus": "Something does not work or looks wrong",
   "Etwas fehlt oder ginge besser": "Something is missing or could be better",
   "Deine Nachricht": "Your message",
@@ -1484,5 +1484,14 @@
   "Hörschwelle ab 500 Hz": "Hearing threshold from 500 Hz",
   "Spitzenwert in Port oder Mündung beim Maximalpegel. Die Linien sind Richtwerte.": "Peak value in port or mouth at maximum SPL. The lines are guide values.",
   "Laufzeit aus allen Öffnungen. Hörbar ist nur der Anstieg zum Bass hin.": "Delay from all openings. Only the rise towards the bass is audible.",
-  "Messung ändern, laden oder entfernen": "Change, load or remove a measurement"
+  "Messung ändern, laden oder entfernen": "Change, load or remove a measurement",
+  "Updates": "Updates",
+  "Version {0} ist da": "Version {0} is available",
+  "Beim Start nach einer neuen Version sehen": "Check for a new version at startup",
+  "Die App fragt dafür bei GitHub nach der neuesten Version. Deine Entwürfe werden dabei nicht übertragen. Installiert wird nichts von selbst.": "To do this, the app asks GitHub for the latest version. Your designs are not transmitted. Nothing is installed by itself.",
+  "Du hast Version {0}. Der Download öffnet sich im Browser. Schließ die App, bevor du die neue Version installierst. Deine Entwürfe bleiben erhalten.": "You have version {0}. The download opens in your browser. Close the app before you install the new version. Your designs are kept.",
+  "Der Browser ließ sich nicht öffnen. Die neue Version liegt hier: {0}": "The browser could not be opened. The new version is here: {0}",
+  "Später": "Later",
+  "Auf GitHub ansehen": "View on GitHub",
+  "Herunterladen": "Download"
 }

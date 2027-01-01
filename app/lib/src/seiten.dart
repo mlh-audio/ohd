@@ -19,6 +19,7 @@ import 'feedback.dart';
 import 'modell.dart';
 import 'treibersuche.dart';
 import 'treibervergleich.dart';
+import 'updatedialog.dart';
 import 'vorgaben.dart';
 import 'werkzeuge.dart';
 import 'zustand.dart';
@@ -61,6 +62,7 @@ class _Marke extends StatelessWidget {
           const Logo('ohd', groesse: 34),
           const SizedBox(width: 10),
           Expanded(child: Text('Open Horn Designer', overflow: TextOverflow.ellipsis, style: schrift(17, F.t1, fett, 1.3).copyWith(letterSpacing: -.17))),
+          if (App.von(context).update case final r?) ...[UpdateKnopf(r), const SizedBox(width: 12)],
           Text(tr('Version {0}, Vorschau', [version]), style: schrift(12, F.t3)),
         ]),
       );
@@ -1366,6 +1368,13 @@ class _Einstellungen extends StatelessWidget {
               const SizedBox(height: 14),
             ]),
             const SizedBox(height: 12),
+            Karte(tr('Updates'), [
+              const SizedBox(height: 8),
+              Align(alignment: Alignment.centerLeft, child: UpdateSchalter(a)),
+              text(tr('Die App fragt dafür bei GitHub nach der neuesten Version. Deine Entwürfe werden dabei nicht übertragen. Installiert wird nichts von selbst.')),
+              const SizedBox(height: 14),
+            ]),
+            const SizedBox(height: 12),
             Karte(tr('Luft'), [
               Hinweis(tr('Gilt für neue Entwürfe. Jeder Entwurf hat eigene Luftwerte unter „Alle Werte“, Luft.'), rand: EdgeInsets.only(top: 12)),
               luft('c', tr('Schallgeschwindigkeit'), 'c', 'm/s', 1, 300, 400),
@@ -1383,7 +1392,7 @@ class _Einstellungen extends StatelessWidget {
             const SizedBox(height: 12),
             Karte(tr('Über den Rechenkern'), [
               const SizedBox(height: 12),
-              Text(tr('Die App rechnet mit einem 1D-Netzwerk aus Kanälen, Kammern, Port und Treiber. Alles läuft auf diesem Rechner, es werden keine Daten verschickt.'), style: schrift()),
+              Text(tr('Die App rechnet mit einem 1D-Netzwerk aus Kanälen, Kammern, Port und Treiber. Alles läuft auf diesem Rechner, deine Entwürfe werden nicht verschickt.'), style: schrift()),
               text(tr('Gegen 42 gespeicherte Hornresp-Ergebnisse geprüft (beides simuliert): Hörner, geschlossene Box, Bassreflex und Passivmembran weichen höchstens 0,05 dB ab, Bandpässe und Dämmstoff im Horn höchstens 0,1 dB. Beim 6. Ordnung in Reihe und 8. Ordnung parallel sind es an einer schmalen Stelle über 490 Hz bis 0,35 dB. Sonderform A ist nicht gegen Hornresp geprüft, bei Sonderform C und Doppelkammer-Reflex nur die Impedanz.')),
               text(tr('Mehrere Ports, die vereinfachte Paraflex, Traktrix, OS-Waveguide und die Linkwitz-Transformation sind nicht gegen Hornresp geprüft. Dämmstoff in Kammern ist geschätzt, die Dämmschicht an der Rückwand kann oberhalb von 100 Hz deutlich abweichen. Abstrahlung, Klirr, Kompression und Raum sind Richtwerte. Das AKABAK-Skript ist noch nicht in AKABAK selbst geöffnet.')),
               const SizedBox(height: 14),

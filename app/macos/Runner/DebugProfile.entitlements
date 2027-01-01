@@ -10,6 +10,9 @@
 	<true/>
 	<key>com.apple.security.network.server</key>
 	<true/>
+	<!-- Nach einer neuen Version sehen -->
+	<key>com.apple.security.network.client</key>
+	<true/>
 	<!-- Treiberauswahl, gemeinsam mit ohd und dem MCP-Server -->
 	<key>com.apple.security.temporary-exception.files.home-relative-path.read-write</key>
 	<array>
