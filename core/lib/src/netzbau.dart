@@ -225,9 +225,10 @@ Netz netz(Json d) {
         vorn = kn();
         hinten = kn();
         final j = kn(), o = kn(), sm = w('sm') / 1e4;
-        box(hinten, w('vc'));
-        kanal(vorn, j, kegel(w('ss') / 1e4, sm, w('ls') / 100));
-        kanal(hinten, j, rohr(w('sl') / 1e4, w('ll') / 100));
+        // Vorderseite ueber die Kammer in den langen Weg, Magnetseite in den kurzen, wie in gebauten Paraflex-Boxen
+        box(vorn, w('vc'));
+        kanal(hinten, j, kegel(w('ss') / 1e4, sm, w('ls') / 100));
+        kanal(vorn, j, rohr(w('sl') / 1e4, w('ll') / 100));
         kanal(j, o, rohr(sm, w('le') / 100));
         teile.add(Oeffnung(o, sm, 'Muendung'));
       default:

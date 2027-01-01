@@ -259,6 +259,7 @@ const sprachtexte = <String, Map<String, String>>{
     "Kammer hinten": "Rear chamber",
     "Kammer voll Dämmstoff: Stoffmodell nach Wilson im Rohr der Länge lrc.": "Chamber full of damping material: Wilson material model in a pipe of length lrc.",
     "Kammer voll Dämmstoff: Stoffmodell nach Wilson, die Kammer ist als Würfel angenommen (geschätzt, nicht gegen Hornresp geprüft).": "Chamber full of damping material: Wilson material model, the chamber is assumed to be a cube (estimate, not checked against Hornresp).",
+    "Kammer vor der Membran": "Chamber in front of the cone",
     "Kammer vorn": "Front chamber",
     "Kammern stehen als Rohr mit gleichem Inhalt im Skript. Mit AKABAK selbst ist das Skript nicht geprüft, nur gegen die Schreibweise von Hornresp.": "Chambers appear in the script as a tube of the same volume. The script has not been checked with AKABAK itself, only against the notation used by Hornresp.",
     "Kammerwerte {0}": "chamber values {0}",
