@@ -241,6 +241,45 @@ void main() {
     expect(jsonEncode(a.entwurf), vorher, reason: 'Ansehen ändert nichts');
   });
 
+  testWidgets('Entwurf in der Liste umbenennen: erst auswählen, dann in den Namen klicken', (t) async {
+    final a = await starte(t), zweiter = a.entwuerfe[1];
+    Finder inListe(String n) => find.descendant(of: find.byType(ListView), matching: find.text(n));
+    final eingabe = find.descendant(of: find.byType(ListView), matching: find.byType(TextField));
+    await druecke(t, inListe('Reflexbox 12 Zoll'));
+    expect(a.aktuell, zweiter['id']);
+    expect(eingabe, findsNothing);
+
+    await druecke(t, inListe('Reflexbox 12 Zoll'));
+    await t.enterText(eingabe, 'Sub Keller');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pump();
+    expect(a.entwurf['name'], 'Sub Keller');
+    expect(eingabe, findsNothing);
+    a.zurueck();
+    await t.pump();
+    expect(a.entwurf['name'], 'Reflexbox 12 Zoll');
+
+    // Esc und ein leeres Feld lassen den Namen, wie er ist
+    await druecke(t, inListe('Reflexbox 12 Zoll'));
+    await t.enterText(eingabe, 'Nein');
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pump();
+    expect(a.entwurf['name'], 'Reflexbox 12 Zoll');
+    await druecke(t, inListe('Reflexbox 12 Zoll'));
+    await t.enterText(eingabe, ' ');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pump();
+    expect(a.entwurf['name'], 'Reflexbox 12 Zoll');
+
+    // Klick auf einen anderen Entwurf übernimmt den Namen und wechselt
+    await druecke(t, inListe('Reflexbox 12 Zoll'));
+    await t.enterText(eingabe, 'Sub Bar');
+    await druecke(t, inListe('Basshorn 15 Zoll'));
+    await t.pump();
+    expect(a.entwurf['name'], 'Basshorn 15 Zoll');
+    expect(a.mitId(zweiter['id'])!['name'], 'Sub Bar');
+  });
+
   testWidgets('Schieberegler rechnet mit und ergibt einen Verlaufseintrag', (t) async {
     final a = await starte(t), vorher = a.ergebnis.z.volumen;
     await t.drag(find.byType(Slider).at(1), const Offset(60, 0));

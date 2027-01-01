@@ -60,6 +60,7 @@ Alle Entwürfe werden automatisch gespeichert.
 | Springen zu | unter „Alle Werte“ und „Filter“ direkt zu einem Feld |
 | Messung laden | eine Messung (zum Beispiel FRD aus REW) über die Rechnung legen |
 | Verlauf | zu einem früheren Stand zurückspringen |
+| Klick auf den Namen des gewählten Entwurfs (links) | umbenennen, Enter übernimmt, Esc bricht ab |
 | Rechtsklick auf einen Entwurf | umbenennen, duplizieren, löschen |
 
 ### Kennzahlen

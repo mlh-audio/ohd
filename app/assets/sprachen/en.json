@@ -1409,6 +1409,7 @@
   "fest {0}": "held {0}",
   "vorher {0}": "was {0}",
   "jetzt {0}": "now {0}",
+  "Klicken zum Umbenennen": "Click to rename",
   "Danach (blau) und jetzt (grau)": "After (blue) and now (gray)",
   "Mit diesem Treiber lässt sich der Entwurf nicht rechnen.": "The design cannot be calculated with this driver.",
   "In deinem Entwurf: {0} (blau), jetzt (grau)": "In your design: {0} (blue), now (gray)"

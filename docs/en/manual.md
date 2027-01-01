@@ -60,6 +60,7 @@ All designs are saved automatically.
 | Jump to | go straight to a section in “All values” and “Filters” |
 | Load measurement | overlay a measurement (for example FRD from REW) on the calculation |
 | History | go back to an earlier state |
+| Click the name of the selected design (left) | rename it, Enter applies, Esc cancels |
 | Right-click on a design | rename, duplicate, delete |
 
 ### Key figures

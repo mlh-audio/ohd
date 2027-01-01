@@ -4,7 +4,7 @@ library;
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:flutter/services.dart' show HardwareKeyboard, LogicalKeyboardKey;
+import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, LengthLimitingTextInputFormatter, LogicalKeyboardKey;
 import 'package:horn_kern/horn_kern.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -111,6 +111,120 @@ class _EntwurfsmenueState extends State<_Entwurfsmenue> {
       );
 }
 
+/// Entwurf in der Seitenleiste. Ein Klick waehlt ihn aus, beim ausgewaehlten oeffnet ein Klick auf den Namen das Eingabefeld.
+class _Entwurfszeile extends StatefulWidget {
+  final App a;
+  final Json d;
+  const _Entwurfszeile(this.a, this.d, {super.key});
+  @override
+  State<_Entwurfszeile> createState() => _EntwurfszeileState();
+}
+
+class _EntwurfszeileState extends State<_Entwurfszeile> {
+  final _t = TextEditingController();
+  final _f = FocusNode();
+  bool _offen = false, _amNamen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _f.onKeyEvent = (_, e) {
+      if (e is! KeyDownEvent || e.logicalKey != LogicalKeyboardKey.escape) return KeyEventResult.ignored;
+      setState(() => _offen = false);
+      return KeyEventResult.handled;
+    };
+    _f.addListener(() {
+      if (!_f.hasFocus) _fertig();
+    });
+  }
+
+  @override
+  void dispose() {
+    _t.dispose();
+    _f.dispose();
+    super.dispose();
+  }
+
+  void _oeffne() {
+    final n = '${widget.d['name']}';
+    _t.value = TextEditingValue(text: n, selection: TextSelection(baseOffset: 0, extentOffset: n.length));
+    setState(() => _offen = true);
+    _f.requestFocus();
+  }
+
+  /// Leer oder unveraendert: Der alte Name bleibt.
+  void _fertig() {
+    if (!_offen || !mounted) return;
+    setState(() => _offen = false);
+    final n = _t.text.trim();
+    if (n.isNotEmpty && n != widget.d['name'] && widget.a.aktuell == widget.d['id']) widget.a.versuche(App.umbenannt(n), (d) => d['name'] = n);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.a, d = widget.d, an = a.seite == 'design' && d['id'] == a.aktuell;
+    Widget zeile(bool ueber, Widget name) => Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(color: an ? Color.alphaBlend(F.ton, F.basis) : ueber ? F.feld : F.karte, borderRadius: rund(6), border: Border.all(color: an ? F.blau : F.linie)),
+          child: Row(children: [
+            FormBild(d['type'], breite: 34, farbe: F.t2),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                name,
+                Text(formName(d['type']), maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(12, F.t3, FontWeight.w400, 1.25)),
+              ]),
+            ),
+          ]),
+        );
+    final stil = schrift(14, F.t1, FontWeight.w400, 1.3);
+    if (_offen) {
+      // Ohne Taste darum, sonst schluckt sie Leertaste und Enter
+      return zeile(
+        false,
+        Semantics(
+          label: tr('Name'),
+          child: Container(
+            decoration: const BoxDecoration(color: F.tief, border: Border(bottom: BorderSide(color: F.blau))),
+            child: TextField(
+              controller: _t,
+              focusNode: _f,
+              maxLines: 1,
+              inputFormatters: [LengthLimitingTextInputFormatter(60)],
+              style: stil,
+              cursorHeight: 16,
+              decoration: const InputDecoration(isCollapsed: true, border: InputBorder.none),
+              onEditingComplete: _fertig,
+              onTapOutside: (_) => _fertig(),
+            ),
+          ),
+        ),
+      );
+    }
+    final text = Text('${d['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: an && _amNamen ? stil.copyWith(decoration: TextDecoration.underline, decorationStyle: TextDecorationStyle.dotted) : stil);
+    return _Entwurfsmenue(a, d, (klick) => Taste(
+          onTap: klick(() => a.waehle(d['id'])),
+          gewaehlt: an,
+          bau: (_, ueber) => zeile(
+            ueber,
+            !an
+                ? text
+                : Tooltip(
+                    message: tr('Klicken zum Umbenennen'),
+                    waitDuration: const Duration(milliseconds: 600),
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.text,
+                      onEnter: (_) => setState(() => _amNamen = true),
+                      onExit: (_) => setState(() => _amNamen = false),
+                      child: GestureDetector(onTap: klick(_oeffne), child: text),
+                    ),
+                  ),
+          ),
+        ));
+  }
+}
+
 class _Seitenleiste extends StatelessWidget {
   final App a;
   const _Seitenleiste(this.a);
@@ -153,26 +267,8 @@ class _Seitenleiste extends StatelessWidget {
               itemCount: a.entwuerfe.length,
               separatorBuilder: (_, _) => const SizedBox(height: 6),
               itemBuilder: (_, i) {
-                final d = a.entwuerfe[i], an = a.seite == 'design' && d['id'] == a.aktuell;
-                return _Entwurfsmenue(a, d, (klick) => Taste(
-                  onTap: klick(() => a.waehle(d['id'])),
-                  gewaehlt: an,
-                  bau: (_, ueber) => Container(
-                    height: 50,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(color: an ? Color.alphaBlend(F.ton, F.basis) : ueber ? F.feld : F.karte, borderRadius: rund(6), border: Border.all(color: an ? F.blau : F.linie)),
-                    child: Row(children: [
-                      FormBild(d['type'], breite: 34, farbe: F.t2),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('${d['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(14, F.t1, FontWeight.w400, 1.3)),
-                          Text(formName(d['type']), maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(12, F.t3, FontWeight.w400, 1.25)),
-                        ]),
-                      ),
-                    ]),
-                  ),
-                ));
+                final d = a.entwuerfe[i];
+                return _Entwurfszeile(a, d, key: ValueKey(d['id']));
               },
             ),
           ),
