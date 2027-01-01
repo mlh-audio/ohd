@@ -41,8 +41,8 @@ Want to add a language? See [Adding a language](languages.md).
 ![Design page](../images/en/design.png)
 
 1. Click “New” on the left and choose an enclosure type. You can change it later in the bar at the top, more types are under “More”.
-2. Under “Driver”, click “Change” and pick a driver.
-3. Move the sliders under “Dimensions” or type in the number. The chart follows.
+2. Under “Driver”, click “Change” and pick a driver. Before you use it, the curve on the right shows what it would change. The arrow keys browse the list.
+3. Move the sliders under “Dimensions” or type in the number: click, type, Enter. The chart and the key figures stay in view, and each key figure shows its previous value.
 4. Watch the notes at the top. They tell you, for example, when the air in the port gets too fast.
 
 All designs are saved automatically.
@@ -55,7 +55,9 @@ All designs are saved automatically.
 | All values | every single dimension, driver values, damping material, room, amplifier |
 | Filters | active filters and passive crossover |
 | Charts | SPL, impedance, excursion, maximum SPL. More are under “More” |
-| Hold | keep the current curve and carry on changing |
+| Second chart | see two charts at once, for example SPL and excursion |
+| Hold | keep the current curve and carry on changing. The key figures then compare with it |
+| Jump to | go straight to a section in “All values” and “Filters” |
 | Load measurement | overlay a measurement (for example FRD from REW) on the calculation |
 | History | go back to an earlier state |
 | Right-click on a design | rename, duplicate, delete |

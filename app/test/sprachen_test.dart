@@ -40,7 +40,7 @@ Set<String> alleTexte() => {
       ...bauformen.values, ...erklaerung.values, geplant, ...formNamen.values, ...daemmStufen.values, ...herkunftNamen.values, //
       App.umbenanntVorlage, App.kopieVorlage, 'katalog', 'vergleich',
       for (final (g, _) in gruppen) g,
-      for (final (g, _) in ansichtGruppen) g,
+      'Die wichtigsten', for (final (g, _) in ansichtGruppen) g,
       for (final a in ansichten.values) ...[a.vorlage, a.achsenvorlage],
       for (final l in werte.values) for (final w in l) w.name,
       for (final l in wertekarten.values) for (final (n, _) in l) n,

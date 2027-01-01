@@ -11,10 +11,13 @@ import 'package:open_horn_designer/src/ansichten.dart';
 import 'package:open_horn_designer/src/bausteine.dart';
 import 'package:open_horn_designer/src/beschriftung.dart';
 import 'package:open_horn_designer/src/bild.dart';
+import 'package:open_horn_designer/src/diagramm.dart';
 import 'package:open_horn_designer/src/dialoge.dart';
+import 'package:open_horn_designer/src/eingaben.dart';
 import 'package:open_horn_designer/src/modell.dart';
 import 'package:open_horn_designer/src/optimieren.dart';
 import 'package:open_horn_designer/src/treibersuche.dart';
+import 'package:open_horn_designer/src/vorgaben.dart';
 import 'package:open_horn_designer/src/werkzeuge.dart';
 import 'package:open_horn_designer/src/zustand.dart';
 
@@ -66,7 +69,7 @@ void main() {
       for (final k in bauformen.keys) {
         a.wechsleTyp(k);
         expect(a.entwurf['type'], k);
-        for (final r in ['slider', 'all', 'filter']) {
+        for (final r in ['slider', 'all', 'filter', 'verlauf']) {
           a.stelle(() => a.reiter = r);
           await t.pump();
           expect(t.takeException(), isNull, reason: '$k $r');
@@ -142,6 +145,100 @@ void main() {
     expect((a.entwurf['horn']['segs'] as List).last['s'], 5000);
     a.meldungWeg();
     await t.pump(const Duration(seconds: 5));
+  });
+
+  for (final g in const [Size(1080, 760), Size(1280, 800), Size(1440, 840), Size(1700, 1000)]) testWidgets('Diagramm und alle Kennzahlen stehen ohne Rollen im Fenster, ${g.width.round()} x ${g.height.round()}', (t) async {
+    final a = await starte(t, g);
+    for (final zweite in ['', 'x']) for (final k in ['horn', 'br', 'pm']) {
+      a.wechsleTyp(k);
+      for (final r in ['slider', 'all', 'filter', 'verlauf']) {
+        a.stelle(() {
+          a.reiter = r;
+          a.zweite = zweite;
+        });
+        await t.pump();
+        final bilder = find.byType(Kurvenbild), unten = g.height - 30;
+        expect(bilder, findsNWidgets(zweite.isEmpty ? 1 : 2));
+        for (final f in [bilder, find.text('Luftvolumen'), if (k == 'br') find.text('Luft im Port'), if (k == 'pm') find.text('Hub Passivmembran')]) {
+          expect(t.getRect(f.last).bottom, lessThan(unten), reason: '$k $r $zweite');
+        }
+        // Ein zweites Diagramm wird in kleinen Fenstern flach, aber lesbar
+        expect(t.getSize(bilder.last).height, greaterThan(100), reason: '$k $r $zweite');
+      }
+    }
+  });
+
+  testWidgets('Kennzahlen nennen den Wert vorher, festgehalten geht vor', (t) async {
+    final a = await starte(t);
+    expect(find.textContaining('vorher'), findsNothing);
+    await tippe(t, 'Länge', '300');
+    expect(find.text('vorher 41'), findsOneWidget);
+    a.zurueck();
+    await t.pump();
+    expect(find.textContaining('vorher'), findsNothing);
+    await druecke(t, find.text('Festhalten'));
+    await tippe(t, 'Länge', '260');
+    await tippe(t, 'Länge', '300');
+    expect(find.text('fest 41'), findsOneWidget);
+  });
+
+  testWidgets('Zweites Diagramm ein- und ausblenden, bleibt gespeichert', (t) async {
+    final a = await starte(t, const Size(1440, 840));
+    await druecke(t, find.text('Zweites Diagramm'));
+    expect(find.byType(Kurvenbild), findsNWidgets(2));
+    final b = App(db);
+    expect(b.lade(a.alsText()), isTrue);
+    expect(b.zweite, 'x');
+    b.dispose();
+    await druecke(t, find.text('Ausblenden'));
+    expect(find.byType(Kurvenbild), findsOneWidget);
+  });
+
+  testWidgets('Zahl ersetzen ohne Löschen, Strg+Z im Feld gilt dem Entwurf', (t) async {
+    final a = await starte(t);
+    final f = find.descendant(of: feld('Länge'), matching: find.byType(TextField));
+    await t.tap(f);
+    await t.pump();
+    final regler = t.widget<TextField>(f).controller!;
+    expect(regler.selection, const TextSelection(baseOffset: 0, extentOffset: 3));
+    await t.enterText(f, '300');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pump();
+    expect(summeLaenge(a.entwurf), 300);
+    expect(regler.selection, const TextSelection(baseOffset: 0, extentOffset: 3));
+    await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.keyZ);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await t.pump();
+    expect(summeLaenge(a.entwurf), 240);
+    expect(regler.text, '240');
+  });
+
+  testWidgets('Alle Werte: Springen zu einem Feld', (t) async {
+    final a = await starte(t);
+    a.stelle(() => a.reiter = 'all');
+    await t.pump();
+    expect(t.getRect(find.text('Endstufe').first).top, greaterThan(860));
+    await druecke(t, find.text('Springen zu'));
+    await t.tap(find.descendant(of: find.byType(Menuepunkt), matching: find.text('Endstufe')));
+    await t.pumpAndSettle();
+    expect(t.getRect(find.text('Endstufe').first).bottom, lessThan(860));
+  });
+
+  testWidgets('Treiberseite zeigt die Kurve mit dem gewählten Treiber, Pfeiltasten blättern', (t) async {
+    final a = await starte(t, const Size(1440, 840)), vorher = jsonEncode(a.entwurf);
+    oeffneTreiberseite(a);
+    await t.pump();
+    expect(find.byType(Kurvenvergleich), findsOneWidget);
+    expect(t.getRect(find.textContaining('Verwenden in')).bottom, lessThan(840));
+    await t.tap(find.textContaining('15LEX1600FE', findRichText: true).first);
+    await t.pump();
+    final alt = a.treiberwahl;
+    expect(alt, contains('15LEX1600FE'));
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await t.pump();
+    expect(a.treiberwahl, isNot(alt));
+    expect(jsonEncode(a.entwurf), vorher, reason: 'Ansehen ändert nichts');
   });
 
   testWidgets('Schieberegler rechnet mit und ergibt einen Verlaufseintrag', (t) async {

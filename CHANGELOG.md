@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Chart and key figures always stay in view while you change values. Each key figure shows its previous value, or the value of the held design
+- Second chart below the first, for example SPL and excursion, with a shared pointer
+- The “Drivers” page shows the curve and key figures of your design with the selected driver before you use it. Arrow keys browse the list. “Change size” and “Size for the driver” show a preview too
+- Faster typing: a click selects the whole number, Enter keeps it selected, and undo works inside number fields. “Jump to” finds a section in “All values” and “Filters”. History has its own tab
 - Find matching drivers: choose an enclosure type, a goal and your limits. The app fits the dimensions to every driver that is turned on and shows the best ones. Also in `ohd` and the MCP server: command `find-drivers`
 - Find a driver for a finished plan: “Keep dimensions” only swaps the driver, with limits for cutout and mounting depth. The amplifier limit is now power per driver, so 4-ohm and 8-ohm drivers compare fairly
 - New search behind “Optimize”: enter the operating range and your limits for volume, level, ripple, port air and impedance. The app finds up to five different proposals that meet every limit and can be built, says what limits them and what a relaxed limit would gain. If it is not possible, it names the change that makes it work. Also in `ohd` and the MCP server: command `optimize`
