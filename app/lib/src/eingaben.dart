@@ -10,6 +10,7 @@ import 'aussehen.dart';
 import 'bausteine.dart';
 import 'beschriftung.dart';
 import 'modell.dart';
+import 'treibervergleich.dart';
 import 'zustand.dart';
 
 String _bereich(String name, double lo, double hi) => tr('{0} geht von {1} bis {2}.', [name, knapp(lo, 3), fmt(hi, 0)]);
@@ -131,7 +132,29 @@ Widget kennwertfelder(Json d) {
   return Raster([Wertfeld('Fs', fmt(t.fs, 0), 'Hz'), Wertfeld('Qts', fmt(t.qts, 2), ''), Wertfeld('Vas', fmt(t.vas, 0), 'L'), Wertfeld('Xmax', fmt(hole(d, 'drv.xmax'), 1), 'mm')], spalten: 4, abstand: 6);
 }
 
-Widget _wechseln(App a) => Knopf(tr('Wechseln'), symbol: 'swap', klein: true, name: tr('Treiber wechseln'), onTap: () => oeffneTreiberseite(a));
+/// Gibt es Favoriten, stehen sie gleich zur Wahl, darunter der Weg zur ganzen Liste.
+Widget _wechseln(App a) => Builder(
+      builder: (c) => Knopf(tr('Wechseln'), symbol: schmal(c) ? null : 'swap', klein: true, pfeil: a.favoritenliste.isNotEmpty && !schmal(c), name: tr('Treiber wechseln'), onTap: () {
+        final l = a.favoritenliste, jetzt = a.entwurf['drv']['label'];
+        if (l.isEmpty) return oeffneTreiberseite(a);
+        zeigeMenue(c, (zu) => [
+              for (final t in l)
+                Menuepunkt(treiberzeile(t), symbol: 'stern', voll: F.gelb, gewaehlt: t.drv['label'] == jetzt, onTap: () {
+                  zu();
+                  a.setzeTreiber(t);
+                }),
+              const Divider(height: 9, color: F.linie),
+              Menuepunkt(tr('Alle Treiber ansehen'), symbol: 'drv', onTap: () {
+                zu();
+                oeffneTreiberseite(a);
+              }),
+            ], mindestens: 260);
+      }),
+    );
+/// Weitere Treiber im selben Gehaeuse ansehen. Die Stueckzahl in der Box steht bei "Alle Werte".
+Widget _vergleichen(App a) => Builder(
+      builder: (c) => Knopf(tr('Vergleichen'), symbol: schmal(c) ? null : 'plus', klein: true, name: tr('Treiber zum Vergleich hinzufügen'), tipp: tr('Treiber zum Vergleich hinzufügen'), onTap: () => zeigeMenue(c, (zu) => vergleichsmenue(a, zu, () => oeffneTreiberseite(a)), mindestens: 260)),
+    );
 void oeffneTreiberseite(App a) => a.stelle(() {
       a.seite = 'drv';
       if (a.leer) return;
@@ -152,7 +175,7 @@ class ReglerSpalte extends StatelessWidget {
         for (final (i, s) in l.indexed) _Reglerzeile(a, d, s, erste: i == 0, key: ValueKey(s.id)),
         Hinweis(tr(erklaerung[t]!), rand: const EdgeInsets.only(top: 10, bottom: 12)),
       ]),
-      Karte(tr('Treiber'), [const SizedBox(height: 12), _treiberkopf(d), const SizedBox(height: 12), kennwertfelder(d), const SizedBox(height: 12)], aktion: _wechseln(a)),
+      Karte(tr('Treiber'), [const SizedBox(height: 12), _treiberkopf(d), const SizedBox(height: 12), kennwertfelder(d), const SizedBox(height: 12), Vergleichsliste(a)], aktion: Row(mainAxisSize: MainAxisSize.min, children: [_wechseln(a), const SizedBox(width: 6), _vergleichen(a)])),
     ]);
   }
 }
@@ -256,7 +279,7 @@ class AlleWerte extends StatelessWidget {
       if (b['segs'] != null) Abschnitte(a, 'segs'),
       if (b['segs2'] != null) Abschnitte(a, 'segs2'),
       ...karten,
-      Karte(tr('Treiber'), [const SizedBox(height: 12), _treiberkopf(d), const SizedBox(height: 6), ...alle('drv'), const SizedBox(height: 12), kennwertfelder(d), const SizedBox(height: 14)], aktion: _wechseln(a)),
+      Karte(tr('Treiber'), [const SizedBox(height: 12), _treiberkopf(d), const SizedBox(height: 6), ...alle('drv'), const SizedBox(height: 12), kennwertfelder(d), const SizedBox(height: 14), Vergleichsliste(a)], aktion: Row(mainAxisSize: MainAxisSize.min, children: [_wechseln(a), const SizedBox(width: 6), _vergleichen(a)])),
       Karte(tr('Mehrere Treiber'), [
         _zahl(context, hole(d, 'drv.n'), '', 0, tr('Anzahl Treiber'), (v) => _pruefBereich(v, 1, 16, tr('Anzahl')) ?? a.aendere(tr('Anzahl Treiber: {0}', [v.round()]), (d) => d['drv']['n'] = v.round()), kurz: 'n', id: 'drv.n'),
         wahl(tr('Verschaltung'), 'drv.wiring', [('parallel', tr('parallel')), ('seriell', tr('seriell'))]),

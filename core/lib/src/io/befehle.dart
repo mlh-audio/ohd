@@ -98,11 +98,50 @@ Regel _regel(String text, List<String> felder) {
 
 /// use der Angaben: hifi, pa, car oder instruments gilt statt der Bereichsschalter, all uebergeht die ganze Auswahl.
 ({List<Datenblatt> an, int aus}) _sucheTreiber(Map a, {String? text, String? blatt = 'Konus', bool rechenbar = true, required List<Regel> regeln}) {
-  final b = bereichswoerter[a['use']];
-  final l = treiberdb.suche(text: text, zoll: a['inch'], hersteller: a['manufacturer'], blatt: blatt, bereich: b, rechenbar: rechenbar, regeln: [for (final r in regeln) _alsFilter(r)]);
-  if (a['use'] == 'all') return (an: l, aus: 0);
+  if (a['favorites'] == true && a['kind'] == null) blatt = null;
+  final b = bereichswoerter[a['use']], favoriten = a['favorites'] == true ? ladeFavoriten() : null;
+  if (favoriten != null && favoriten.liste.isEmpty) throw Fehler(meldung('Es gibt noch keine Favoriten. Der Stern auf der Treiberseite der App oder favorite_drivers mit add legt sie an.'));
+  final quelle = favoriten == null ? treiberdb : Treiberdb.aus([...favoriten.eigene, for (final t in treiberdb.alle) if (favoriten.hat(t.schluessel)) t]);
+  final l = quelle.suche(text: text, zoll: a['inch'], hersteller: a['manufacturer'], blatt: blatt, bereich: b, rechenbar: rechenbar, regeln: [for (final r in regeln) _alsFilter(r)]);
+  // Favoriten sind ausdruecklich gewaehlt und gelten wie genannte Treiber auch abgeschaltet
+  if (a['use'] == 'all' || favoriten != null) return (an: l, aus: 0);
   final w = ladeTreiberauswahl(), x = b == null ? w : Treiberauswahl(herstellerAus: w.herstellerAus, einzeln: w.einzeln), an = [for (final t in l) if (t.inSuche(x)) t];
   return (an: an, aus: l.length - an.length);
+}
+
+/// Treiber nach Name, auch ein eigener aus der Favoritenliste.
+Datenblatt _finde(String text) {
+  var eigene = const <Datenblatt>[];
+  try {
+    eigene = ladeFavoriten().eigene;
+  } on Fehler catch (_) {
+    // Die Datenbank bleibt auch mit kaputter Favoritenliste benutzbar
+  }
+  return (eigene.isEmpty ? treiberdb : Treiberdb.aus([...eigene, ...treiberdb.alle])).finde(text);
+}
+
+Json _favoriten(Map a) {
+  String? datei;
+  var w = ladeFavoriten();
+  if (a['add'] != null || a['remove'] != null) {
+    (neu: w, :datei) = aendereFavoriten((f) {
+      for (final String x in a['remove'] ?? const []) {
+        final da = Treiberdb.aus([...f.eigene, for (final t in treiberdb.alle) if (f.hat(t.schluessel)) t]);
+        f = f.ohne(f.hat(x) ? x : da.finde(x).schluessel);
+      }
+      for (final String x in a['add'] ?? const []) {
+        final t = _finde(x);
+        if (!f.hat(t.schluessel)) f = f.mit(t.schluessel, w.liste[t.schluessel]);
+      }
+      return f;
+    });
+  }
+  final da = {for (final t in [...w.eigene, ...treiberdb.alle]) if (w.hat(t.schluessel)) t.schluessel: t}, weg = [for (final k in w.liste.keys) if (!da.containsKey(k)) k];
+  return {
+    'count': w.liste.length, 'favorites': [for (final k in w.liste.keys) if (da[k] case final t?) _kurz(t)], if (weg.isNotEmpty) 'not_in_database': weg, //
+    if (w.liste.isEmpty) 'note': meldung('Es gibt noch keine Favoriten. Der Stern auf der Treiberseite der App oder favorite_drivers mit add legt sie an.'),
+    'file': ?datei,
+  };
 }
 
 String _abgeschaltet(int n) => meldung('{0} passende Treiber sind abgeschaltet (driver_selection). Mit use "all" kommen sie dazu.', [n]);
@@ -144,7 +183,8 @@ const _einbauwoerter = {
 /// Kurzfassung eines Treibers mit den Woertern der Befehle.
 Json _kurz(Datenblatt t) => t.kurz()
   ..['kind'] = artwoerter.entries.where((e) => e.value == t.blatt).firstOrNull?.key ?? t.blatt
-  ..['use'] = [for (final e in bereichswoerter.entries) if (t.bereiche.contains(e.value)) e.key];
+  ..['use'] = [for (final e in bereichswoerter.entries) if (t.bereiche.contains(e.value)) e.key]
+  ..addAll({if (t.eigen) 'own': true});
 
 Json _feld(Feld s) => {'name': meldung(s.name), 'unit': s.einheit, 'min': s.min, 'max': s.max, 'default': s.standard};
 Json _felder(String vor, Map<String, Feld> f) => {for (final e in f.entries) '$vor.${e.key}': _feld(e.value)};
@@ -241,9 +281,9 @@ Future<Json> _varianten(Map a) async {
   final stufen = achsen, zufall = (a['random'] ?? 0) as int, saat = a['seed'] as int;
 
   // Treiber: Namen, Filter oder der des Entwurfs
-  final ts = [for (final x in a['drivers'] ?? const []) treiberdb.finde(x)], tr = [for (final r in a['driver_rules'] ?? const []) _regel(r, _treiberfelder)];
+  final ts = [for (final x in a['drivers'] ?? const []) _finde(x)], tr = [for (final r in a['driver_rules'] ?? const []) _regel(r, _treiberfelder)];
   var aus = 0;
-  if (a['inch'] != null || (a['manufacturer'] ?? '') != '' || tr.isNotEmpty || a['use'] != null && ts.isEmpty) {
+  if (a['inch'] != null || (a['manufacturer'] ?? '') != '' || tr.isNotEmpty || a['favorites'] == true || a['use'] != null && ts.isEmpty) {
     final da = {for (final t in ts) t.id};
     final x = _sucheTreiber(a, regeln: tr);
     aus = x.aus;
@@ -359,12 +399,12 @@ Future<Json> _treiberFinden(Map a) async {
   final g = _heft({...a, if (!fest) for (final (k, v) in const [('ripple_max', 6), ('air_max', 17), ('z_min', vierOhm)]) if (a[k] == null) k: v}, a['volume_max'] == null || a['volume_max'] == 0 ? null : (a['volume_max'] as num).toDouble());
   if (a['amplifier_w'] != null && !(a['amplifier_w'] > 0)) throw Fehler(meldung('{0} muss groesser als 0 sein', ['amplifier_w']));
   final tr = [for (final r in a['driver_rules'] ?? const []) _regel(r, _treiberfelder)];
-  var ts = [for (final x in a['drivers'] ?? const []) treiberdb.finde(x)], aus = 0;
+  var ts = [for (final x in a['drivers'] ?? const []) _finde(x)], aus = 0;
   if (ts.isEmpty) {
     (an: ts, :aus) = _sucheTreiber(a, regeln: tr);
     if (ts.isEmpty) throw Fehler('${meldung('Kein rechenbarer Treiber passt auf den Filter.')}${aus > 0 ? ' ${_abgeschaltet(aus)}' : ''}');
-  } else if (a['inch'] != null || (a['manufacturer'] ?? '') != '' || a['use'] != null || tr.isNotEmpty) {
-    throw Fehler(meldung('find_drivers: entweder drivers nennen oder mit inch, manufacturer, use und driver_rules filtern'));
+  } else if (a['inch'] != null || (a['manufacturer'] ?? '') != '' || a['use'] != null || a['favorites'] == true || tr.isNotEmpty) {
+    throw Fehler(meldung('find_drivers: entweder drivers nennen oder mit inch, manufacturer, use, favorites und driver_rules filtern'));
   }
   final xmax = ts.length > 1 ? 'comparison' : 'catalog', drvs = [for (final t in ts) t.drv(xmaxwoerter[xmax]!)];
   final vorlage = a['design'] == null ? null : ladeEntwurf(a['design']), typ = (a['type'] ?? vorlage!['type']) as String;
@@ -570,12 +610,14 @@ Future<Json> ausfuehren(String name, Map? angaben) async {
     case 'types':
       return _typen(a['type']);
     case 'search_drivers':
-      final (:an, :aus) = _sucheTreiber(a, text: a['text'], blatt: artwoerter[a['kind']], rechenbar: a['only_complete'], regeln: [for (final r in a['rules'] ?? const []) _regel(r, _treiberfelder)]);
+      final (:an, :aus) = _sucheTreiber(a, text: a['text'], blatt: artwoerter[a['kind'] ?? 'cone'], rechenbar: a['only_complete'], regeln: [for (final r in a['rules'] ?? const []) _regel(r, _treiberfelder)]);
       return {'found': an.length, 'drivers': [for (final t in an.take(a['limit'])) _kurz(t)], 'source': meldung('Datenblatt'), if (aus > 0) 'note': _abgeschaltet(aus)};
     case 'driver_selection':
       return _treiberauswahl(a);
+    case 'favorite_drivers':
+      return _favoriten(a);
     case 'show_driver':
-      final t = treiberdb.finde(a['name']), r = <String, dynamic>{..._kurz(t), 'in_search': t.inSuche(ladeTreiberauswahl()), 'mounting': {for (final e in t.einbau().entries) _einbauwoerter[e.key]!: e.value}, 'source': meldung('Datenblatt')};
+      final t = _finde(a['name']), r = <String, dynamic>{..._kurz(t), if (!t.eigen) 'in_search': t.inSuche(ladeTreiberauswahl()), 'favorite': ladeFavoriten().hat(t.schluessel), 'mounting': {for (final e in t.einbau().entries) _einbauwoerter[e.key]!: e.value}, 'source': t.eigen ? meldung('eigene Angaben') : meldung('Datenblatt')};
       try {
         r['drv'] = t.drv();
       } on Fehler catch (e) {
@@ -583,10 +625,10 @@ Future<Json> ausfuehren(String name, Map? angaben) async {
       }
       return r;
     case 'new_design':
-      return _gespeichert(pruefe(setze(neu(a['name'], a['type'], treiberdb.finde(a['driver']).drv()), (a['set'] as Map?)?.cast())), a);
+      return _gespeichert(pruefe(setze(neu(a['name'], a['type'], _finde(a['driver']).drv()), (a['set'] as Map?)?.cast())), a);
     case 'edit_design':
       final d = entwurf(), alt = d['drv'];
-      if (a['driver'] != null) d['drv'] = <String, dynamic>{...treiberdb.finde(a['driver']).drv(), 'n': alt['n'], 'wiring': alt['wiring']};
+      if (a['driver'] != null) d['drv'] = <String, dynamic>{..._finde(a['driver']).drv(), 'n': alt['n'], 'wiring': alt['wiring']};
       if (a['name'] != null) d['name'] = a['name'];
       return _gespeichert(pruefe(setze(d, (a['set'] as Map?)?.cast())), a);
     case 'list_designs':

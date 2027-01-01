@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Favorite drivers: mark drivers with a star, including your own. Show only favorites, swap to one right from the design, or search only among them. Also in `ohd` and the MCP server: command `favorite-drivers` and option `--favorites`
+- Compare drivers: try up to six more drivers in your enclosure. Their curves show in the chart while you change dimensions, and a table puts the figures side by side
 - Chart and key figures always stay in view while you change values. Each key figure shows its previous value, or the value of the held design
 - Second chart below the first, for example SPL and excursion, with a shared pointer
 - The “Drivers” page shows the curve and key figures of your design with the selected driver before you use it. Arrow keys browse the list. “Change size” and “Size for the driver” show a preview too

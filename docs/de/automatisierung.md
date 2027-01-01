@@ -83,6 +83,13 @@ ohd driver-selection --reset
 
 Ohne Angaben zeigt `driver-selection` den Stand. Mit `--use all` sucht ein Befehl auch in abgeschalteten Treibern. Treiber, die du bei `variants` mit `--drivers` nennst, rechnet er immer.
 
+**Nur deine Favoriten:** `favorite-drivers` zeigt und ändert dieselbe Liste wie die Sterne in der App. Mit `--favorites` suchen `search-drivers`, `find-drivers` und `variants` nur darin, auch in abgeschalteten und in deinen eigenen Treibern.
+
+```sh
+ohd favorite-drivers --add "B&C 12NDL88ND" "Lavoce WAF122.50"
+ohd find-drivers --type br --favorites --volume-max 80 --goal low --spl-min 110
+```
+
 **Exportieren:** Pegel für VituixCAD oder REW und eine Hornresp-Datei.
 
 ```sh
@@ -136,6 +143,7 @@ Andere Programme, die lokale MCP-Server können, brauchen dieselben zwei Angaben
 |---|---|
 | `types` | Bauformen mit allen Feldern, Einheiten und Grenzen |
 | `search-drivers`, `show-driver` | Treiberdatenbank durchsuchen, einen Treiber zeigen |
+| `favorite-drivers` | Lieblingstreiber zeigen, hinzufügen und entfernen |
 | `driver-selection` | Bereiche (HiFi, PA, Car-HiFi, Instrumente), Hersteller oder einzelne Treiber für die Suche an- und abschalten |
 | `new-design`, `edit-design`, `list-designs` | Entwürfe anlegen, ändern, auflisten |
 | `simulate` | einen Entwurf rechnen |

@@ -4,6 +4,7 @@ library;
 import 'dart:math' as m;
 
 import 'entwurf.dart';
+import 'kennzahlen.dart';
 import 'text.dart';
 import 'treiberauswahl.dart';
 
@@ -19,10 +20,28 @@ typedef Lem = ({Map<String, double?> werte, Json abgeleitet});
 final class Datenblatt {
   final String blatt;
   final Json d;
-  late final id = '${pyStr(d['Hersteller'])} ${pyStr(d['Modell'])}', _suche = _nurZeichen(id);
-  Datenblatt(this.blatt, this.d);
 
-  String get hersteller => pyStr(d['Hersteller']);
+  /// Vom Benutzer in der App angelegt, nicht aus der Datenbank.
+  final bool eigen;
+  late final id = eigen ? '${d['Modell']}' : '${pyStr(d['Hersteller'])} ${pyStr(d['Modell'])}', _suche = _nurZeichen(id);
+  Datenblatt(this.blatt, this.d) : eigen = false;
+
+  Datenblatt._eigen(this.d) : blatt = 'Konus', eigen = true;
+
+  /// Eigener Treiber der App mit den Werten, wie sie im Entwurf stehen.
+  factory Datenblatt.eigen(Json e) {
+    final t = thieleSmall({...e, 'n': 1, 'wiring': 'parallel'});
+    double r(double x) => double.parse(x.toStringAsPrecision(4));
+    return Datenblatt._eigen({
+      'Modell': e['name'], 'Größe (Zoll)': e['zoll'], 'Re (Ohm)': e['re'], 'Le (mH)': e['le'], 'Bl (Tm)': e['bl'], 'Mmd (g)': e['mmd'], 'Cms (mm/N)': e['cms'], 'Rms (kg/s)': e['rms'], //
+      'Sd (cm²)': e['sd'], 'Xmax (mm)': e['xmax'], 'AES-Leistung (W)': e['pe'], 'fs (Hz)': r(t.fs), 'Qts': r(t.qts), 'Vas (Liter)': r(t.vas), 'Quelle': meldung('eigene Angaben'),
+    });
+  }
+
+  String get hersteller => eigen ? '' : pyStr(d['Hersteller']);
+
+  /// Schluessel in der Favoritenliste.
+  String get schluessel => eigen ? 'eigen:$id' : id;
 
   /// Wofuer der Hersteller den Treiber anbietet, leer ohne Angabe.
   late final List<String> bereiche = [if (d['Bereich'] case final String b) for (final x in b.split(',')) if (bereichsnamen.contains(x.trim())) x.trim()];
@@ -75,7 +94,9 @@ final class Datenblatt {
 
   Json drv([String xmax = 'katalog']) {
     if (blatt != 'Konus' && blatt != 'Koax') throw Fehler(meldung('{0} ist kein Konustreiber ({1}) und laesst sich hier nicht rechnen', [id, blatt]));
-    return drvAus(id, _lem, d['Quelle'] == null || d['Quelle'] == 0 ? '' : pyStr(d['Quelle']), xmax);
+    final r = drvAus(id, _lem, d['Quelle'] == null || d['Quelle'] == 0 ? '' : pyStr(d['Quelle']), xmax);
+    if (eigen) r['quelle'] = {...r['quelle'] as Json, 'art': 'eigen', 'abgeleitet': <String, dynamic>{}};
+    return r;
   }
 }
 
@@ -107,6 +128,7 @@ Json drvAus(String id, Lem lem, String quelle, [String xmax = 'katalog']) {
 /// Datei: {"daten": {Blatt: [{Spalte: Wert}]}}. Weitere Blaetter und Eintraege kommen einfach dazu.
 final class Treiberdb {
   final List<Datenblatt> alle;
+  const Treiberdb.aus(this.alle);
   Treiberdb(Map datei)
       : alle = [
           for (final e in (datei['daten'] as Map).entries)
@@ -139,7 +161,7 @@ final class Treiberdb {
               (zoll == null || t.d['Größe (Zoll)'] == zoll) &&
               (bereich == null || t.bereiche.contains(bereich)) &&
               (!rechenbar || t.rechenbar) &&
-              (hersteller == null || hersteller.isEmpty || pyStr(t.d['Hersteller']).toLowerCase().contains(hersteller.toLowerCase())) &&
+              (hersteller == null || hersteller.isEmpty || t.hersteller.toLowerCase().contains(hersteller.toLowerCase())) &&
               regeln.every((r) => r(t.kurz())))
             t,
       ];

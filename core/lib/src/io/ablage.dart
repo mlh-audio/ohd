@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 
 import '../entwurf.dart';
+import '../favoriten.dart';
 import '../text.dart';
 import '../treiber.dart';
 import '../treiberauswahl.dart';
@@ -46,6 +47,24 @@ Treiberauswahl ladeTreiberauswahl() {
 }
 
 String speichereTreiberauswahl(Treiberauswahl a) => schreibe(_auswahlPfad, js(a.toJson()));
+
+String get _favoritenPfad => pfad(datenOrdner, 'favoriten.json');
+
+Favoriten ladeFavoriten() {
+  final f = File(_favoritenPfad);
+  if (!f.existsSync()) return const Favoriten();
+  try {
+    return Favoriten.ausJson(jsonDecode(f.readAsStringSync()));
+  } catch (_) {
+    throw Fehler(meldung('{0} ist nicht lesbar. Datei reparieren oder löschen, dann beginnt die Favoritenliste neu.', [f.path]));
+  }
+}
+
+/// Liest vor jeder Aenderung neu, damit App und Befehle sich nichts ueberschreiben.
+({Favoriten neu, String datei}) aendereFavoriten(Favoriten Function(Favoriten) tun) {
+  final neu = tun(ladeFavoriten());
+  return (neu: neu, datei: schreibe(_favoritenPfad, js(neu.toJson())));
+}
 
 String dateiname(String s) {
   const um = {'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'ß': 'ss', 'Ä': 'Ae', 'Ö': 'Oe', 'Ü': 'Ue'};

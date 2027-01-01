@@ -17,6 +17,7 @@ export 'src/suche.dart';
 export 'src/tabellen.dart';
 export 'src/text.dart' show deutscheMeldung, fuelle, uebersetzer;
 export 'src/treiber.dart';
+export 'src/favoriten.dart';
 export 'src/treiberauswahl.dart';
 export 'src/treibersuche.dart';
 export 'src/vorschlaege.dart';

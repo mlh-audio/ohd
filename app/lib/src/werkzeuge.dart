@@ -15,6 +15,7 @@ import 'eingaben.dart';
 import 'modell.dart';
 import 'optimieren.dart';
 import 'treibersuche.dart';
+import 'treibervergleich.dart';
 import 'vorgaben.dart';
 import 'zustand.dart';
 
@@ -35,6 +36,10 @@ List<Widget> werkzeugmenue(BuildContext c, App a, VoidCallback zu) {
         zu();
         zeigeDialog(c, w);
       }),
+    Menuepunkt(tr('Treiber vergleichen'), onTap: () {
+      zu();
+      zeigeTreibervergleich(c);
+    }),
   ];
 }
 

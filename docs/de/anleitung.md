@@ -139,7 +139,19 @@ Die Datenbank enthält Datenblattwerte mit Quelle. Mit „Eigener Treiber“ tr�
 
 Bei jedem Treiber steht, wofür ihn der Hersteller anbietet: HiFi, PA, Car-HiFi oder Instrumente (Gitarre, Bass). Manche gehören zu mehreren Bereichen, ein PA-Tieftöner zum Beispiel auch in Bassboxen. Mit den Knöpfen über der Liste zeigst du nur einen Bereich.
 
+**Favoriten:** Ein Klick auf den Stern merkt sich einen Treiber, zum Beispiel alles, was du schon besitzt. Das geht auch mit eigenen Treibern. Der Knopf „Favoriten“ zeigt nur diese. Im Entwurf stehen sie gleich unter „Wechseln“. Mit „Nur Favoriten“ rechnet „Passende Treiber finden“ nur sie durch, auch abgeschaltete. `ohd` und KI-Assistenten benutzen dieselbe Liste.
+
 **Automatische Suche:** Die Häkchen legen fest, welche Treiber „Passende Treiber finden“ und die Suche mit [`ohd` und KI-Assistenten](automatisierung.md) durchprobieren. Schalte ganze Bereiche ab, einen Hersteller oder einzelne Treiber. Ein Treiber mit mehreren Bereichen bleibt dabei, solange einer davon an ist. Ein einzeln geschalteter Treiber geht vor. Von Hand kannst du weiter jeden Treiber wählen. „Optimieren“ ändert nur die Maße, nicht den Treiber.
+
+### Treiber vergleichen
+
+Prüfe bis zu sechs weitere Treiber im selben Gehäuse. Alle Maße bleiben gleich, auch die Zahl der Treiber in der Box.
+
+1. Im Entwurf beim Treiber auf „Vergleichen“ klicken und einen Favoriten wählen. „Aus allen Treibern wählen“ führt zur ganzen Liste, dort nimmt „Zum Vergleich“ einen Treiber dazu.
+2. Die Kurven stehen jetzt im Diagramm, auch während du Maße änderst.
+3. „Zahlen vergleichen“ zeigt alle Treiber als Tabelle. „Verwenden“ setzt einen davon in den Entwurf ein.
+
+Ob ein Treiber in den Ausschnitt passt, prüft die App dabei nicht. Der Maximalpegel rechnet mit Xmax aus dem Datenblatt, und das messen die Hersteller verschieden.
 
 ### Passende Treiber finden
 
