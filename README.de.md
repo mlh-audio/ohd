@@ -16,7 +16,10 @@ Basshörner, Tapped Horns, Paraflex und Subwoofer. Eine kostenlose Hornresp-Alte
 [![Lizenz: GPL-3.0](https://img.shields.io/badge/Lizenz-GPL--3.0-5A93E0)](LICENSE)
 ![Windows und Mac](https://img.shields.io/badge/f%C3%BCr-Windows%20%7C%20Mac-5A93E0)
 
-[Laden](#laden) · [Suche](#finde-die-passende-box) · [Frag eine KI](#frag-eine-ki) · [Anleitung](docs/de/anleitung.md) · [Befehlszeile und KI](docs/de/automatisierung.md) · [Mitmachen](CONTRIBUTING.md#deutsch)
+[![Für Mac laden](https://img.shields.io/badge/F%C3%BCr%20Mac%20laden-.dmg-5A93E0?style=for-the-badge)](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer.dmg)
+[![Für Windows laden](https://img.shields.io/badge/F%C3%BCr%20Windows%20laden-.exe-5A93E0?style=for-the-badge)](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer-setup.exe)
+
+[Laden](#laden) · [Suche](#finde-die-passende-box) · [Frag eine KI](#frag-eine-ki) · [Funktionen](#was-die-app-sonst-noch-kann) · [Anleitung](docs/de/anleitung.md) · [Befehlszeile und KI](docs/de/automatisierung.md) · [Mitmachen](CONTRIBUTING.md#deutsch)
 
 </div>
 
@@ -31,15 +34,15 @@ Basshörner, Tapped Horns, Paraflex und Subwoofer. Eine kostenlose Hornresp-Alte
 - Kostenlos, quelloffen, läuft ohne Internet, auf Deutsch und Englisch
 
 > **Vorschau, Version 0.1.** Etwas fehlt oder stimmt nicht? Der Knopf „Feedback“ in der App oder ein [Issue](https://github.com/mlh-audio/open-horn-designer/issues) erreicht uns.
+>
+> Gefällt dir das Projekt? Ein ⭐ oben rechts auf dieser Seite hilft anderen, es zu finden.
 
 ## Laden
 
-Unter [Releases](https://github.com/mlh-audio/open-horn-designer/releases):
+- **Mac (ab macOS 12, Intel und Apple-Chips):** [open-horn-designer.dmg](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer.dmg) laden, öffnen und die App in „Programme“ ziehen
+- **Windows (64 Bit):** [open-horn-designer-setup.exe](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer-setup.exe) laden, öffnen und dem Installationsprogramm folgen
 
-- **Windows (64 Bit):** `open-horn-designer-setup.exe` öffnen und dem Installationsprogramm folgen
-- **Mac (ab macOS 12):** `open-horn-designer.dmg` öffnen und die App in „Programme“ ziehen
-
-Du kannst die App auch [selbst bauen](app/README.md).
+Die Befehlszeile und alle Versionen liegen unter [Releases](https://github.com/mlh-audio/open-horn-designer/releases). Du kannst die App auch [selbst bauen](app/README.md).
 
 Die App ist noch nicht bei Microsoft oder Apple angemeldet. Darum warnen beide Systeme beim ersten Start. Die [Anleitung](docs/de/anleitung.md#installieren) zeigt, was du anklickst.
 
@@ -75,7 +78,7 @@ Die Bauregeln sind Erfahrungswerte, und wie sich ein Horn falten lässt, prüft 
 
 ## Frag eine KI
 
-Die Befehlszeile `ohd` ist auch ein [MCP](https://modelcontextprotocol.io)-Server mit 24 Werkzeugen. Claude und andere KI-Assistenten benutzen damit dieselbe Suche wie die App. Du beschreibst mit eigenen Worten, was du brauchst, der Assistent wählt die Werkzeuge, und die Zahlen kommen aus dem Rechenkern.
+Die Befehlszeile `ohd` ist auch ein [MCP](https://modelcontextprotocol.io)-Server mit 25 Werkzeugen. Claude und andere KI-Assistenten benutzen damit dieselbe Suche wie die App. Du beschreibst mit eigenen Worten, was du brauchst, der Assistent wählt die Werkzeuge, und die Zahlen kommen aus dem Rechenkern.
 
 ![Gespräch: drei Fragen zu einem PA-Subwoofer, die benutzten Werkzeuge und die Antworten mit Tabellen](docs/images/de/ask-ai.gif)
 
@@ -131,19 +134,43 @@ Einrichtung in Claude Desktop und alle Werkzeuge: [Befehlszeile und KI](docs/de/
 
 ## Was die App sonst noch kann
 
-### Entwerfen
+### Maße ändern und sofort sehen, was passiert
 
-Stell die Maße ein und sieh Pegel, Maximalpegel, Impedanz, Auslenkung, Luftgeschwindigkeit, Gruppenlaufzeit und mehr. Dazu kommen Filter, passive Weiche, Dämmstoff sowie mehrere Treiber und Boxen. Hinweise melden, wenn etwas kritisch wird, zum Beispiel zu schnelle Luft im Port.
+![Bildschirmaufnahme: Volumen und Port einer Bassreflexbox ändern, Kurve und Kennzahlen folgen](docs/images/de/sliders.gif)
 
-### Vergleichen
+Zieh an einem Regler oder tipp die genaue Zahl ein. Kurve und Kennzahlen bleiben dabei immer im Blick. „Festhalten“ lässt die bisherige Kurve stehen, hier in Orange.
+
+Die App zeigt Pegel, Maximalpegel, Impedanz, Auslenkung, Luftgeschwindigkeit, Gruppenlaufzeit und mehr. Dazu kommen Filter, passive Weiche, Dämmstoff sowie mehrere Treiber und Boxen. Hinweise melden, wenn etwas kritisch wird, zum Beispiel zu schnelle Luft im Port.
+
+### Unter den Grenzwerten bleiben
+
+![Pegel und darunter die Luftgeschwindigkeit im Port mit gestrichelten Linien bei 17 und 10 m/s](docs/images/de/limits.png)
+
+Ein zweites Diagramm zeigt zum Beispiel die Luft im Port direkt unter dem Pegel. Gestrichelte Linien markieren übliche Richtwerte, hier 17 m/s für PA und 10 m/s für HiFi. Auch für Auslenkung und Gruppenlaufzeit gibt es solche Linien.
+
+### Boxen vergleichen
 
 ![Drei Entwürfe in einem Diagramm](docs/images/de/compare.png)
 
-Leg deine Entwürfe übereinander oder lade eine Messung aus REW über die Rechnung.
+Leg deine Entwürfe übereinander oder lade gemessenen Pegel und gemessene Impedanz über die Rechnung, zum Beispiel aus REW.
 
-### Treiber
+### Treiber vergleichen
 
-![Treiberdatenbank mit Datenblattwerten](docs/images/de/drivers.png)
+![Vier Treiber in derselben Bassreflexbox mit Kurven und Tabelle](docs/images/de/compare-drivers.png)
+
+Setz bis zu sechs weitere Treiber in dieselbe Box, mit Kurven und Zahlen nebeneinander. Grün ist der beste Wert je Spalte.
+
+### Favoriten
+
+![Treiberliste, nur mit den drei Favoriten](docs/images/de/favorites.png)
+
+Markier Treiber mit einem Stern, zum Beispiel alle, die du schon besitzt. Auf Wunsch sucht die App nur unter ihnen. `ohd` und KI-Assistenten benutzen dieselbe Liste.
+
+### 1975 Treiber mit Datenblattwerten
+
+![Treiberdatenbank mit der Kurve des gewählten Treibers im eigenen Entwurf](docs/images/de/drivers.png)
+
+Klick einen Treiber an, und die Kurve zeigt ihn in deiner Box, noch bevor du ihn übernimmst.
 
 | Hersteller | Treiber | Hersteller | Treiber | Hersteller | Treiber |
 |---|---|---|---|---|---|

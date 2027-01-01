@@ -16,7 +16,10 @@ Bass horns, tapped horns, Paraflex and subwoofers. A free Hornresp alternative f
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-5A93E0)](LICENSE)
 ![Windows and Mac](https://img.shields.io/badge/for-Windows%20%7C%20Mac-5A93E0)
 
-[Download](#download) · [Search](#find-the-right-box) · [Ask an AI](#ask-an-ai) · [Manual](docs/en/manual.md) · [Command line and AI](docs/en/automation.md) · [Contributing](CONTRIBUTING.md)
+[![Download for Mac](https://img.shields.io/badge/Download%20for%20Mac-.dmg-5A93E0?style=for-the-badge)](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer.dmg)
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-.exe-5A93E0?style=for-the-badge)](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer-setup.exe)
+
+[Download](#download) · [Search](#find-the-right-box) · [Ask an AI](#ask-an-ai) · [Features](#what-else-it-does) · [Manual](docs/en/manual.md) · [Command line and AI](docs/en/automation.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -31,15 +34,15 @@ Bass horns, tapped horns, Paraflex and subwoofers. A free Hornresp alternative f
 - Free, open source, runs offline, in English and German
 
 > **Preview, version 0.1.** Something is missing or wrong? The “Feedback” button in the app or an [issue](https://github.com/mlh-audio/open-horn-designer/issues) reaches us.
+>
+> Do you like the project? A ⭐ at the top right of this page helps others find it.
 
 ## Download
 
-From the [Releases](https://github.com/mlh-audio/open-horn-designer/releases) page:
+- **Mac (macOS 12 or later, Intel and Apple chips):** download [open-horn-designer.dmg](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer.dmg), open it and drag the app into “Applications”
+- **Windows (64 bit):** download [open-horn-designer-setup.exe](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer-setup.exe), open it and follow the installer
 
-- **Windows (64 bit):** `open-horn-designer-setup.exe`, open it and follow the installer
-- **Mac (macOS 12 or later):** `open-horn-designer.dmg`, open it and drag the app into “Applications”
-
-You can also [build the app yourself](app/README.md).
+The command line tool and all versions are on the [Releases](https://github.com/mlh-audio/open-horn-designer/releases) page. You can also [build the app yourself](app/README.md).
 
 The app is not registered with Microsoft or Apple yet, so both systems show a warning at the first start. The [manual](docs/en/manual.md#installing) shows what to click.
 
@@ -75,7 +78,7 @@ The building rules are rules of thumb, and the search does not check how a horn 
 
 ## Ask an AI
 
-The command line tool `ohd` is also an [MCP](https://modelcontextprotocol.io) server with 24 tools. Claude and other AI assistants use the same search as the app. You describe what you need in your own words, the assistant picks the tools, and the numbers come from the engine.
+The command line tool `ohd` is also an [MCP](https://modelcontextprotocol.io) server with 25 tools. Claude and other AI assistants use the same search as the app. You describe what you need in your own words, the assistant picks the tools, and the numbers come from the engine.
 
 ![Chat: three questions about a PA subwoofer, the tools used and the answers with tables](docs/images/en/ask-ai.gif)
 
@@ -131,19 +134,43 @@ Setup for Claude Desktop and all tools: [Command line and AI](docs/en/automation
 
 ## What else it does
 
-### Design
+### Change dimensions and see what happens
 
-Set the dimensions and see SPL, maximum SPL, impedance, excursion, air velocity, group delay and more. Add filters, a passive crossover, damping material, or several drivers and boxes. Notes tell you when something gets critical, for example when the air in the port gets too fast.
+![Screen recording: volume and port of a bass reflex box change, curve and key figures follow](docs/images/en/sliders.gif)
 
-### Compare
+Drag a slider or type the exact number. Curve and key figures always stay in view. “Hold” keeps the current curve on screen, shown here in orange.
+
+The app shows SPL, maximum SPL, impedance, excursion, air velocity, group delay and more. Add filters, a passive crossover, damping material, or several drivers and boxes. Notes tell you when something gets critical, for example when the air in the port gets too fast.
+
+### Stay below the limits
+
+![SPL and below it the air velocity in the port, with dashed lines at 17 and 10 m/s](docs/images/en/limits.png)
+
+A second chart shows the air in the port right below the SPL, for example. Dashed lines mark common guide values, here 17 m/s for PA and 10 m/s for hi-fi. Excursion and group delay have such lines too.
+
+### Compare boxes
 
 ![Three designs in one chart](docs/images/en/compare.png)
 
-Overlay your designs, or load a measurement from REW on top of the calculation.
+Overlay your designs, or load measured SPL and impedance on top of the calculation, for example from REW.
 
-### Drivers
+### Compare drivers
 
-![Driver database with datasheet values](docs/images/en/drivers.png)
+![Four drivers in the same bass reflex box with curves and a table](docs/images/en/compare-drivers.png)
+
+Put up to six more drivers into the same box, with curves and figures side by side. Green marks the best value in each column.
+
+### Favorites
+
+![Driver list showing only the three favorites](docs/images/en/favorites.png)
+
+Mark drivers with a star, for example the ones you already own. If you like, the app searches only among them. `ohd` and AI assistants use the same list.
+
+### 1975 drivers with datasheet values
+
+![Driver database with the curve of the selected driver in your own design](docs/images/en/drivers.png)
+
+Select a driver and the curve shows it in your box before you use it.
 
 | Manufacturer | Drivers | Manufacturer | Drivers | Manufacturer | Drivers |
 |---|---|---|---|---|---|

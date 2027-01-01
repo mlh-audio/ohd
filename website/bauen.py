@@ -86,9 +86,16 @@ def gespraech(teile):
     return aus
 
 
-def film(s, w, text):
-    eins = lambda k, b, h: f'<video class="{k or "weit"}" muted playsinline controls preload="none" width="{b}" height="{h}" poster="{w}bilder/suche{"-" if k else ""}{k}-{s}.webp" src="{w}bilder/suche{"-" if k else ""}{k}-{s}.mp4" aria-label="{html.escape(text)}"></video>'
-    return f'<div class="film" data-spiel="film">{eins("", 1920, 1242)}{eins("klein", 912, 994)}</div>'
+def film(name, s, w, text):
+    eins = lambda k, b, h: f'<video class="{k or "weit"}" muted playsinline controls preload="none" width="{b}" height="{h}" poster="{w}bilder/{name}{"-" if k else ""}{k}-{s}.webp" src="{w}bilder/{name}{"-" if k else ""}{k}-{s}.mp4" aria-label="{html.escape(text)}"></video>'
+    return f'<div class="film" data-spiel="film">{eins("", 1440, 1184)}{eins("klein", 784, 864)}</div>'
+
+
+# Karten nebeneinander, oben beschriftete Reiter. Ohne Skript laesst sich die Bahn von Hand schieben.
+def karussell(karten, s, w, T, knopf, klein=''):
+    reiter = ''.join(f'<li><a href="#{n}">{r}</a></li>' for n, r, _, _ in karten)
+    bahn = ''.join(f'<article id="{n}"><div class="vorfuehrung">{film(n, s, w, T["aufnahme"] + r)}<p class="klein">{knopf}{klein}</p></div><div class="text"><h3>{u}</h3><p>{t}</p></div></article>' for n, r, u, t in karten)
+    return f'<div class="karussell"><ul class="reiter">{reiter}</ul><div class="bahn">{bahn}</div></div>'
 
 
 def fuelle(text, werte):
@@ -105,6 +112,10 @@ for s, T in SPRACHEN.items():
     kopf = lambda k: f'<h2>{f(T[k][0])}</h2><p>{f(T[k][1])}</p>'
     spiel = f'<button class="spiel" type="button" hidden>{T["spiel"]}</button>'
     da = bool(marke)
+    datei = lambda name: f'{REPO}/releases/download/{marke}/{name}'
+    stern = f'<a class="knopf leer" href="{REPO}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>{T["stern"]}</a>'
+    laden = f'<a class="knopf" href="{datei("open-horn-designer.dmg")}">{T["mac"]}</a><a class="knopf" href="{datei("open-horn-designer-setup.exe")}">{T["windows"]}</a>' if da else f'<a class="knopf" href="{REPO}">{T["knopf_fehlt"]}</a>'
+    karten = lambda k, klein='': f(karussell(T[k], s, w, T, spiel, klein))
     app = {
         '@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Open Horn Designer', 'url': ADRESSE + T['ordner'], 'description': T['text'],
         'applicationCategory': 'DesignApplication', 'operatingSystem': 'macOS, Windows', 'inLanguage': list(SPRACHEN), 'isAccessibleForFree': True,
@@ -137,30 +148,28 @@ for s, T in SPRACHEN.items():
 <div class="buehne">
 <header class="breit"><a class="marke" href="./"><img src="{w}logo.svg" width="36" height="36" alt="">Open Horn Designer</a><ul>{links(T['nav'])}{sprachen}</ul></header>
 <div class="breit held"><h1>{T['h1']}</h1><p>{T['vor']}</p>
-<div class="tun"><a class="knopf" href="{'#download' if da else REPO}">{T['knopf_da' if da else 'knopf_fehlt']}</a><span>{f(T['tun_da' if da else 'tun_fehlt'])}</span></div></div>
+<div class="tun">{laden}{stern if da else ''}<span>{f(T['tun_da' if da else 'tun_fehlt'])}</span></div></div>
 </div>
 <main>
-<div class="breit gross">{bild('entwurf', s, w, 2720, 1760, T['bild_entwurf'], True)}<div class="text quer">{kopf('entwurf')}</div></div>
+<div class="breit gross">{bild('entwurf', s, w, 2720, 1760, T['bild_entwurf'], True)}<div class="text quer">{kopf('entwurf')}</div>{karten('entwerfen')}</div>
 <section class="breit"><div class="text">{kopf('formen')}</div>{bauformen(s)}</section>
-<section class="breit paar"><div class="text">{kopf('vergleich')}</div>{bild('vergleich', s, w, 2244, 1386, T['bild_vergleich'])}</section>
-<section class="breit paar links"><div class="text">{kopf('treiber')}</div>{bild('treiber', s, w, 2244, 1334, T['bild_treiber'])}</section>
-<section class="breit"><div class="text">{kopf('suche')}</div><div class="vorfuehrung">{film(s, w, T['film'])}<p class="klein">{spiel}{T['spiel_klein']}</p></div>
-<div class="wege">{''.join(f'<div><h3>{n}</h3><p>{f(t)}</p></div>' for n, t in T['wege'])}</div></section>
+<section class="breit"><div class="text">{kopf('treiber')}</div>{karten('auswaehlen')}</section>
+<section class="breit"><div class="text">{kopf('suche')}</div>{karten('suchen', T['spiel_klein'])}</section>
 <div class="tief">
 <section class="breit paar"><div class="text">{kopf('befehl')}<p class="klein">{T['befehl'][2]}</p></div><div class="vorfuehrung"><pre class="terminal" tabindex="0" data-spiel="terminal">{terminal()}</pre><p class="klein">{spiel}</p></div></section>
 <section class="breit paar links"><div class="text">{kopf('mcp')}<p>{T['mcp'][2]}</p><pre tabindex="0">claude mcp add ohd -- {'/path/to' if s == 'en' else '/pfad/zu'}/ohd mcp</pre></div>
 <div class="vorfuehrung"><div class="gespraech" tabindex="0" data-spiel="gespraech">{gespraech(T['gespraech'])}</div><p class="klein">{spiel}{T['mcp'][3]}</p></div></section>
 </div>
 <section class="breit spalten"><div><h2>{T['hornresp'][0]}</h2>{f(T['hornresp'][1])}</div><div><h2>{T['gleich'][0]}</h2>{T['gleich'][1]}{tabelle(T['gleich'][2], T['gleich'][3])}{f(T['gleich'][4])}</div></section>
-<section class="breit laden" id="download"><div class="text"><h2>{T['laden']}</h2>{f(T['laden_da' if da else 'laden_fehlt'])}</div></section>
+<section class="breit laden" id="download"><div class="text"><h2>{T['laden']}</h2>{f(T['laden_da' if da else 'laden_fehlt'])}<div class="tun">{laden}</div></div><div class="text"><p>{T['stern_text']}</p>{stern}</div></section>
 </main>
 <footer><div class="breit"><ul>{links(T['fuss_links'])}</ul><p>{T['fuss']}</p></div></footer>
 </body>
 </html>
 '''
-    datei = ziel / T['ordner'] / 'index.html'
-    datei.parent.mkdir(parents=True, exist_ok=True)
-    datei.write_text(seite)
+    aus = ziel / T['ordner'] / 'index.html'
+    aus.parent.mkdir(parents=True, exist_ok=True)
+    aus.write_text(seite)
 
 for ordner in ('bilder', 'schrift'):
     shutil.copytree(HIER / ordner, ziel / ordner, dirs_exist_ok=True)

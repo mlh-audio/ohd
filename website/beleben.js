@@ -1,4 +1,4 @@
-// Spielt die drei Vorfuehrungen ab (Suche, Befehlszeile, Gespraech), sobald sie ins Bild kommen. Ohne Skript und bei reduzierter Bewegung steht alles fertig da.
+// Spielt die Vorfuehrungen ab (Filme, Befehlszeile, Gespraech), sobald sie ins Bild kommen, und blaettert die Karussells. Ohne Skript und bei reduzierter Bewegung steht alles fertig da.
 (() => {
   const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const texte = (e) => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) l.push(w.currentNode); return l; };
@@ -69,7 +69,25 @@
     knopf.textContent = nochmal; knopf.hidden = false;
     knopf.onclick = () => stopp ? stopp() : los();
     if (ruhig) continue;
-    const sicht = new IntersectionObserver(([x]) => { if (x.isIntersecting) { sicht.disconnect(); if (!stopp) los(); } }, { threshold: .45 });
+    // Im Karussell laeuft immer nur die sichtbare Karte, sonst jede Vorfuehrung einmal von selbst
+    const karte = e.closest('.bahn');
+    const sicht = new IntersectionObserver((l) => {
+      if (l.at(-1).isIntersecting) { if (!karte) sicht.disconnect(); if (!stopp) los(); } else if (karte) stopp?.();
+    }, { threshold: .45 });
     sicht.observe(e);
+  }
+
+  for (const k of document.querySelectorAll('.karussell')) {
+    const bahn = k.querySelector('.bahn'), karten = [...bahn.children], reiter = [...k.querySelectorAll('.reiter a')]; let da = -1;
+    const zeige = (n) => bahn.scrollTo({ left: karten[n].offsetLeft - karten[0].offsetLeft, behavior: ruhig ? 'auto' : 'smooth' });
+    const merke = () => {
+      const n = Math.round(bahn.scrollLeft / (karten[1].offsetLeft - karten[0].offsetLeft));
+      if (n === da) return;
+      da = n; reiter.forEach((r, i) => i === n ? r.setAttribute('aria-current', 'true') : r.removeAttribute('aria-current'));
+      karten.forEach((x, i) => { x.inert = i !== n; });
+      const leiste = reiter[n].closest('ul'), r = reiter[n].parentElement; leiste.scrollTo({ left: r.offsetLeft - leiste.offsetLeft - (leiste.clientWidth - r.offsetWidth) / 2, behavior: 'smooth' });
+    };
+    reiter.forEach((r, n) => { r.onclick = (x) => { x.preventDefault(); zeige(n); }; });
+    bahn.addEventListener('scroll', merke, { passive: true }); merke();
   }
 })();

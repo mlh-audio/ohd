@@ -69,10 +69,23 @@ section { padding-top: clamp(4.5rem, 10vw, 9rem); }
 .spiel { margin-right: 1rem; padding: .45rem .9rem; border: 1px solid var(--linie); border-radius: 8px; background: var(--karte); color: var(--t1); font: inherit; cursor: pointer; }
 .spiel:hover { background: var(--kopf); }
 .film { margin-top: 2.6rem; }
-.film video { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--linie), 0 30px 70px -20px #000; }
+.film video { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--linie), 0 24px 40px -20px #000; }
 .film .klein { display: none; }
-.wege { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem clamp(2rem, 4vw, 3.5rem); margin-top: 2.6rem; }
-.wege p { margin: 0; }
+
+/* Karussell: eine Karte je Funktion, Reiter oben, auf dem Handy wischen */
+.karussell { margin-top: 2.6rem; }
+.reiter { display: flex; gap: .6rem; margin-bottom: 1.4rem; padding: 3px; overflow-x: auto; scrollbar-width: none; }
+.reiter a { display: block; padding: .55rem 1.1rem; border: 1px solid var(--linie); border-radius: 8px; background: var(--karte); color: var(--t2); text-decoration: none; white-space: nowrap; font-size: 1.05rem; }
+.reiter a:hover { color: var(--t1); background: var(--kopf); }
+.reiter [aria-current] { border-color: var(--blau); background: #263a57; color: var(--t1); }
+.bahn { display: flex; gap: 3rem; margin-inline: -1.5rem; padding: 2px 1.5rem 3.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.5rem; scrollbar-width: none; }
+.bahn article { flex: none; width: 100%; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 1.5rem clamp(2rem, 5vw, 4.5rem); align-items: center; scroll-snap-align: start; }
+.bahn h3 { font-size: clamp(1.4rem, 2.2vw, 1.8rem); line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
+.bahn .text p { margin: 0; }
+.bahn .film { margin: 0; }
+.leer { border: 1px solid var(--linie); background: var(--karte); color: var(--t1); }
+.leer:hover { background: var(--kopf); color: var(--t1); }
+.leer svg { width: 1.15em; height: 1.15em; margin-right: .55em; vertical-align: -.2em; fill: #e0a63a; }
 .gespraech { display: flex; flex-direction: column; gap: 1rem; height: 38rem; padding: 1.4rem; overflow-y: auto; border: 1px solid var(--linie); border-radius: 12px; background: #161618; scrollbar-color: var(--linie) transparent; }
 .gespraech > * { flex: none; }
 .gespraech [hidden] { display: none; }
@@ -92,15 +105,16 @@ td:not(:first-child) { white-space: nowrap; }
 
 .spalten { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3.5rem clamp(2rem, 7vw, 6rem); }
 .spalten table + p { margin-top: 1.2rem; }
-.laden { padding-bottom: clamp(4.5rem, 10vw, 8rem); }
-.laden .knopf { margin-top: .6rem; }
+.laden { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem clamp(2rem, 7vw, 6rem); align-items: end; padding-bottom: clamp(4.5rem, 10vw, 8rem); }
+.laden .tun { margin-top: 1.4rem; }
 footer { border-top: 1px solid var(--linie); padding-block: 2rem 3rem; font-size: .95rem; }
 footer ul { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-bottom: 1rem; }
 footer p { max-width: 75ch; margin: 0; }
 
 @media (max-width: 960px) {
-  .paar, .links, .tief .paar, .tief .links, .spalten, .quer, .wege { grid-template-columns: minmax(0, 1fr); }
+  .paar, .links, .tief .paar, .tief .links, .spalten, .quer, .laden, .bahn article { grid-template-columns: minmax(0, 1fr); }
   .links > .text { order: 0; }
+  .bahn article { align-content: start; }
   .formen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
@@ -112,6 +126,7 @@ footer p { max-width: 75ch; margin: 0; }
   .formen { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem .8rem; }
   .formen li { font-size: .85rem; hyphens: auto; }
   .formen svg { width: 66px; height: 42px; margin-left: -6px; }
+  .bahn { margin-inline: -1.25rem; padding-inline: 1.25rem; scroll-padding-inline: 1.25rem; }
   .terminal { padding: 1.1rem; font-size: .8rem; }
   .film .weit { display: none; }
   .film .klein { display: block; }
