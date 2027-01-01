@@ -20,13 +20,18 @@ Commands, options and the field names in the output are English everywhere, so s
 1. Download [ohd-windows.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-windows.zip), right-click it and choose “Extract All”. Drag the folder `ohd` that contains `ohd.exe` into your user folder, `C:\Users\YOURNAME`.
 2. Open PowerShell and enter `& "$HOME\ohd\ohd.exe" types`. Once the list of enclosure types appears, everything is ready.
 
+**Linux (64-bit PC):**
+
+1. Download [ohd-linux.tar.gz](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-linux.tar.gz) and enter `tar xzf ohd-linux.tar.gz -C ~` in the folder with the download. This creates the folder `ohd` in your home folder.
+2. Enter `~/ohd/ohd types`. Once the list of enclosure types appears, everything is ready.
+
 Keep `treiberdatenbank.json`, the driver database, next to the program. Another folder works too, just change the paths below.
 
 The Mac package of `ohd` is built for Intel. On a Mac with an Apple chip it needs Rosetta 2 from Apple. If the terminal says “Bad CPU type in executable”, it is still missing: `softwareupdate --install-rosetta` sets it up. If you build `ohd` yourself, it runs without Rosetta. The app runs directly on both kinds of Mac.
 
 You can also build it yourself, see [core/README.md](../../core/README.md).
 
-In the examples the program is called `ohd`. If it is not in your search path, write `./ohd` (Mac) or `.\ohd.exe` (Windows) inside its folder. On Windows, enter each command on one line.
+In the examples the program is called `ohd`. If it is not in your search path, write `./ohd` (Mac and Linux) or `.\ohd.exe` (Windows) inside its folder. On Windows, enter each command on one line.
 
 ## Examples
 
@@ -112,7 +117,7 @@ First [install](#installing) `ohd` and start it once.
 
 **Claude Code:** Enter this command in the terminal, not inside a running chat.
 
-Mac:
+Mac and Linux:
 
 ```sh
 claude mcp add --scope user ohd -- ~/ohd/ohd mcp
@@ -142,7 +147,7 @@ claude mcp add --scope user ohd -- "$HOME\ohd\ohd.exe" mcp
 }
 ```
 
-On Windows the path is `"C:\\Users\\YOURNAME\\ohd\\ohd.exe"`, with double backslashes. If the file already has entries, add only the `ohd` part.
+On Linux the path is `/home/YOURNAME/ohd/ohd`, on Windows `"C:\\Users\\YOURNAME\\ohd\\ohd.exe"`, with double backslashes. If the file already has entries, add only the `ohd` part.
 
 3. Quit Claude Desktop completely and open it again. The first time, Claude asks whether it may use the tools of `ohd`.
 

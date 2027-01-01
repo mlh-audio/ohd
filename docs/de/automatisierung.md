@@ -25,13 +25,18 @@ setx OHD_LANG de                            # Windows, danach ein neues Fenster 
 1. [ohd-windows.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-windows.zip) laden und mit Rechtsklick „Alle extrahieren“. Den Ordner `ohd`, in dem `ohd.exe` liegt, in deinen Benutzerordner ziehen, also nach `C:\Users\DEINNAME`.
 2. PowerShell öffnen und `& "$HOME\ohd\ohd.exe" types` eingeben. Erscheint die Liste der Bauformen, ist alles bereit.
 
+**Linux (64-Bit-PC):**
+
+1. [ohd-linux.tar.gz](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-linux.tar.gz) laden und im Ordner mit dem Download `tar xzf ohd-linux.tar.gz -C ~` eingeben. Das legt den Ordner `ohd` in deinem Benutzerordner an.
+2. `~/ohd/ohd types` eingeben. Erscheint die Liste der Bauformen, ist alles bereit.
+
 Die Treiberdatenbank `treiberdatenbank.json` muss neben dem Programm liegen bleiben. Ein anderer Ordner geht auch, dann passt du die Pfade unten an.
 
 Das Mac-Paket von `ohd` ist für Intel gebaut. Auf einem Mac mit Apple-Chip braucht es Rosetta 2 von Apple. Meldet das Terminal „Bad CPU type in executable“, fehlt es noch: `softwareupdate --install-rosetta` richtet es ein. Ohne Rosetta läuft `ohd`, wenn du es selbst baust. Die App läuft auf beiden Arten direkt.
 
 Selbst bauen geht auch, siehe [core/README.md](../../core/README.md).
 
-In den Beispielen heißt das Programm `ohd`. Liegt es nicht im Suchpfad, schreib in seinem Ordner `./ohd` (Mac) oder `.\ohd.exe` (Windows). Unter Windows gehört jeder Befehl in eine Zeile.
+In den Beispielen heißt das Programm `ohd`. Liegt es nicht im Suchpfad, schreib in seinem Ordner `./ohd` (Mac und Linux) oder `.\ohd.exe` (Windows). Unter Windows gehört jeder Befehl in eine Zeile.
 
 ## Beispiele
 
@@ -117,7 +122,7 @@ Zuerst `ohd` [installieren](#installieren) und einmal starten.
 
 **Claude Code:** Diesen Befehl im Terminal eingeben, nicht in einem laufenden Gespräch.
 
-Mac:
+Mac und Linux:
 
 ```sh
 claude mcp add --scope user ohd -- ~/ohd/ohd mcp
@@ -147,7 +152,7 @@ claude mcp add --scope user ohd -- "$HOME\ohd\ohd.exe" mcp
 }
 ```
 
-Unter Windows heißt der Pfad `"C:\\Users\\DEINNAME\\ohd\\ohd.exe"`, mit doppelten Schrägstrichen. Stehen in der Datei schon Einträge, ergänze nur den Teil `ohd`.
+Unter Linux heißt der Pfad `/home/DEINNAME/ohd/ohd`, unter Windows `"C:\\Users\\DEINNAME\\ohd\\ohd.exe"`, mit doppelten Schrägstrichen. Stehen in der Datei schon Einträge, ergänze nur den Teil `ohd`.
 
 3. Claude Desktop ganz beenden und neu öffnen. Beim ersten Mal fragt Claude, ob es die Werkzeuge von `ohd` benutzen darf.
 
