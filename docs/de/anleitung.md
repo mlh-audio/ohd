@@ -14,6 +14,7 @@ Die fertigen Pakete liegen unter [Releases](https://github.com/mlh-audio/open-ho
 
 1. `open-horn-designer-setup.exe` laden und öffnen.
 2. Meldet Windows „Der Computer wurde durch Windows geschützt“: auf „Weitere Informationen“ klicken, dann auf „Trotzdem ausführen“.
+   <img src="../images/warning-windows-1.png" width="300" alt="Meldung von Windows: Der Computer wurde durch Windows geschützt, mit dem Link More info"> <img src="../images/warning-windows-2.png" width="300" alt="Dieselbe Meldung nach dem Klick, mit dem Knopf Run anyway">
 3. Dem Installationsprogramm folgen. Administratorrechte sind nicht nötig. Danach steht die App im Startmenü.
 
 Entfernen kannst du sie in den Windows-Einstellungen unter „Apps“. Deine Entwürfe bleiben dabei erhalten.
@@ -26,9 +27,10 @@ Ist die „Intelligente App-Steuerung“ von Windows 11 eingeschaltet, kann Wind
 
 1. `open-horn-designer.dmg` laden und öffnen.
 2. „Open Horn Designer“ auf den Ordner „Applications“ daneben ziehen. Das ist dein Ordner „Programme“.
-3. Die App öffnen. macOS blockiert sie. Schließ das Fenster, aber nicht mit „In den Papierkorb legen“.
+3. Die App öffnen. macOS blockiert sie, je nach Version sieht die Meldung etwas anders aus. Schließ das Fenster, aber nicht mit „In den Papierkorb legen“.
+   <img src="../images/warning-mac.png" width="220" alt="Meldung auf dem Mac: „Open Horn Designer“ kann nicht geöffnet werden, weil Apple es nicht prüfen kann">
 4. Systemeinstellungen öffnen, „Datenschutz & Sicherheit“ wählen, nach unten scrollen und „Dennoch öffnen“ klicken.
-5. Noch einmal bestätigen. Danach startet die App normal.
+5. Noch einmal bestätigen. Danach startet die App normal. Nach einem Update kann die Warnung wiederkommen, auch unter Windows.
 
 ### Linux (64 Bit, x86)
 

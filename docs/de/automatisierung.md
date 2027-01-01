@@ -2,7 +2,7 @@
 
 [English](../en/automation.md) | **Deutsch**
 
-Das Programm `ohd` rechnet ohne die App: im Terminal, in Skripten oder als Werkzeug für KI-Assistenten wie Claude. Es benutzt denselben Rechenkern wie die App. Alle Ergebnisse sind **gerechnet (1D), nicht gemessen**.
+Das Programm `ohd` rechnet ohne die App: im Terminal, in Skripten oder als Werkzeug für KI-Assistenten wie Claude oder ein Modell auf deinem eigenen Rechner. Es benutzt denselben Rechenkern wie die App. Alle Ergebnisse sind **gerechnet (1D), nicht gemessen**.
 
 Befehle, Angaben und die Feldnamen der Ausgabe sind überall englisch, damit Skripte in jeder Sprache laufen. Hilfe, Hinweise und Fehlermeldungen kommen mit `--lang de` auf Deutsch. Dauerhaft geht das mit der Umgebungsvariable `OHD_LANG`:
 
@@ -13,15 +13,30 @@ setx OHD_LANG de                            # Windows, danach ein neues Fenster 
 
 ## Installieren
 
-`ohd-windows.zip` oder `ohd-mac.zip` unter [Releases](https://github.com/mlh-audio/open-horn-designer/releases) laden und auspacken. Die Treiberdatenbank `treiberdatenbank.json` muss neben dem Programm liegen bleiben.
+**Mac:**
+
+1. [ohd-mac.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-mac.zip) laden und mit Doppelklick auspacken. Den Ordner `ohd` in deinen Benutzerordner ziehen, im Finder der mit dem Haus.
+2. Das Terminal öffnen und `~/ohd/ohd types` eingeben. Beim ersten Mal blockiert macOS das Programm. Schließ die Meldung, aber nicht mit „In den Papierkorb legen“.
+3. Systemeinstellungen öffnen, „Datenschutz & Sicherheit“ wählen, nach unten scrollen und „Dennoch öffnen“ klicken.
+4. Den Befehl noch einmal eingeben und bestätigen. Erscheint die Liste der Bauformen, ist alles bereit.
+
+**Windows:**
+
+1. [ohd-windows.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-windows.zip) laden und mit Rechtsklick „Alle extrahieren“. Den Ordner `ohd`, in dem `ohd.exe` liegt, in deinen Benutzerordner ziehen, also nach `C:\Users\DEINNAME`.
+2. PowerShell öffnen und `& "$HOME\ohd\ohd.exe" types` eingeben. Erscheint die Liste der Bauformen, ist alles bereit.
+
+**Linux (64-Bit-PC):**
+
+1. [ohd-linux.tar.gz](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-linux.tar.gz) laden und im Ordner mit dem Download `tar xzf ohd-linux.tar.gz -C ~` eingeben. Das legt den Ordner `ohd` in deinem Benutzerordner an.
+2. `~/ohd/ohd types` eingeben. Erscheint die Liste der Bauformen, ist alles bereit.
+
+Die Treiberdatenbank `treiberdatenbank.json` muss neben dem Programm liegen bleiben. Ein anderer Ordner geht auch, dann passt du die Pfade unten an.
 
 Das Mac-Paket von `ohd` ist für Intel gebaut. Auf einem Mac mit Apple-Chip braucht es Rosetta 2 von Apple. Meldet das Terminal „Bad CPU type in executable“, fehlt es noch: `softwareupdate --install-rosetta` richtet es ein. Ohne Rosetta läuft `ohd`, wenn du es selbst baust. Die App läuft auf beiden Arten direkt.
 
-Windows und macOS warnen beim ersten Start wie bei der App. Was dann zu tun ist, steht in der [Anleitung](anleitung.md#installieren).
-
 Selbst bauen geht auch, siehe [core/README.md](../../core/README.md).
 
-In den Beispielen heißt das Programm `ohd`. Liegt es nicht im Suchpfad, schreib in seinem Ordner `./ohd` (Mac) oder `.\ohd.exe` (Windows). Unter Windows gehört jeder Befehl in eine Zeile.
+In den Beispielen heißt das Programm `ohd`. Liegt es nicht im Suchpfad, schreib in seinem Ordner `./ohd` (Mac und Linux) oder `.\ohd.exe` (Windows). Unter Windows gehört jeder Befehl in eine Zeile.
 
 ## Beispiele
 
@@ -103,31 +118,59 @@ Mit `--json` gibt jeder Befehl das Ergebnis für Skripte lesbar aus. `ohd COMMAN
 
 `ohd mcp` startet einen Server für das [Model Context Protocol](https://modelcontextprotocol.io) (MCP). Er läuft nur auf deinem Rechner und öffnet keinen Netzwerkanschluss. Der KI-Assistent selbst kann deine Fragen und die Ergebnisse an seinen Anbieter schicken.
 
-**Claude Code:**
+Zuerst `ohd` [installieren](#installieren) und einmal starten.
+
+**Claude Code:** Diesen Befehl im Terminal eingeben, nicht in einem laufenden Gespräch.
+
+Mac und Linux:
 
 ```sh
-claude mcp add ohd -- /pfad/zu/ohd mcp
+claude mcp add --scope user ohd -- ~/ohd/ohd mcp
 ```
+
+Windows, in PowerShell:
+
+```powershell
+claude mcp add --scope user ohd -- "$HOME\ohd\ohd.exe" mcp
+```
+
+`--scope user` sorgt dafür, dass `ohd` in jedem Ordner da ist und nicht nur in dem, in dem du den Befehl eingibst. Starte danach Claude Code neu. Mit `/mcp` siehst du, ob `ohd` verbunden ist.
 
 **Claude Desktop:**
 
 1. In den Einstellungen „Developer“ (Entwickler) öffnen und auf „Edit Config“ (Konfiguration bearbeiten) klicken.
-2. Den Server mit dem vollen Pfad zum Programm eintragen:
+2. Die Datei `claude_desktop_config.json` in einem Texteditor öffnen und das hier eintragen, mit deinem Benutzernamen statt `DEINNAME`:
 
 ```json
 {
   "mcpServers": {
     "ohd": {
-      "command": "/pfad/zu/ohd",
+      "command": "/Users/DEINNAME/ohd/ohd",
       "args": ["mcp"]
     }
   }
 }
 ```
 
-Unter Windows sieht der Pfad so aus: `"C:\\Tools\\ohd\\ohd.exe"`, mit doppelten Schrägstrichen. Stehen in der Datei schon Einträge, ergänze nur den Teil `ohd`.
+Unter Linux heißt der Pfad `/home/DEINNAME/ohd/ohd`, unter Windows `"C:\\Users\\DEINNAME\\ohd\\ohd.exe"`, mit doppelten Schrägstrichen. Stehen in der Datei schon Einträge, ergänze nur den Teil `ohd`.
 
-3. Claude Desktop ganz beenden und neu öffnen.
+3. Claude Desktop ganz beenden und neu öffnen. Beim ersten Mal fragt Claude, ob es die Werkzeuge von `ohd` benutzen darf.
+
+Klappt es nicht, prüf zuerst, ob `ohd` im Terminal startet. Wenn ja, stimmt meist der Pfad nicht.
+
+## Mit einer KI auf deinem Rechner
+
+`ohd` geht auch mit Programmen, die ein Sprachmodell direkt auf deinem Rechner laufen lassen. Dann bleiben auch deine Fragen dort. Diese beiden können laut ihrer Anleitung lokale MCP-Server starten. Mit `ohd` ausprobiert haben wir sie noch nicht, schreib uns gern, wie es läuft.
+
+**[Jan](https://docs.jan.ai/desktop/integrations/mcp-servers)** (quelloffen, für Mac, Windows und Linux):
+
+1. „Settings“, dann „MCP Servers“ öffnen und auf „+ Add MCP Server“ klicken.
+2. Bei „Transport“ STDIO wählen, bei „Command“ den vollen Pfad zu `ohd` eintragen und bei „Args“ `mcp`.
+3. Den Server einschalten. Dauert eine Suche länger als 30 Sekunden, stell „Tool call timeout“ höher.
+
+**[LM Studio](https://lmstudio.ai/docs/app/mcp)** (kostenlos, ab Version 0.3.17, für Mac, Windows und Linux): Rechts den Reiter „Program“ öffnen, „Install“ und „Edit mcp.json“ wählen und denselben Eintrag wie oben bei Claude Desktop einsetzen.
+
+Nimm ein Modell, das Werkzeuge benutzen kann („tool use“), und stell eine Kontextlänge von 16.000 Tokens oder mehr ein, denn schon die Beschreibungen der 25 Werkzeuge brauchen mehrere Tausend. Kleine Modelle wählen öfter das falsche Werkzeug oder geben Ergebnisse falsch wieder. Prüf wichtige Zahlen dann mit `ohd simulate` oder in der App.
 
 Andere Programme, die lokale MCP-Server können, brauchen dieselben zwei Angaben: den Pfad zu `ohd` und die Angabe `mcp`.
 
