@@ -76,6 +76,7 @@ All designs are saved automatically.
 ![Optimize](../images/en/optimize.png)
 
 - **Optimize** tries many dimensions and shows the best suggestion next to your current design.
+- **Find matching drivers** works the other way round and looks for the driver, see [Drivers](#find-matching-drivers).
 - **Size for the driver** sets starting dimensions from textbook formulas.
 - **Change size** makes the whole box larger or smaller.
 - **Area profile and dimensions** lists the area at each point of the horn for building.
@@ -96,7 +97,21 @@ The database contains datasheet values with their source. With “Custom driver�
 
 Every driver shows what its manufacturer offers it for: hi-fi, PA, car audio or instruments (guitar, bass). Some belong to more than one, for example a PA woofer that is also meant for bass cabinets. The buttons above the list show just one use.
 
-**Automatic search:** the check marks decide which drivers a search with [`ohd` and AI assistants](automation.md) tries. Turn off whole uses, a manufacturer, or single drivers. A driver with more than one use stays in as long as one of them is on. A driver you set individually takes priority. You can still pick any driver by hand. “Optimize” in the app only changes the dimensions, not the driver.
+**Automatic search:** the check marks decide which drivers “Find matching drivers” and searches with [`ohd` and AI assistants](automation.md) try. Turn off whole uses, a manufacturer, or single drivers. A driver with more than one use stays in as long as one of them is on. A driver you set individually takes priority. You can still pick any driver by hand. “Optimize” only changes the dimensions, not the driver.
+
+### Find matching drivers
+
+![Find matching drivers](../images/en/find-drivers.png)
+
+The button is on the “Drivers” page and under “Tools”.
+
+1. Choose the enclosure type, driver size and number of drivers per box.
+2. Choose a goal: as low, as loud or as smooth as possible.
+3. Enter your limits, for example the air volume. An empty field means no limit. With “As low as possible” it helps to enter a maximum level, otherwise small, quiet drivers often win.
+4. Click “Search”. The app fits the dimensions to each driver that is turned on. All drivers together take about half a minute to a minute, depending on your computer.
+5. Click one of the best, look at the curve and dimensions, and create it as a new design.
+
+The search starts from the dimensions of your open design and keeps its radiation angle and air values. Filters and crossover are not included. To make manufacturers comparable, Xmax follows one common rule where that value is known. The finished design uses the datasheet value, so its maximum level can differ slightly.
 
 ## Files
 

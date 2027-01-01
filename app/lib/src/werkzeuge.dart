@@ -15,6 +15,7 @@ import 'diagramm.dart';
 import 'dialoge.dart';
 import 'eingaben.dart';
 import 'modell.dart';
+import 'treibersuche.dart';
 import 'zustand.dart';
 
 List<Widget> werkzeugmenue(BuildContext c, App a, VoidCallback zu) {
@@ -22,6 +23,7 @@ List<Widget> werkzeugmenue(BuildContext c, App a, VoidCallback zu) {
   return [
     for (final (n, w) in [
       (tr('Optimieren'), const OptimierDialog()),
+      (tr('Passende Treiber finden'), const TreibersucheDialog()),
       if (auslegbar.containsKey(d['type'])) (tr('Auf den Treiber auslegen'), const AuslegDialog()),
       (tr('Größe ändern'), const GroesseDialog()),
       if (segmente(d).isNotEmpty) (tr('Flächenverlauf und Maße'), const VerlaufDialog()),

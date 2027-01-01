@@ -132,7 +132,7 @@ Befehle und Angaben sind englisch, Hilfe und Meldungen gibt es mit `--lang de` a
 
 ### Claude und andere KI-Assistenten
 
-`ohd` ist auch ein [MCP](https://modelcontextprotocol.io)-Server mit 22 Werkzeugen. Er läuft auf deinem Rechner und öffnet keinen Netzwerkanschluss. In Claude Code richtet ihn eine Zeile ein:
+`ohd` ist auch ein [MCP](https://modelcontextprotocol.io)-Server mit 24 Werkzeugen. Er läuft auf deinem Rechner und öffnet keinen Netzwerkanschluss. In Claude Code richtet ihn eine Zeile ein:
 
 ```sh
 claude mcp add ohd -- /pfad/zu/ohd mcp
