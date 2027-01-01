@@ -58,7 +58,8 @@ All designs are saved automatically.
 | Second chart | see two charts at once, for example SPL and excursion |
 | Hold | keep the current curve and carry on changing. The key figures then compare with it |
 | Jump to | go straight to a section in “All values” and “Filters” |
-| Load measurement | overlay a measurement (for example FRD from REW) on the calculation |
+| Load measurement | overlay measured SPL (for example FRD from REW) or measured impedance (for example ZMA from REW or DATS) on the calculation. Afterwards “Measurement” holds offset and remove |
+| Port shape | for bass reflex and 4th-order bandpass: round with a diameter, or rectangular with width and height |
 | History | go back to an earlier state |
 | Click the name of the selected design (left) | rename it, Enter applies, Esc cancels |
 | Right-click on a design | rename, duplicate, delete |
@@ -73,6 +74,25 @@ All designs are saved automatically.
 | Minimum impedance | important for the amplifier |
 | Maximum at 50 Hz | loudest SPL before excursion, heat or amplifier sets the limit |
 | Air in the port | above about 17 to 20 m/s you can hear the air |
+
+### Comparing measurement and calculation
+
+Impedance is easy to measure and tells you a lot. In a bass reflex box, the tuning lies close to the minimum between the two peaks. If that minimum is lower in the measurement than in the calculation, the real port is slightly too long. If the file also holds the phase, it appears under “Impedance phase”. SPL and impedance can be loaded at the same time and are saved with the design.
+
+### Dashed lines in the chart
+
+| Chart | Line | Meaning |
+|---|---|---|
+| Excursion | Xmax | permitted excursion of the driver |
+| Air velocity | 17 m/s and 10 m/s | common guide values for PA and hi-fi. Above them the port can become noisy, rounded edges tolerate more |
+| Group delay | 1/f up to 500 Hz | rule of thumb for bass: one cycle of delay, for example 20 ms at 50 Hz. We know of no measured hearing thresholds for such low tones |
+| Group delay | Hearing threshold from 500 Hz | measured by Blauert and Laws (1978) |
+
+For group delay, the rise towards the bass is what counts. A long path through the horn lifts the whole curve, and you do not hear that.
+
+### Rectangular port
+
+Width and height are inner dimensions of each port. Switching the shape keeps the area. It is calculated like a round port of the same area, as in Hornresp. Two things are missing: if the slot runs along a cabinet wall, the real tuning is slightly lower. And in very flat slots, friction slows the air. So leave some room in the port length and measure. “Optimize” keeps the number and width and searches height and length.
 
 ## Tools
 

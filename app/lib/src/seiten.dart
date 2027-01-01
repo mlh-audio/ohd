@@ -656,7 +656,7 @@ String _bedingung(Json d, String v) {
   final kolben = tr('Wie ein flacher runder Kolben von der Größe der Mündung.');
   final s = switch (v) {
     'max' => tr('Lautester Pegel in 1 m, bevor Hub, Wärme oder Endstufe ({0} V) begrenzt.', [fmt(e['umax'], 0)]),
-    'v' => tr('Spitzenwert in Port oder Mündung beim Maximalpegel.'),
+    'v' => tr('Spitzenwert in Port oder Mündung beim Maximalpegel. Die Linien sind Richtwerte.'),
     'x' => tr('Spitzenhub in eine Richtung bei {0}.', [u]),
     'vm' => tr('Effektivwert bei {0}.', [u]),
     'druck' => tr('Effektivwert direkt vor und hinter der Membran bei {0}.', [u]),
@@ -665,7 +665,7 @@ String _bedingung(Json d, String v) {
     'pel' => tr('Wirkleistung bei {0}.', [u]),
     'i' => tr('Bei {0}.', [u]),
     'filt' => tr('Aktive Filter, Weiche und Kabel zusammen.'),
-    'gd' => tr('Laufzeit des Schalls aus allen Öffnungen.'),
+    'gd' => tr('Laufzeit aus allen Öffnungen. Hörbar ist nur der Anstieg zum Bass hin.'),
     'ph' => tr('Schalldruck in 1 m, ohne den Weg durch die Luft.'),
     'ax' => tr('Bei {0} in 1 m, mit Bündelung nach vorn.', [u]),
     'bw' || 'di' || 'pol' => kolben,
@@ -719,14 +719,67 @@ class _DiagrammkarteState extends State<_Diagrammkarte> {
       ], v, r, glaettung: a.glaettung, vergleich: true, zeiger: _zeiger);
     }
     Punkte erste(Json x) => switch (q.linien(x, r, v)) { [(_, final p), ...] => _glatt(a, v, p), _ => punkte(const [], const []) };
-    final me = d['meas'], k = v == 'max' ? q.kurven(d, r) : null;
+    final me = _messpunkte(v), k = v == 'max' ? q.kurven(d, r) : null;
     return Kurvenbild([
       if (v != 'komp' && a.vergleichstreiber.isEmpty) for (final (i, g) in _fruehere().indexed) Linie(erste(g), F.blau, geist: true, deckung: .42 - i * .08),
       if (a.festgehalten != null) Linie(erste(a.festgehalten!), F.gelb, breite: 1.8),
-      if (me != null && v == 'spl') Linie(_glatt(a, v, punkte([for (final p in me['pts']) (p[0] as num).toDouble()], [for (final p in me['pts']) (p[1] as num).toDouble() + (me['off'] as num)])), F.gruen, breite: 1.8, gestrichelt: true),
+      if (me != null) Linie(_glatt(a, v, me), F.gruen, breite: 1.8, gestrichelt: true),
       for (final x in vergleichsproben(a)) if (x.d != null) Linie(erste(x.d!), x.farbe, breite: 1.8),
       Linie(erste(d), F.blau),
     ], v, r, xmax: hole(d, 'drv.xmax'), f3: a.ergebnis.z.f3, grenze: k == null ? null : (k.f, k.grenze), glaettung: glaettbar.contains(v) ? a.glaettung : 0, zeiger: _zeiger);
+  }
+
+  /// Gemessene Kurve zur Ansicht [v]: Pegel, Impedanz oder ihre Phase.
+  Punkte? _messpunkte(String v) {
+    final me = a.entwurf[const {'spl': 'meas', 'z': 'measz', 'zp': 'measz'}[v]], i = v == 'zp' ? 2 : 1;
+    if (me == null || (me['pts'] as List).first.length <= i) return null;
+    final plus = v == 'spl' ? zahl(me, 'off') : 0;
+    return punkte([for (final p in me['pts']) (p[0] as num).toDouble()], [for (final p in me['pts']) (p[i] as num).toDouble() + plus]);
+  }
+
+  /// Welche Messung die Ansicht [v] zeigt, sonst null.
+  String? _messart(String v) => _messpunkte(v) == null ? null : v == 'spl' ? 'meas' : 'measz';
+
+  Widget _messname(String k) => _eintrag(F.gruen, tr('{0} (gemessen)', [a.entwurf[k]['name']]), gestrichelt: true);
+
+  /// Laden. Liegt schon eine Messung im Entwurf, ein Menue mit Versatz und Entfernen: So bleibt der Platz den Kurven.
+  Widget _messknopf(BuildContext context, String v) {
+    final da = [for (final k in messarten) if (a.entwurf[k] != null) k];
+    void laden() => zeigeDialog(context, MessungDialog(impedanz: v == 'z' || v == 'zp'));
+    if (da.isEmpty) return Knopf(tr('Messung laden'), symbol: 'open', klein: true, onTap: laden);
+    return Builder(
+      builder: (c) => Knopf(tr('Messung'), symbol: 'open', pfeil: true, klein: true, an: true, name: tr('Messung ändern, laden oder entfernen'), onTap: () => zeigeMenue(c, (zu) => [
+            if (da.contains('meas'))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 4, 4, 4),
+                child: Row(children: [
+                  Expanded(child: Text(tr('Versatz der Messung'), style: schrift(14, F.t1))),
+                  const SizedBox(width: 12),
+                  Zahlenfeld(hole(a.entwurf, 'meas.off'), 'dB', name: tr('Versatz der Messung'), nachkomma: 1, breite: 98, onWert: (x) => x.abs() > 100 ? tr('Versatz geht von −100 bis 100.') : a.aendere(tr('Messung um {0} dB verschoben', [fmt(x, 1)]), (d) => d['meas']['off'] = glatt(x))),
+                ]),
+              ),
+            for (final k in da)
+              Menuepunkt(k == 'meas' ? tr('Pegelmessung entfernen') : tr('Impedanzmessung entfernen'), symbol: 'x', onTap: () {
+                zu();
+                a.versuche(tr('Messung entfernt'), (d) => d.remove(k));
+              }),
+            Menuepunkt(tr('Messung laden'), symbol: 'open', onTap: () {
+              zu();
+              laden();
+            }),
+          ])),
+    );
+  }
+
+  /// Messungen in der Legende von [v]. Was kein Diagramm zeigt, sagt, wo es zu sehen ist.
+  List<Widget> _messungen(String v) {
+    final hier = _messart(v), dort = a.zweite.isEmpty ? null : _messart(a.zweite);
+    return [
+      if (hier != null) _messname(hier),
+      for (final k in messarten)
+        if (a.entwurf[k] case final Map me when k != hier && k != dort)
+          _eintrag(F.gruen, k == 'meas' ? tr('{0} (gemessen), nur unter Pegel sichtbar', [me['name']]) : tr('{0} (gemessen), nur unter Impedanz sichtbar', [me['name']]), gestrichelt: true),
+    ];
   }
 
   Widget _eintrag(Color f, String t, {bool gestrichelt = false, double deckung = 1}) => Row(mainAxisSize: MainAxisSize.min, children: [
@@ -736,7 +789,7 @@ class _DiagrammkarteState extends State<_Diagrammkarte> {
       ]);
 
   List<Widget> _legende(String v) {
-    final d = a.entwurf, me = d['meas'], r = bereiche[a.bereich];
+    final d = a.entwurf, r = bereiche[a.bereich];
     if (v == 'imp') {
       return [_eintrag(F.blau, tr('Impuls')), _eintrag(F.gelb, tr('Sprung'))];
     } else if (bilder.contains(v)) {
@@ -748,20 +801,10 @@ class _DiagrammkarteState extends State<_Diagrammkarte> {
       return [
         _eintrag(F.blau, tr('Aktuell')),
         // In niedrigen Fenstern zaehlt jede Zeile fuers Diagramm, die Farben stehen auch links beim Treiber
-        if (MediaQuery.sizeOf(context).height >= 760) for (final x in vergleichsproben(a)) if (x.d != null) _eintrag(x.farbe, x.t.name),
+        if (MediaQuery.sizeOf(context).height >= (a.zweite.isEmpty ? 760 : 900)) for (final x in vergleichsproben(a)) if (x.d != null) _eintrag(x.farbe, x.t.name),
         if (v != 'komp' && a.vergleichstreiber.isEmpty && _fruehere().isNotEmpty) _eintrag(F.blau, tr('Frühere Stände'), deckung: .45),
         if (a.festgehalten != null) _eintrag(F.gelb, tr('{0} (festgehalten)', [a.festgehalten!['name']])),
-        if (me != null) ...[
-          _eintrag(F.gruen, v == 'spl' ? tr('{0} (gemessen)', [me['name']]) : tr('{0} (gemessen), nur unter Pegel sichtbar', [me['name']]), gestrichelt: true),
-          if (v == 'spl') ...[
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(tr('Versatz'), style: schrift(13, F.t2)),
-              const SizedBox(width: 8),
-              Zahlenfeld(hole(d, 'meas.off'), 'dB', name: tr('Versatz der Messung'), nachkomma: 1, breite: 98, onWert: (x) => x.abs() > 100 ? tr('Versatz geht von −100 bis 100.') : a.aendere(tr('Messung um {0} dB verschoben', [fmt(x, 1)]), (d) => d['meas']['off'] = glatt(x))),
-            ]),
-            Knopf(tr('Entfernen'), symbol: 'x', klein: true, name: tr('Messung entfernen'), onTap: () => a.versuche(tr('Messung entfernt'), (d) => d.remove('meas'))),
-          ],
-        ],
+        ..._messungen(v),
       ];
     }
   }
@@ -797,7 +840,11 @@ class _DiagrammkarteState extends State<_Diagrammkarte> {
             child: Row(children: [
               _ansichtknopf(a, w, (k) => a.stelle(() => a.zweite = k), (_) => true, alle: true),
               const SizedBox(width: 10),
-              Expanded(child: Text(_bedingung(a.entwurf, w), maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(12.5, F.t2))),
+              // Eine Messung in diesem Diagramm steht hier, so bleibt unten mehr Platz fuer die Kurven
+              if (_messart(w) case final k? when k != _messart(v))
+                Expanded(child: Align(alignment: Alignment.centerLeft, child: _messname(k)))
+              else
+                Expanded(child: Text(_bedingung(a.entwurf, w), maxLines: 1, overflow: TextOverflow.ellipsis, style: schrift(12.5, F.t2))),
               const SizedBox(width: 8),
               Knopf(tr('Ausblenden'), symbol: 'x', klein: true, name: tr('Zweites Diagramm ausblenden'), onTap: () => a.stelle(() => a.zweite = '')),
             ]),
@@ -809,7 +856,7 @@ class _DiagrammkarteState extends State<_Diagrammkarte> {
         _fuss(Wrap(spacing: 16, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: _legende(v)), [
           Knopf(a.festgehalten == null ? tr('Festhalten') : tr('Lösen'), symbol: 'pin', klein: true, an: a.festgehalten != null, tipp: tr('Aktuelle Kurve zum Vergleich stehen lassen'), onTap: () => a.stelle(() => a.festgehalten = a.festgehalten == null ? kopie(a.entwurf) as Json : null)),
           if (glaettbar.contains(v)) _glaettknopf(a, klein: true),
-          if (!bilder.contains(v) && !mehrlinig.contains(v)) Knopf(tr('Messung laden'), symbol: 'open', klein: true, onTap: () => zeigeDialog(context, const MessungDialog())),
+          if (!bilder.contains(v) && !mehrlinig.contains(v) || messarten.any((k) => a.entwurf[k] != null)) _messknopf(context, v),
         ]),
       ],
     );

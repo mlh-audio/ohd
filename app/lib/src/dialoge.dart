@@ -222,19 +222,31 @@ class _OeffnenDialogState extends State<OeffnenDialog> with _Textquelle {
 }
 
 class MessungDialog extends StatefulWidget {
-  const MessungDialog({super.key});
+  /// Beim Oeffnen eine Impedanz vorschlagen statt eines Pegels?
+  final bool impedanz;
+  const MessungDialog({super.key, this.impedanz = false});
   @override
   State<MessungDialog> createState() => _MessungDialogState();
 }
 
 class _MessungDialogState extends State<MessungDialog> with _Textquelle {
+  late bool _z = widget.impedanz;
+  @override
+  Future<void> hole(List<String> endungen) async {
+    await super.hole(endungen);
+    // Bei diesen Endungen ist klar, was drinsteht
+    final e = name.toLowerCase();
+    if (mounted && (e.endsWith('.zma') || e.endsWith('.frd'))) setState(() => _z = e.endsWith('.zma'));
+  }
+
   void _ok() {
     final a = App.lese(context);
     try {
-      final p = leseKurve(text.text), n = name.isEmpty ? tr('Messung') : name.replaceFirst(RegExp(r'\.\w+$'), '');
+      final p = leseKurve(text.text, impedanz: _z), n = name.isEmpty ? tr('Messung') : name.replaceFirst(RegExp(r'\.\w+$'), '');
       Navigator.of(context).pop();
-      a.ansicht = 'spl';
-      a.versuche(tr('Messung geladen'), (d) => d['meas'] = <String, dynamic>{'name': n, 'pts': p, 'off': 0}, fertig: tr('{0} Messpunkte geladen', [p.length]));
+      // Steht das passende Diagramm schon da, bleibt die Ansicht
+      if (a.ansicht != (_z ? 'z' : 'spl') && a.zweite != (_z ? 'z' : 'spl')) a.ansicht = _z ? 'z' : 'spl';
+      a.versuche(_z ? tr('Impedanzmessung geladen') : tr('Messung geladen'), (d) => d[_z ? 'measz' : 'meas'] = <String, dynamic>{'name': n, 'pts': p, if (!_z) 'off': 0}, fertig: tr('{0} Messpunkte geladen', [p.length]));
     } catch (e) {
       setState(() => fehler = fehlertext(e));
     }
@@ -242,9 +254,16 @@ class _MessungDialogState extends State<MessungDialog> with _Textquelle {
 
   @override
   Widget build(BuildContext context) => Dialograhmen(tr('Messung laden'),
-      text: tr('Eine Textdatei mit Frequenz und Pegel je Zeile, zum Beispiel ein FRD-Export aus REW.'),
+      text: _z
+          ? tr('Eine Textdatei mit Frequenz und Ohm je Zeile, auf Wunsch mit Phase, zum Beispiel ein ZMA-Export aus REW oder DATS.')
+          : tr('Eine Textdatei mit Frequenz und Pegel je Zeile, zum Beispiel ein FRD-Export aus REW.'),
       fehler: fehler,
-      kinder: [dateiknopf(const ['frd', 'txt', 'csv', 'dat']), Textblock(text, name: tr('Messdaten'), leertext: tr('Zum Beispiel\n20  78,5\n25  83,1\n31,5  88,0'))],
+      kinder: [
+        const SizedBox(height: 12),
+        Segment([(false, tr('Pegel')), (true, tr('Impedanz'))], _z, (v) => setState(() => _z = v), gleichBreit: true),
+        dateiknopf(const ['frd', 'zma', 'txt', 'csv', 'dat']),
+        Textblock(text, name: tr('Messdaten'), leertext: _z ? tr('Zum Beispiel\n20  8,5  35\n25  14,2  41\n31,5  38,0  12') : tr('Zum Beispiel\n20  78,5\n25  83,1\n31,5  88,0')),
+      ],
       knoepfe: [abbrechen(context), Knopf(tr('Laden'), art: Art.haupt, onTap: _ok)]);
 }
 

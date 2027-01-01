@@ -150,7 +150,7 @@ class OptimierDialogState extends State<OptimierDialog> {
       Kurvenvergleich(jetzt, d, laut: true),
       const SizedBox(height: 10),
       Raster([
-        for (final q in regler[d['type']]!) Wertfeld(q.name, _vorherNachher(q.wert(jetzt), q.wert(d), l), q.einheit),
+        for (final q in reglerFuer(d)) Wertfeld(q.name, _vorherNachher(q.wert(jetzt), q.wert(d), l), q.einheit),
         if (np case (final num neu, final num alt)) Wertfeld(tr('Anzahl Ports'), _vorherNachher(alt, neu, (v) => knapp(v)), ''),
         if (x.leistung.luft > 0) Wertfeld(tr('Luftgeschwindigkeit'), fmt(x.leistung.luft, 0), 'm/s'),
         Wertfeld(tr('Kleinste Impedanz'), fmt(x.leistung.impedanz), 'Ω'),

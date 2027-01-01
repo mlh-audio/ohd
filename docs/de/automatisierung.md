@@ -183,4 +183,4 @@ Alle außer `mcp` gibt es auch als MCP-Werkzeug, dort mit `_` statt `-`.
 | `calculated`, `not_buildable`, `matching` | gerechnete, nicht baubare, passende Varianten |
 | `limited_by` | was den Maximalpegel begrenzt: `excursion` (Hub), `heat` (Wärme), `amplifier` (Endstufe) |
 
-Die Felder in einem Entwurf, zum Beispiel `br.vb` oder `env.umax`, gehören zum Dateiformat und bleiben gleich. `ohd types --type br --lang de` erklärt jedes.
+Die Felder in einem Entwurf, zum Beispiel `br.vb` oder `env.umax`, gehören zum Dateiformat und bleiben gleich. `ohd types --type br --lang de` erklärt jedes. Ein eckiger Port bekommt Breite und Höhe: `--set br.pb=40 --set br.ph=6`. `br.d` allein macht ihn wieder rund.

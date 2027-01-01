@@ -8,6 +8,9 @@
 - Second chart below the first, for example SPL and excursion, with a shared pointer
 - The “Drivers” page shows the curve and key figures of your design with the selected driver before you use it. Arrow keys browse the list. “Change size” and “Size for the driver” show a preview too
 - Faster typing: a click selects the whole number, Enter keeps it selected, and undo works inside number fields. “Jump to” finds a section in “All values” and “Filters”. History has its own tab
+- Rectangular ports with width and height for bass reflex and 4th-order bandpass, in the app, `ohd` and the MCP server (`br.pb`, `br.ph`). Calculated like a round port of the same area, as in Hornresp
+- Load a measured impedance (ZMA or text, with or without phase) next to a measured SPL curve
+- Guide lines in the charts for air velocity (17 m/s for PA, 10 m/s for hi-fi) and group delay (1/f, hearing threshold from 500 Hz)
 - Rename a design right in the list: click the name of the selected design
 - Find matching drivers: choose an enclosure type, a goal and your limits. The app fits the dimensions to every driver that is turned on and shows the best ones. Also in `ohd` and the MCP server: command `find-drivers`
 - Find a driver for a finished plan: “Keep dimensions” only swaps the driver, with limits for cutout and mounting depth. The amplifier limit is now power per driver, so 4-ohm and 8-ohm drivers compare fairly

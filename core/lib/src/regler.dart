@@ -62,6 +62,29 @@ List<Regler> _horn(String t, double mn, double mx, double l0, double l1, [String
 
 String _kammername(String t, int k) => k == familie[t]!.$1.$1 ? 'Kammer {0} (vor der Membran)' : k == familie[t]!.$1.$2 ? 'Kammer {0} (hinter der Membran)' : 'Kammer {0}';
 
+/// Port eckig oder rund machen. Die Flaeche bleibt (auf 0,1 cm genau), also auch die Abstimmung.
+void setzePortform(Json b, bool eckig) {
+  double r(double v) => (v * 10).round() / 10;
+  if (eckig) {
+    final s = m.pi * zahl(b, 'd') * zahl(b, 'd') / 4, h = m.max(1.5, r(m.sqrt(s / 5)));
+    b['ph'] = glatt(h);
+    b['pb'] = glatt(r(s / h).clamp(.5, 200));
+  } else {
+    b['d'] = glatt(r(portD(b)).clamp(1, 80));
+    b['pb'] = b['ph'] = 0;
+  }
+}
+
+/// Die Regler eines Entwurfs. Ein eckiger Port hat Breite und Hoehe statt des Durchmessers.
+List<Regler> reglerFuer(Json d) {
+  final t = d['type'] as String, l = regler[t]!;
+  if (!portEckig(d[t] as Map)) return l;
+  return [
+    for (final r in l)
+      if (r.id == '$t.d') ...[_p('Portbreite', '$t.pb', 5, 60, .5, 'cm'), _p('Porthöhe', '$t.ph', 1.5, 20, .1, 'cm')] else r,
+  ];
+}
+
 final regler = <String, List<Regler>>{
   'closed': [_p('Volumen', 'closed.vb', 10, 300, 1, 'L')],
   'br': [_p('Volumen', 'br.vb', 20, 400, 1, 'L'), _p('Port-Durchmesser', 'br.d', 5, 25, .5, 'cm'), _p('Portlänge', 'br.lp', 1, 60, .5, 'cm')],

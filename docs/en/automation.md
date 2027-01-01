@@ -175,4 +175,4 @@ All except `mcp` are also available as MCP tools, with `_` instead of `-`.
 | `calculated`, `not_buildable`, `matching` | variants calculated, not buildable, meeting the rules |
 | `limited_by` | what limits the maximum SPL: `excursion`, `heat` or `amplifier` |
 
-The fields inside a design, such as `br.vb` or `env.umax`, belong to the file format and never change. A few of them are short German words, for example `env.weg`. `ohd types --type br` explains each one.
+The fields inside a design, such as `br.vb` or `env.umax`, belong to the file format and never change. A few of them are short German words, for example `env.weg`. `ohd types --type br` explains each one. A rectangular port takes width and height: `--set br.pb=40 --set br.ph=6`. `br.d` alone makes it round again.

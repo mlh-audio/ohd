@@ -98,6 +98,17 @@ void main() {
       }
     });
 
+    test('Eckiger Port behaelt seine Breite', () async {
+      final h = Pflichtenheft(von: 45, bis: 100, volumen: 200, welligkeit: 8, luft: 20), b = pruefe(setze(basis('br'), {'br.np': 1, 'br.pb': 40, 'br.ph': 6}));
+      final e = (await optimiere(b, h, rechne: rechne, kerne: kerne))!;
+      expect(e.vorschlaege, isNotEmpty);
+      for (final v in e.vorschlaege) {
+        expect([v.entwurf['br']['np'], v.entwurf['br']['pb']], [1, 40]);
+        expect(v.entwurf['br']['ph'], isNot(6));
+        expect(verstoesse(v.entwurf, h), isEmpty);
+      }
+    });
+
     test('Treiber von 6,5 bis 21 Zoll aus der Datenbank', () async {
       final db = Treiberdb(jsonDecode(File('../app/assets/daten/treiberdatenbank.json').readAsStringSync()));
       for (final (name, liter, von) in [('Dayton Audio CFC180-4', 15.0, 50.0), ('B&C 12NDL88', 70.0, 55.0), ('18 Sound 18LW1400 4 Ohm', 200.0, 40.0), ('18 Sound 21iD', 300.0, 38.0)]) {

@@ -51,6 +51,37 @@ void main() {
     expect((k.spl[1] - (k.spl[0] + k.spl[2]) / 2).abs(), lessThan(1e-3));
   });
 
+  test('Eckiger Port rechnet wie ein runder mit gleicher Flaeche', () {
+    for (final t in ['br', 'bp']) {
+      final rund = pruefe(setze(neu('x', t, drv), {'$t.np': 1, '$t.d': 2 * m.sqrt(30 * 5 / m.pi)})), eckig = pruefe(setze(neu('x', t, drv), {'$t.np': 1, '$t.pb': 30, '$t.ph': 5}));
+      final a = kurven(rund, f), b = kurven(eckig, f);
+      expect(maxAb(a.spl, b.spl), lessThan(1e-9), reason: t);
+      expect(maxAb(a.v, b.v), lessThan(1e-9), reason: t);
+      expect(abstimmung(eckig), closeTo(abstimmung(rund)!, 1e-9));
+      expect(luftvolumen(eckig), closeTo(luftvolumen(rund), 1e-9));
+      expect(gleich(pruefe(jsonDecode(jsonEncode(eckig))), eckig), isTrue);
+      expect(zusaetze(eckig), containsAll(['$t.pb', '$t.ph']));
+      // Abstimmung stellen, groesser bauen, wieder rund
+      expect(abstimmung(setze(eckig, {'$t.fb': 40})), closeTo(40, 1e-6));
+      final doppelt = skaliere(eckig, 2)[t];
+      expect([doppelt['pb'], doppelt['ph']], [60, 10]);
+      final zurueck = pruefe(setze(eckig, {'$t.d': 15}));
+      expect(portEckig(zurueck[t]), isFalse);
+      expect(zurueck[t].keys, isNot(contains('pb')));
+      // Hornresp kennt nur die Flaeche
+      final h = schreibeHornresp(eckig);
+      expect(h.hinweise.join(), contains('Breite und Hoehe'));
+      expect(portflaeche(leseHornresp(h.text).entwurf[t]), closeTo(150, .01));
+      expect([for (final r in reglerFuer(eckig)) r.id], containsAll(['$t.pb', '$t.ph']));
+      expect([for (final r in reglerFuer(rund)) r.id], contains('$t.d'));
+    }
+    final d = neu('x', 'br', drv);
+    expect(() => pruefe(setze(d, {'br.pb': 30})), fehler('Breite und'));
+    expect(() => setze(d, {'br.pb': 30, 'br.ph': 5, 'br.fb': 200}), fehler('30 x 5 cm'));
+    final z = auslegen(pruefe(setze(d, {'br.np': 1, 'br.pb': 30, 'br.ph': 5})))['br'];
+    expect([z['np'], z['pb']], [1, 30]);
+  });
+
   test('Entwurf: verstaendliche Fehler', () {
     final d = neu('x', 'br', drv);
     expect(() => pruefe(setze(d, {'br.vb': -5})), fehler('br.vb'));

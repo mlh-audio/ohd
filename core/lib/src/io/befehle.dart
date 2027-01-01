@@ -366,7 +366,7 @@ Json _leistung(Leistung l) => {
       'max_spl_db': rund(l.pegel), 'max_spl_at_hz': rund(l.pegelF), 'limited_by': _grenzwoerter[l.bremse], 'plays_from_hz': rund(l.von), 'ripple_db': rund(l.welligkeit), //
       'air_ms': rund(l.luft), 'z_min_ohm': rund(l.impedanz), 'air_volume_l': rund(l.volumen),
     };
-Json _masse(Json d, Pflichtenheft g) => {for (final s in suchmasse(d, g, bau: true)) s.id: rund(s.wert(d), 3), if (d[d['type']]['np'] != null) '${d['type']}.np': d[d['type']]['np']};
+Json _masse(Json d, Pflichtenheft g) => {for (final s in suchmasse(d, g, bau: true)) s.id: rund(s.wert(d), 3), if (portEckig(d[d['type']])) '${d['type']}.pb': d[d['type']]['pb'], if (d[d['type']]['np'] != null) '${d['type']}.np': d[d['type']]['np']};
 Json _vorgaben(Pflichtenheft g) => {'to': g.bis, for (final e in _musswoerter.entries) e.value: g[e.key]};
 Future<List<Fund?>> _suche(List<Suchauftrag> l) => Isolate.run(() => rechneAuftraege(l));
 final _kerne = m.min(Platform.numberOfProcessors, 16);

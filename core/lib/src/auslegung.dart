@@ -36,12 +36,17 @@ Json auslegen(Json d0, [double f = 40]) {
     case 'br':
       if (T.qts > .7) throw Fehler(meldung('Der Treiber hat Qts {0}. Diese Faustformel gilt nur bis etwa 0,7.', [qts]));
       b['vb'] = vol(15 * m.pow(T.qts, 2.87) * vas, 1);
-      final fb = .42 * m.pow(T.qts, -.9) * T.fs, np = m.max(1, m.min(4, n.toInt() * 2));
+      final fb = .42 * m.pow(T.qts, -.9) * T.fs, np = portEckig(b) ? b['np'] as num : m.max(1, m.min(4, n.toInt() * 2));
       b['np'] = np;
       b['d'] = r(m.sqrt(S * .3 / np * 4 / m.pi), 1);
       b['lp'] = r(portlaenge(d, fb), 1);
       while (b['lp'] > 60 && b['d'] > 4) {
         b['d'] = r(b['d'] * .9, 1);
+        b['lp'] = r(portlaenge(d, fb), 1);
+      }
+      // Ein eckiger Port behaelt Anzahl und Breite, die gibt meist die Box vor
+      if (portEckig(b)) {
+        b['ph'] = r(m.pi * zahl(b, 'd') * zahl(b, 'd') / 4 / zahl(b, 'pb'), 1).clamp(1.5, 200);
         b['lp'] = r(portlaenge(d, fb), 1);
       }
       if (!(b['lp'] >= .5)) b['lp'] = .5;
@@ -72,7 +77,7 @@ Json auslegen(Json d0, [double f = 40]) {
   return pruefe(d);
 }
 
-final _laenge = RegExp(r'^(l\d|lrc|lp|pl|tal|d|ls|ll|le)$'), _flaeche = RegExp(r'^(a\d|ap|pa|atc|s\d|ss|sl|sm|sp)$'), _volumen = RegExp(r'^(v\d|vb|vr|vf|vrc|vtc|vc)$');
+final _laenge = RegExp(r'^(l\d|lrc|lp|pl|pb|ph|tal|d|ls|ll|le)$'), _flaeche = RegExp(r'^(a\d|ap|pa|atc|s\d|ss|sl|sm|sp)$'), _volumen = RegExp(r'^(v\d|vb|vr|vf|vrc|vtc|vc)$');
 
 /// Alle Laengen mal [k], Flaechen mal k², Volumen mal k³. Der Treiber bleibt.
 Json skaliere(Json d0, double k) {

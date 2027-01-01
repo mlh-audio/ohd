@@ -169,6 +169,108 @@ void main() {
     }
   });
 
+  testWidgets('Eckiger Port: umstellen, tippen, zurueck', (t) async {
+    final a = await starte(t, const Size(1280, 860));
+    a.wechsleTyp('br');
+    await t.pump();
+    for (final r in ['slider', 'all']) {
+      a.stelle(() => a.reiter = r);
+      await t.pump();
+      final fb = a.ergebnis.z.fb!;
+      expect(feld('Port-Durchmesser'), findsOneWidget);
+      await druecke(t, find.text('rund'));
+      await druecke(t, find.text('eckig (Schlitz)').last);
+      expect(feld('Port-Durchmesser'), findsNothing);
+      expect(portEckig(a.entwurf['br']), isTrue);
+      expect(a.ergebnis.z.fb, closeTo(fb, .3));
+      await tippe(t, 'Portbreite', '40');
+      await tippe(t, 'Porthöhe', '4');
+      expect([a.entwurf['br']['pb'], a.entwurf['br']['ph']], [40, 4]);
+      expect(portEckig((jsonDecode(alsDatei(a.entwurf)) as Map)['br']), isTrue);
+      await druecke(t, find.text('eckig (Schlitz)'));
+      await druecke(t, find.text('rund').last);
+      expect(a.entwurf['br']['d'], closeTo(14.3, .01));
+      expect((jsonDecode(alsDatei(a.entwurf)) as Map)['br'], isNot(contains('pb')));
+      a.entwurf['br']['d'] = 10;
+      a.stelle(() {});
+      await t.pump();
+    }
+  });
+
+  testWidgets('Impedanz messen: laden, speichern, in beiden Diagrammen, entfernen', (t) async {
+    final a = await starte(t, const Size(1080, 760));
+    await druecke(t, find.text('Messung laden'));
+    await druecke(t, find.descendant(of: find.byType(MessungDialog), matching: find.text('Impedanz')));
+    await t.enterText(find.descendant(of: find.byType(MessungDialog), matching: find.byType(TextField)), '20 8 30\n50 40 0\n200 7 -20');
+    await druecke(t, find.text('Laden'));
+    expect(a.ansicht, 'z');
+    List<Linie> gemessen(int i) => t.widgetList<Kurvenbild>(find.byType(Kurvenbild)).elementAt(i).linien.where((l) => l.gestrichelt).toList();
+    expect(gemessen(0).single.p.y, [8, 40, 7]);
+    a.stelle(() => a.ansicht = 'zp');
+    await t.pump();
+    expect(gemessen(0).single.p.y, [30, 0, -20]);
+    final wieder = oeffne(alsDatei(a.entwurf)).entwurf;
+    expect(wieder['measz'], a.entwurf['measz']);
+    // Nur im zweiten Diagramm, auch neben Ansichten mit eigener Legende
+    for (final v in ['spl', 'out', 'hall', 'gd', 'v']) {
+      a.stelle(() {
+        a.ansicht = v;
+        a.zweite = 'z';
+      });
+      await t.pump();
+      expect(find.text('Messung (gemessen)'), findsOneWidget, reason: v);
+      expect(t.takeException(), isNull, reason: v);
+    }
+    await druecke(t, find.text('Messung'));
+    await druecke(t, find.text('Impedanzmessung entfernen'));
+    expect(a.entwurf['measz'], isNull);
+    await t.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('Beide Messungen, zwei Diagramme und der eckige Port lassen Platz fuer die Kurven', (t) async {
+    final a = await starte(t, const Size(1080, 760));
+    a.wechsleTyp('br');
+    a.versuche('x', (d) {
+      setzePortform(d['br'], true);
+      d['meas'] = <String, dynamic>{'name': 'Messung im Freien, 1 m', 'pts': [[20, 80], [50, 90], [200, 95]], 'off': 0};
+      d['measz'] = <String, dynamic>{'name': 'Messung mit DATS', 'pts': [[20, 8], [50, 40], [200, 7]]};
+    });
+    a.stelle(() => a.zweite = 'z');
+    await t.pump();
+    final bilder = find.byType(Kurvenbild);
+    for (var i = 0; i < 2; i++) expect(t.getSize(bilder.at(i)).height, greaterThan(90));
+    expect(t.getRect(find.text('Luftvolumen')).bottom, lessThan(730));
+    // Mit sechs Treibern im Vergleich bleibt genauso viel Platz
+    a.zumVergleich(db.where((x) => x.hersteller == 'Lavoce' && x.zoll == 12).take(6).toList());
+    await t.pump();
+    for (var i = 0; i < 2; i++) expect(t.getSize(bilder.at(i)).height, greaterThan(90));
+    expect(t.getRect(find.text('Luftvolumen')).bottom, lessThan(730));
+    // Auch eng und umgekehrt
+    for (final g in const [Size(840, 600), Size(1080, 760), Size(1700, 1000)]) {
+      t.view.physicalSize = g;
+      for (final (v, w) in [('spl', 'z'), ('z', 'spl'), ('gd', 'v'), ('out', 'spl')]) {
+        a.stelle(() {
+          a.ansicht = v;
+          a.zweite = w;
+        });
+        await t.pump();
+        expect(t.takeException(), isNull, reason: '$g $v $w');
+      }
+    }
+    await t.pump(const Duration(seconds: 5));
+  });
+
+  test('Richtwerte: Luft im Port und Gruppenlaufzeit', () {
+    final [pa, hifi] = grenzlinien('v');
+    final [regel, schwelle] = grenzlinien('gd');
+    expect([pa.$3(40), hifi.$3(40)], [17, 10]);
+    expect(regel.$3(50), 20);
+    expect(regel.$3(800), isNull);
+    expect(schwelle.$3(100), isNull);
+    expect(schwelle.$3(1000), closeTo(2.1, .01));
+    expect(grenzlinien('spl'), isEmpty);
+  });
+
   testWidgets('Kennzahlen nennen den Wert vorher, festgehalten geht vor', (t) async {
     final a = await starte(t);
     expect(find.textContaining('vorher'), findsNothing);
