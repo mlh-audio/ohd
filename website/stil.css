@@ -63,6 +63,21 @@ section { padding-top: clamp(4.5rem, 10vw, 9rem); }
 .terminal em { color: var(--link); font-style: normal; font-weight: 600; }
 .terminal span { display: inline; }
 
+/* Lebender Hintergrund (hintergrund.js): steht fest hinter der ganzen Seite, die Abschnitte haben dann keine eigene Farbe */
+.hintergrund { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+.lebt body { background: var(--tief); }
+.lebt .buehne, .lebt .tief { background: none; }
+.lebt .buehne::before { display: none; }
+.lebt .text p, .lebt .spalten p { color: #c6c6cc; }
+.lebt .held, .lebt .text, .lebt .spalten, .lebt .formen, .lebt footer { text-shadow: 0 0 10px var(--tief), 0 0 3px var(--tief); }
+.lebt .knopf { text-shadow: none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main section > *, .gross > .karussell, .gross > .quer { animation: auftauchen linear both; animation-timeline: view(); animation-range: cover 0px cover 260px; }
+  }
+}
+@keyframes auftauchen { from { opacity: 0; transform: translateY(48px); } }
+
 /* Vorfuehrungen: beleben.js spielt sie ab, der Knopf haelt sie an */
 .vorfuehrung { min-width: 0; }
 .vorfuehrung > .klein { margin: 1rem 0 0; }

@@ -141,6 +141,7 @@ for s, T in SPRACHEN.items():
 <meta name="theme-color" content="#131315">
 <link rel="icon" href="{w}logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{w}stil.css">
+<script src="{w}hintergrund.js" defer></script>
 <script src="{w}beleben.js" defer></script>
 <script type="application/ld+json">{json.dumps(app, ensure_ascii=False)}</script>
 </head>
@@ -173,7 +174,7 @@ for s, T in SPRACHEN.items():
 
 for ordner in ('bilder', 'schrift'):
     shutil.copytree(HIER / ordner, ziel / ordner, dirs_exist_ok=True)
-for datei in (HIER / 'stil.css', HIER / 'kurven.svg', HIER / 'beleben.js', WURZEL / 'docs/images/logo.svg'):
+for datei in (HIER / 'stil.css', HIER / 'kurven.svg', HIER / 'beleben.js', HIER / 'hintergrund.js', WURZEL / 'docs/images/logo.svg'):
     shutil.copy(datei, ziel)
 shutil.copy(WURZEL / 'docs/images/social-preview.png', ziel / 'vorschau.png')
 shutil.copy(WURZEL / 'app/assets/schrift/Inter-LIZENZ.txt', ziel / 'schrift')
