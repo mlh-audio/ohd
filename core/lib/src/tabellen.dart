@@ -27,7 +27,7 @@ const typen = <String, Typ>{
     'vb': Feld('Volumen', 'L', 1, 3000, 130),
     'fill': Feld('Daemmung 0 keine, 1 Waende, 2 locker, 3 dicht (Wirkung geschaetzt)', '', 0, 3, 0),
     'np': Feld('Anzahl Ports', '', 1, 12, 2),
-    'd': Feld('Port-Durchmesser', 'cm', 1, 80, 12),
+    'd': Feld('Port-Durchmesser, gilt nur ohne pb und ph', 'cm', 1, 80, 12),
     'lp': Feld('Portlaenge', 'cm', 0.5, 300, 14),
     'ek': Feld('Endkorrektur innen in Portradien: 0,85 buendig in der Wand, 0,61 frei ins Gehaeuse ragend', '', 0, 2, 0.85),
     'ql': Feld('Guete der Undichtigkeit, 0 = dicht. Hornresp nimmt 7', '', 0, 100, 0),
@@ -38,7 +38,7 @@ const typen = <String, Typ>{
     'fill': Feld('Daemmung 0 keine, 1 Waende, 2 locker, 3 dicht (Wirkung geschaetzt)', '', 0, 3, 0),
     'fr': Feld('Daemmstoff in der ganzen Kammer: laengenspezifischer Stroemungswiderstand, 0 = nach Feld fill', 'Pa s/m²', 0, 200000, 0),
     'np': Feld('Anzahl Ports', '', 1, 12, 2),
-    'd': Feld('Port-Durchmesser', 'cm', 1, 80, 14),
+    'd': Feld('Port-Durchmesser, gilt nur ohne pb und ph', 'cm', 1, 80, 14),
     'lp': Feld('Portlaenge', 'cm', 0.5, 300, 12),
     'ek': Feld('Endkorrektur innen in Portradien: 0,85 buendig in der Wand, 0,61 frei ins Gehaeuse ragend', '', 0, 2, 0.85),
     'ql': Feld('Guete der Undichtigkeit, 0 = dicht. Hornresp nimmt 7', '', 0, 100, 0),
@@ -281,7 +281,13 @@ const envZusatz = <String, Feld>{
 };
 const _tal = Feld('Daemmstoff fr nur so dick an der Rueckwand, 0 = ganz gefuellt', 'cm', 0, 300, 0);
 const _zu = Feld('Muendung geschlossen: 0 = nein, 1 = ja', '', 0, 1, 0);
+const _eckig = {
+  'pb': Feld('Eckiger Port: Breite innen je Port, 0 = rund mit Durchmesser d', 'cm', 0, 200, 0),
+  'ph': Feld('Eckiger Port: Hoehe innen je Port, 0 = rund mit Durchmesser d', 'cm', 0, 200, 0),
+};
 const typZusatz = <String, Map<String, Feld>>{
+  'br': _eckig,
+  'bp': _eckig,
   'closed': {'lrc': Feld('Tiefe der Box, 0 = reines Volumen', 'cm', 0, 300, 0), 'tal': _tal},
   'pm': {'mz': Feld('Zusatzmasse der Passivmembran je Stueck', 'g', 0, 10000, 0)},
   'horn': {

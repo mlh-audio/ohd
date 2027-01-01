@@ -274,7 +274,7 @@ class _TreibersucheDialogState extends State<TreibersucheDialog> {
         if (s.jetzt != null) ...[
           wert(tr('Ausschnitt'), _mm(s.treiber[t.treiber].ausschnitt), 'mm'),
           wert(tr('Einbautiefe'), _mm(s.treiber[t.treiber].tiefe), 'mm'),
-        ] else for (final q in regler[typ]!) wert(q.name, knapp(double.parse(q.wert(d).toStringAsFixed(1))), q.einheit),
+        ] else for (final q in reglerFuer(d)) wert(q.name, knapp(double.parse(q.wert(d).toStringAsFixed(1))), q.einheit),
         if (s.jetzt == null) if (d[typ]['np'] case final num np) wert(tr('Anzahl Ports'), knapp(np), ''),
         if (L.luft > 0) wert(tr('Luftgeschwindigkeit'), fmt(L.luft, 0), 'm/s'),
         wert(tr('Kleinste Impedanz'), fmt(L.impedanz), 'Ω'),

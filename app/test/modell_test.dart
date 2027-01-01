@@ -79,5 +79,10 @@ void main() {
     expect(deutscheMeldung('Muendung groesser, ausserhalb, Quelle, neue Hoerner, Frequenz, aktuell, Daemmstoff fuellt'), 'Mündung größer, außerhalb, Quelle, neue Hörner, Frequenz, aktuell, Dämmstoff füllt');
     expect(leseKurve('* x\n20  78,5\n25  83,1\n31,5  88,0'), [[20, 78.5], [25, 83.1], [31.5, 88]]);
     expect(() => leseKurve('abc'), throwsA(isA<Fehler>()));
+    // Impedanz: ZMA mit Phase, REW mit Kopfzeilen, ohne Phase
+    expect(leseKurve('* x\n20 8.5 35\n25 14.2 41\n31.5 38 -12', impedanz: true), [[20, 8.5, 35], [25, 14.2, 41], [31.5, 38, -12]]);
+    expect(leseKurve('Freq(Hz), Z(Ohms), Phase(degrees)\n20.0, 8.5, 35\n25.0, 14.2, 41\n31.5, 38, -12', impedanz: true).last, [31.5, 38, -12]);
+    expect(leseKurve('20;8,5\n25;14,2;3\n31,5;38', impedanz: true), [[20, 8.5], [25, 14.2], [31.5, 38]]);
+    expect(() => leseKurve('20 -3\n25 4\n31 5', impedanz: true), throwsA(isA<Fehler>()));
   });
 }
