@@ -16,20 +16,21 @@ Bass horns, tapped horns, Paraflex and subwoofers. A free Hornresp alternative f
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-5A93E0)](LICENSE)
 ![Windows and Mac](https://img.shields.io/badge/for-Windows%20%7C%20Mac-5A93E0)
 
-[Download](#download) · [Manual](docs/en/manual.md) · [Command line and AI](docs/en/automation.md) · [Contributing](CONTRIBUTING.md)
+[Download](#download) · [Search](#find-the-right-box) · [Ask an AI](#ask-an-ai) · [Manual](docs/en/manual.md) · [Command line and AI](docs/en/automation.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
 ![Design page with a bass horn and its SPL curve](docs/images/en/design.png)
 
+- **Finds the box for you:** enter what it has to do, get several buildable proposals
 - **20 enclosure types:** sealed, bass reflex, passive radiator, bandpass, transmission line, bass horn, tapped horn, compound horn, Paraflex and more
 - **1975 drivers** from 33 manufacturers such as 18 Sound, B&C, Celestion, Dayton Audio, FaitalPRO, RCF, SB Acoustics and Scan-Speak, ready to use
-- **Checked against Hornresp:** 109 stored comparisons run with every test
+- **Checked against Hornresp:** 137 stored comparisons, [same curves except for small differences](#how-accurate-is-it)
 - **A million variants in seconds** on the command line
-- **Works with AI:** a built-in MCP server lets Claude and other assistants calculate boxes for you
+- **Works with AI:** a built-in MCP server lets Claude and other assistants search, optimize and compare boxes for you, [see it in action](#ask-an-ai)
 - Free, open source, runs offline, in English and German
 
-> **Preview, version 0.1.** All results are calculated (1D), not measured. Measure the finished box before you run it at full power.
+> **Preview, version 0.1.** Something is missing or wrong? The “Feedback” button in the app or an [issue](https://github.com/mlh-audio/open-horn-designer/issues) reaches us.
 
 ## Download
 
@@ -44,17 +45,95 @@ The app is not registered with Microsoft or Apple yet, so both systems show a wa
 
 Then: choose an enclosure type, pick a driver, move the sliders. The curve follows right away.
 
-## What it does
+## Find the right box
+
+![Screen recording: requirements for a tapped horn are entered, the search finds four proposals, one is applied](docs/images/en/search.gif)
+
+Most simulators calculate the box you enter. This one also finds it. Say what the box has to do: frequency range, volume, level, ripple, air velocity, impedance. The search returns several proposals that **meet every limit and can be built**, from the loudest to the smallest.
+
+In the recording, a tapped horn for a B&C 15DS100ND shrinks from 326 to 125 litres. Ripple between 40 and 100 Hz drops from 6.9 to 1.2 dB, and the maximum level is only 0.8 dB lower.
+
+| Where you start | What you use | What you get |
+|---|---|---|
+| **You have a driver** | Optimize | dimensions for it, up to five different proposals |
+| **You have a goal** | Find matching drivers | the box fitted to each of the 1975 drivers individually, the ten best of them |
+| **You have a plan** | Keep dimensions | the best drivers for a finished box, limited by cutout and mounting depth if you like |
+
+What sets the search apart:
+
+- **It knows the enclosure types.** Each has its own rules: the driver fits into its chamber, ports are not too long, horns open up clearly. Dimensions are rounded to sizes you can build.
+- **It tells you what holds the box back:** excursion, heat or amplifier, and at which frequency.
+- **It shows what a relaxed limit would gain,** for example 1.5 dB for 225 instead of 150 litres.
+- **If it cannot be done, it says so** and names the change that makes it work.
+- **Drivers compete fairly.** Amplifier power counts per driver, so a 4-ohm driver does not win just because of its impedance.
+
+![Ten drivers for a finished tapped horn, compared with the current one](docs/images/en/keep-dimensions.png)
+
+*Keep dimensions: ten drivers in a finished tapped horn, with the current one underneath.*
+
+The building rules are rules of thumb, and the search does not check how a horn folds. More in the [manual](docs/en/manual.md#optimize).
+
+## Ask an AI
+
+The command line tool `ohd` is also an [MCP](https://modelcontextprotocol.io) server with 24 tools. Claude and other AI assistants use the same search as the app. You describe what you need in your own words, the assistant picks the tools, and the numbers come from the engine.
+
+![Chat: three questions about a PA subwoofer, the tools used and the answers with tables](docs/images/en/ask-ai.gif)
+
+This is a real run. Only the answers and waiting times are shortened. In it, the assistant
+
+1. designs the loudest box with each of 1154 PA drivers, once as a tapped horn and once as bass reflex,
+2. recognizes that 125 dB from 35 Hz does not fit into 120 litres, and names two ways out,
+3. finds dimensions for the driver you own, looks for replacements with the same cutout and saves the box as a Hornresp file.
+
+<details>
+<summary><b>Every call in this conversation</b></summary>
+
+```text
+find_drivers     {"type": "th", "use": "pa", "goal": "loud", "from": 40, "to": 100, "volume_max": 150, "amplifier_w": 1000}
+find_drivers     {"type": "br", "use": "pa", "goal": "loud", "from": 40, "to": 100, "volume_max": 150, "amplifier_w": 1000}
+
+new_design       {"type": "th", "driver": "B&C 15DS100ND", "name": "tapped horn", "set": {"env.umax": 67.1}}
+optimize         {"design": "tapped horn", "from": 35, "to": 100, "volume_max": 120, "spl_min": 125}
+
+optimize         {"design": "tapped horn", "from": 40, "to": 100, "volume_max": 150}
+new_design       {"type": "th", "driver": "B&C 15DS100ND", "name": "tapped horn 125 L", "set": {"env.umax": 67.1, "th.a0": 100, "th.segs": [
+                   {"s": 260, "l": 17.2, "form": "con"}, {"s": 690, "l": 206, "form": "con"}, {"s": 860, "l": 36, "form": "con"}]}}
+find_drivers     {"design": "tapped horn 125 L", "keep_dimensions": true, "inch": 15, "from": 40, "to": 100, "amplifier_w": 1000,
+                  "driver_rules": ["cutout_mm>=350", "cutout_mm<=356", "depth_mm<=190"]}
+edit_design      {"design": "tapped horn 125 L", "driver": "18 Sound 15NLW9401 4 Ohm", "name": "with 15NLW9401", "set": {"env.umax": 52.9}}
+compare          {"designs": ["tapped horn 125 L", "with 15NLW9401"], "from": 20, "to": 150, "image": true}
+export_hornresp  {"design": "tapped horn 125 L"}
+```
+
+`compare` also returns the curves as an image, which the assistant can show you:
+
+![SPL, maximum SPL, impedance and excursion of the same tapped horn with two drivers](docs/images/ask-ai-curves.png)
+
+Maximum SPL in the answers is the level the box reaches everywhere from 40 to 100 Hz, at 1 m, simulated. `env.umax` is the amplifier voltage for 1000 W at the DC resistance of the driver.
+
+</details>
+
+The server runs on your computer and opens no network port. In Claude Code, one line sets it up:
+
+```sh
+claude mcp add ohd -- /path/to/ohd mcp
+```
+
+More to ask:
+
+> Which 12-inch driver goes lowest in an 80 litre bass reflex box and still reaches 115 dB?
+
+> Read this Hornresp file and make the box 20 percent smaller. What do I lose?
+
+> I have the plan of a finished box. Which drivers could I use instead of the original?
+
+Setup for Claude Desktop and all tools: [Command line and AI](docs/en/automation.md).
+
+## What else it does
 
 ### Design
 
 Set the dimensions and see SPL, maximum SPL, impedance, excursion, air velocity, group delay and more. Add filters, a passive crossover, damping material, or several drivers and boxes. Notes tell you when something gets critical, for example when the air in the port gets too fast.
-
-### Optimize
-
-![Optimize dialog with five proposals next to the current design](docs/images/en/optimize.png)
-
-Enter what the box has to do: operating range, volume, level, ripple, air velocity. The app finds several proposals that meet all of it, from the loudest to the smallest. If it is not possible, it tells you which requirement you would have to relax.
 
 ### Compare
 
@@ -92,61 +171,13 @@ The four Paraflex layouts PH1 to PH4 are built in as in Hornresp, with every seg
 
 The name and the designs come from Matthew Morgan J. and the [High Order Quarterwave Society](https://github.com/High-Order-Quarterwave-Society). Their building plans are not part of this project.
 
-## Looking for Hornresp on a Mac?
+## Coming from Hornresp?
 
 Hornresp is Windows software, there is no Mac version. Open Horn Designer is an independent alternative that runs directly on macOS, without Windows. It opens your Hornresp export files and writes them too.
 
-## A million variants in seconds
-
-The app uses the same engine as the command line tool `ohd`. This search tries a million bass reflex boxes for one 18-inch driver and keeps those with little ripple and quiet ports:
-
-![Terminal with the search and its result after 17 seconds](docs/images/terminal.png)
-
-Time for 1,000,000 random variants with 170 frequencies each, measured on a cloud computer with 4 cores (Intel Xeon, 2.3 GHz):
-
-| Enclosure | Time |
-|---|---|
-| Sealed | about 15 s |
-| Bass reflex | about 25 s |
-| Bass horn | about 25 s |
-
-The time depends on your computer and on the number of dimensions you vary.
-
-## Automate it
-
-### Command line
-
-```sh
-# Find 18-inch drivers with high power handling and long excursion
-ohd search-drivers --inch 18 --rules "aes_w>=1200" "xmax_mm>=12"
-
-# Create a 180 litre bass reflex box tuned to 35 Hz and calculate it
-ohd new-design br "B&C 18DS115" sub18 --set br.vb=180 --set br.fb=35
-ohd simulate sub18 --image
-
-# Try every 18-inch driver in 7 volumes and 18 tunings, loudest first
-ohd variants sub18 --inch 18 --grid br.vb=100:250:25 --grid br.fb=28:45:1 --rules "ripple_db<=4" --sort=-max_spl_db
-```
-
-Add `--json` for output that scripts can read. Help and messages are also available in German. More in the [guide](docs/en/automation.md).
-
-### Claude and other AI assistants
-
-`ohd` is also an [MCP](https://modelcontextprotocol.io) server with 24 tools. It runs on your computer and opens no network port. In Claude Code, one line sets it up:
-
-```sh
-claude mcp add ohd -- /path/to/ohd mcp
-```
-
-Then just ask:
-
-> Which 12-inch driver goes lowest in an 80 litre bass reflex box and still reaches 115 dB?
-
-Setup for Claude Desktop and all commands: [Command line and AI](docs/en/automation.md).
-
 ## How accurate is it?
 
-The engine was validated against [Hornresp](http://www.hornresp.net/), the well-known horn simulator by David McBean. **This compares one simulation with another, not with measurements.** More comparisons will follow.
+The engine was validated against [Hornresp](http://www.hornresp.net/), the well-known horn simulator by David McBean. **137 stored comparisons run with every test, and the results are the same except for small differences:**
 
 | Compared with Hornresp | Largest difference |
 |---|---|
@@ -160,10 +191,49 @@ The four Paraflex layouts have 28 cases of their own: PH1 to PH4 agree within 0.
 
 What you should know:
 
+- **All results are simulated, not measured.** Like Hornresp, the engine calculates in 1D, and none of the boxes has been measured yet. Measure the finished box before you run it at full power.
 - For three rare bandpass types the comparison is limited: two were checked by impedance only, one not at all, because the Hornresp output itself was not plausible there.
 - Traktrix and OS waveguide shapes, multiple ports and the simplified Paraflex have not been compared with Hornresp.
 - Damping in chambers, directivity, air distortion, power compression and room influence are estimates.
 - 1D works well for bass as long as the ducts are narrow compared with the wavelength. Folds and detailed radiation need a 3D calculation.
+
+## Command line
+
+```sh
+# Find 18-inch drivers with high power handling and long excursion
+ohd search-drivers --inch 18 --rules "aes_w>=1200" "xmax_mm>=12"
+
+# Create a 180 litre bass reflex box tuned to 35 Hz and calculate it
+ohd new-design br "B&C 18DS115" sub18 --set br.vb=180 --set br.fb=35
+ohd simulate sub18 --image
+
+# The best box for a driver: 35 to 100 Hz in at most 200 litres
+ohd optimize sub18 --from 35 --to 100 --volume-max 200
+
+# The best 12-inch driver for an 80 litre box that reaches 115 dB
+ohd find-drivers --type br --inch 12 --goal low --from 45 --to 120 --volume-max 80 --spl-min 115
+
+# Try every 18-inch driver in 7 volumes and 18 tunings, loudest first
+ohd variants sub18 --inch 18 --grid br.vb=100:250:25 --grid br.fb=28:45:1 --rules "ripple_db<=4" --sort=-max_spl_db
+```
+
+Add `--json` for output that scripts can read. Help and messages are also available in German. More in the [guide](docs/en/automation.md).
+
+### A million variants in seconds
+
+If you would rather search by your own rules, `variants` tries everything. Here a million bass reflex boxes for one 18-inch driver, keeping those with little ripple and quiet ports:
+
+![Terminal with the search and its result after 17 seconds](docs/images/terminal.gif)
+
+Time for 1,000,000 random variants with 170 frequencies each, measured on a cloud computer with 4 cores (Intel Xeon, 2.3 GHz):
+
+| Enclosure | Time |
+|---|---|
+| Sealed | about 15 s |
+| Bass reflex | about 25 s |
+| Bass horn | about 25 s |
+
+The time depends on your computer and on the number of dimensions you vary.
 
 ## Contributing
 

@@ -7,7 +7,9 @@ Source of https://mlh-audio.github.io/open-horn-designer/, in English and German
 
 - `texte.py`: all texts. Change both languages together.
 - `stil.css`: the look, colors as in the app.
-- `bilder/`: screenshots of the app, `-klein` is the crop for phones. `kurven.svg`: calculated curves behind the headline.
+- `beleben.js`: plays the three demos (search, terminal, chat). Without JavaScript or with reduced motion they are simply there, finished.
+- `bilder/`: screenshots of the app, `-klein` is the crop for phones. `kurven.svg`: calculated curves behind the headline. `suche*.mp4`: screen recording of the search, `suche*.webp` its still.
 - The number of drivers comes from the README files, the enclosure icons and names from the app.
+- The chat shows a real run over the MCP server, all calls are in the main README under “Ask an AI”. If the engine or the drivers change, run them again and update `texte.py`, the README files and the GIFs in `docs/images`.
 
 `.github/workflows/webseite.yml` publishes the site after every change on `main`. When a release is published, the site switches to the download on its own.
