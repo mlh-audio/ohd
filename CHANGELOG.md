@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Six drivers from HOQS: F185C, N185C, N216C, N123, N124 and N62C. The database now has 1975 ready-to-use drivers from 33 manufacturers
+
 ## 0.1.0
 
 First preview.

@@ -23,7 +23,7 @@ Bass horns, tapped horns, Paraflex and subwoofers. A free Hornresp alternative f
 ![Design page with a bass horn and its SPL curve](docs/images/en/design.png)
 
 - **20 enclosure types:** sealed, bass reflex, passive radiator, bandpass, transmission line, bass horn, tapped horn, compound horn, Paraflex and more
-- **1969 drivers** from 32 manufacturers such as 18 Sound, B&C, Celestion, Dayton Audio, FaitalPRO, RCF, SB Acoustics and Scan-Speak, ready to use
+- **1975 drivers** from 33 manufacturers such as 18 Sound, B&C, Celestion, Dayton Audio, FaitalPRO, RCF, SB Acoustics and Scan-Speak, ready to use
 - **Checked against Hornresp:** 109 stored comparisons run with every test
 - **A million variants in seconds** on the command line
 - **Works with AI:** a built-in MCP server lets Claude and other assistants calculate boxes for you
@@ -76,11 +76,11 @@ Overlay your designs, or load a measurement from REW on top of the calculation.
 | Beyma | 99 | Peerless | 50 | Mivoc | 13 |
 | Lavoce | 95 | SEAS | 46 | Omnes Audio | 8 |
 | SB Acoustics | 86 | Oberton | 44 | Gradient | 7 |
-| Celestion | 82 | SB Audience | 44 | Accuton | 3 |
-| Wavecor | 82 | Tang Band | 36 | Mark Audio | 2 |
-| Sica | 81 | Fostex | 29 |  |  |
+| Celestion | 82 | SB Audience | 44 | HOQS | 6 |
+| Wavecor | 82 | Tang Band | 36 | Accuton | 3 |
+| Sica | 81 | Fostex | 29 | Mark Audio | 2 |
 
-Each driver has its datasheet values and their source, and what the manufacturer offers it for: hi-fi (687), PA (1282), car audio (161) or instruments (87). Some drivers belong to more than one. Turn off what you do not need, and the automatic search skips it. **The database keeps growing.** You can add your own drivers in the app or [contribute them for everyone](docs/en/drivers.md).
+Each driver has its datasheet values and their source, and what the manufacturer offers it for: hi-fi (687), PA (1288), car audio (161) or instruments (87). Some drivers belong to more than one. Turn off what you do not need, and the automatic search skips it. **The database keeps growing.** You can add your own drivers in the app or [contribute them for everyone](docs/en/drivers.md).
 
 ### Exchange files
 
