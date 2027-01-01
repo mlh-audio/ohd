@@ -69,7 +69,7 @@ Mac und Windows warnen vor Programmen, deren Entwickler sie nicht kennen. Die An
 
 </details>
 
-Die Befehlszeile und alle Versionen liegen unter [Releases](https://github.com/mlh-audio/open-horn-designer/releases). Du kannst die App auch [selbst bauen](app/README.md).
+Die Befehlszeile und alle Versionen liegen unter [Releases](https://github.com/mlh-audio/open-horn-designer/releases). Die App meldet sich, wenn es eine neue Version gibt. Du kannst sie auch [selbst bauen](app/README.md).
 
 Die App ist noch nicht bei Microsoft oder Apple angemeldet. Darum warnen beide Systeme beim ersten Start. Die [Anleitung](docs/de/anleitung.md#installieren) zeigt, was du anklickst.
 
@@ -227,7 +227,7 @@ Klick einen Treiber an, und die Kurve zeigt ihn in deiner Box, noch bevor du ihn
 | Wavecor | 82 | Tang Band | 36 | Accuton | 3 |
 | Sica | 81 | Fostex | 29 | Mark Audio | 2 |
 
-Bei jedem Treiber stehen die Datenblattwerte und ihre Quelle, dazu, wofür der Hersteller ihn anbietet: HiFi (687), PA (1288), Car-HiFi (161) oder Instrumente (87). Manche Treiber gehören zu mehreren Bereichen. Was du nicht brauchst, schaltest du ab, dann übergeht es die automatische Suche. **Die Datenbank wächst weiter.** Eigene Treiber kannst du in der App anlegen oder [für alle ergänzen](docs/de/treiber.md).
+Bei jedem Treiber stehen die Datenblattwerte und die Einbaumaße, soweit der Hersteller sie nennt, mit Quelle. Dazu steht, wofür der Hersteller ihn anbietet: HiFi (687), PA (1288), Car-HiFi (161) oder Instrumente (87). Manche Treiber gehören zu mehreren Bereichen. Was du nicht brauchst, schaltest du ab, dann übergeht es die automatische Suche. **Die Datenbank wächst weiter.** Eigene Treiber kannst du in der App anlegen oder [für alle ergänzen](docs/de/treiber.md).
 
 ### Dateien austauschen
 

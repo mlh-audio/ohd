@@ -69,7 +69,7 @@ Mac and Windows warn about programs whose developer they do not know. Registerin
 
 </details>
 
-The command line tool and all versions are on the [Releases](https://github.com/mlh-audio/open-horn-designer/releases) page. You can also [build the app yourself](app/README.md).
+The command line tool and all versions are on the [Releases](https://github.com/mlh-audio/open-horn-designer/releases) page. The app tells you when a new version is available. You can also [build the app yourself](app/README.md).
 
 The app is not registered with Microsoft or Apple yet, so both systems show a warning at the first start. The [manual](docs/en/manual.md#installing) shows what to click.
 
@@ -227,7 +227,7 @@ Select a driver and the curve shows it in your box before you use it.
 | Wavecor | 82 | Tang Band | 36 | Accuton | 3 |
 | Sica | 81 | Fostex | 29 | Mark Audio | 2 |
 
-Each driver has its datasheet values and their source, and what the manufacturer offers it for: hi-fi (687), PA (1288), car audio (161) or instruments (87). Some drivers belong to more than one. Turn off what you do not need, and the automatic search skips it. **The database keeps growing.** You can add your own drivers in the app or [contribute them for everyone](docs/en/drivers.md).
+Each driver has its datasheet values and mounting dimensions, as far as the manufacturer states them, with their source, and what the manufacturer offers it for: hi-fi (687), PA (1288), car audio (161) or instruments (87). Some drivers belong to more than one. Turn off what you do not need, and the automatic search skips it. **The database keeps growing.** You can add your own drivers in the app or [contribute them for everyone](docs/en/drivers.md).
 
 ### Exchange files
 
