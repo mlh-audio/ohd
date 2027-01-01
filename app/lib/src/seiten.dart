@@ -1261,6 +1261,32 @@ class _Probe extends StatelessWidget {
   }
 }
 
+/// Einbaumasse fuer das Datenblatt: Name, Wert, Einheit. Nur was der Hersteller nennt.
+List<(String, String, String)> einbauzeilen(TreiberEintrag t) {
+  final m = t.einbau;
+  String z(String k) => knapp(m[k] as num, 2);
+  bool da(String k) => m[k] is num;
+  final loch = [if (da('loecher')) '${z('loecher')} ×', if (m['schrauben'] case final s?) '$s' else if (da('lochgroesse_mm')) da('langloch_mm') ? '${z('lochgroesse_mm')} × ${z('langloch_mm')}' : 'Ø ${z('lochgroesse_mm')}'];
+  return [
+    if (da('korb_mm')) (tr('Außenmaß'), z('korb_mm'), 'mm'),
+    if (da('breite_mm')) (da('hoehe_mm') ? tr('Breite × Höhe') : tr('Breite über flache Seiten'), da('hoehe_mm') ? '${z('breite_mm')} × ${z('hoehe_mm')}' : z('breite_mm'), 'mm'),
+    if (da('lochkreis_mm')) (tr('Lochkreis'), z('lochkreis_mm'), 'mm'),
+    if (m['lochbild_mm'] case final String s) (tr('Lochabstand'), s.replaceAll(' x ', ' × ').replaceAll('.', aktiveSprache.value.dezimal), 'mm'),
+    if (loch.isNotEmpty) (tr('Schraublöcher'), loch.length == 1 && da('loecher') ? z('loecher') : loch.join(' '), m['schrauben'] == null && da('lochgroesse_mm') ? 'mm' : ''),
+    if (da('senkung_mm')) (tr('Senkung'), 'Ø ${z('senkung_mm')}', 'mm'),
+    if (da('ausschnitt_mm')) (tr('Ausschnitt'), z('ausschnitt_mm'), 'mm'),
+    if (da('ausschnitt_hinten_mm')) (tr('Ausschnitt von hinten'), z('ausschnitt_hinten_mm'), 'mm'),
+    if (da('korb_hinten_mm')) (tr('Korb hinter dem Flansch'), z('korb_hinten_mm'), 'mm'),
+    if (da('einbautiefe_mm')) (tr('Tiefe hinter dem Flansch'), z('einbautiefe_mm'), 'mm'),
+    if (da('tiefe_mm')) (tr('Gesamttiefe'), z('tiefe_mm'), 'mm'),
+    if (da('flansch_mm')) (tr('Flanschdicke'), z('flansch_mm'), 'mm'),
+    if (da('magnet_mm')) (tr('Durchmesser am Magneten'), z('magnet_mm'), 'mm'),
+    if (da('magnethoehe_mm')) (tr('Höhe des Magneten'), z('magnethoehe_mm'), 'mm'),
+    if (da('eigenvolumen_l')) (tr('Eigenvolumen'), z('eigenvolumen_l'), 'L'),
+    if (da('gewicht_kg')) (tr('Gewicht'), z('gewicht_kg'), 'kg'),
+  ];
+}
+
 class _Datenblatt extends StatelessWidget {
   final App a;
   final TreiberEintrag t;
@@ -1309,6 +1335,11 @@ class _Datenblatt extends StatelessWidget {
               wert('Mmd', fmt(t.w('mmd'), 1), 'g'), wert('Cms', fmt(t.w('cms'), 3), 'mm/N'), wert('Rms', fmt(t.w('rms'), 1), 'kg/s'), wert('Fs', fmt(x.fs, 0), 'Hz'), //
               wert('Qms', fmt(x.qms, 1)), wert('Qes', fmt(x.qes, 2)), wert('Qts', fmt(x.qts, 2)), wert('Vas', fmt(x.vas, x.vas < 10 ? 1 : 0), 'L'),
             ], spalten: 2, abstand: 6, zeilen: 6),
+            if (einbauzeilen(t) case final z when z.isNotEmpty) ...[
+              titel(tr('Einbaumaße')),
+              Raster([for (final (n, v, e) in z) wert(n, v, e)], spalten: 1, abstand: 6, zeilen: 6),
+              Hinweis(tr('Vor dem Sägen am echten Treiber nachmessen. Was fehlt, steht nicht im Datenblatt.'), rand: const EdgeInsets.only(top: 6)),
+            ],
             if (!t.eigen) ...[
               titel(tr('Automatische Suche')),
               Hakenfeld(tr('Diesen Treiber mitsuchen'), a.inSuche(t), () => _schalte(a, t), name: tr('Diesen Treiber mitsuchen')),

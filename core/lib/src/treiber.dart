@@ -49,11 +49,19 @@ final class Datenblatt {
 
   Json einbau() => {
         for (final e in const {
-          'korb_mm': 'Außenmaß (mm)', 'lochkreis_mm': 'Lochkreis (mm)', 'loecher': 'Löcher', 'ausschnitt_mm': 'Ausschnitt (mm)', 'tiefe_mm': 'Gesamttiefe (mm)', //
-          'flansch_mm': 'Flanschdicke (mm)', 'eigenvolumen_l': 'Eigenvolumen (Liter)', 'gewicht_kg': 'Gewicht (kg)', 'herkunft': 'Herkunft der Maße', 'quelle': 'Quelle',
+          'korb_mm': 'Außenmaß (mm)', 'breite_mm': 'Breite (mm)', 'hoehe_mm': 'Höhe (mm)', 'lochkreis_mm': 'Lochkreis (mm)', 'lochbild_mm': 'Lochbild (mm)', 'loecher': 'Löcher', //
+          'lochgroesse_mm': 'Lochgröße (mm)', 'langloch_mm': 'Langloch (mm)', 'senkung_mm': 'Senkung (mm)', 'schrauben': 'Schrauben', 'ausschnitt_mm': 'Ausschnitt (mm)',
+          'ausschnitt_hinten_mm': 'Ausschnitt hinten (mm)', 'korb_hinten_mm': 'Korbdurchmesser (mm)', 'einbautiefe_mm': 'Einbautiefe (mm)', 'tiefe_mm': 'Gesamttiefe (mm)',
+          'flansch_mm': 'Flanschdicke (mm)', 'magnet_mm': 'Magnetdurchmesser (mm)', 'magnethoehe_mm': 'Magnethöhe (mm)', 'eigenvolumen_l': 'Eigenvolumen (Liter)', 'gewicht_kg': 'Gewicht (kg)', 'herkunft': 'Herkunft der Maße', 'quelle': 'Quelle',
         }.entries)
           e.key: d[e.value],
       };
+
+  /// Loch im Brett in mm. Ohne Empfehlung des Herstellers der Korb hinter dem Flansch, kleiner darf es nicht sein.
+  num? get oeffnung => (d['Ausschnitt (mm)'] ?? d['Korbdurchmesser (mm)']) as num?;
+
+  /// Platz hinter dem Flansch in mm. Nennt das Datenblatt nur die Gesamttiefe, dann diese.
+  num? get einbautiefe => (d['Einbautiefe (mm)'] ?? d['Gesamttiefe (mm)']) as num?;
 
   /// [luftlast]: Seiten der Membran, deren mitschwingende Luft in Mms steckt.
   Lem lem([num luftlast = 1]) {
@@ -88,7 +96,7 @@ final class Datenblatt {
   Json kurz() => {
         'driver': id, 'kind': blatt, 'use': bereiche, 'inch': d['Größe (Zoll)'], 'impedance_ohm': d['Nennimpedanz (Ohm)'], 'fs_hz': d['fs (Hz)'], 'qts': d['Qts'], 'vas_l': d['Vas (Liter)'], //
         'bl_tm': d['Bl (Tm)'], 'sd_cm2': d['Sd (cm²)'], 'xmax_mm': d['Xmax (mm)'], 'xmax_comparison_mm': d['Xmax zum Vergleichen (mm)'], 'aes_w': d['AES-Leistung (W)'],
-        'cutout_mm': d['Ausschnitt (mm)'], 'depth_mm': d['Gesamttiefe (mm)'],
+        'cutout_mm': oeffnung, 'depth_mm': einbautiefe,
         'complete': rechenbar,
       };
 

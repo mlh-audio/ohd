@@ -16,6 +16,7 @@ import 'package:open_horn_designer/src/dialoge.dart';
 import 'package:open_horn_designer/src/eingaben.dart';
 import 'package:open_horn_designer/src/modell.dart';
 import 'package:open_horn_designer/src/optimieren.dart';
+import 'package:open_horn_designer/src/seiten.dart';
 import 'package:open_horn_designer/src/treibersuche.dart';
 import 'package:open_horn_designer/src/treibervergleich.dart';
 import 'package:open_horn_designer/src/vorgaben.dart';
@@ -342,6 +343,22 @@ void main() {
     await t.pump();
     expect(a.treiberwahl, isNot(alt));
     expect(jsonEncode(a.entwurf), vorher, reason: 'Ansehen ändert nichts');
+  });
+
+  for (final sprache in ['de', 'en']) testWidgets('Einbaumaße stehen beim Datenblatt, ohne Lücken zu füllen, Sprache $sprache', (t) async {
+    aktiveSprache.value = sprachen[sprache]!;
+    final a = await starte(t, const Size(1440, 840)), de = sprache == 'de';
+    a.stelle(() {
+      a.seite = 'drv';
+      a.treiberwahl = 'Lavoce SAF184.01';
+    });
+    await t.pump();
+    for (final x in de ? ['Einbaumaße', 'Lochkreis', 'Schraublöcher', 'Tiefe hinter dem Flansch'] : ['Mounting dimensions', 'Bolt circle', 'Screw holes', 'Depth behind flange']) expect(find.text(x), findsOneWidget, reason: x);
+    expect(find.textContaining('8 × Ø 8', findRichText: true), findsWidgets);
+    expect(find.textContaining(de ? '422,6 mm' : '422.6 mm', findRichText: true), findsWidgets);
+    expect(find.text(de ? 'Flanschdicke' : 'Flange thickness'), findsNothing, reason: 'nennt Lavoce nicht');
+    final m = einbauzeilen(db.firstWhere((x) => x.id == 'Precision Devices PD.1850/2'));
+    expect([for (final x in m) x.$2], contains('6 × M8'));
   });
 
   testWidgets('Entwurf in der Liste umbenennen: erst auswählen, dann in den Namen klicken', (t) async {
