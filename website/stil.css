@@ -118,6 +118,46 @@ th { border: 0; color: var(--t2); font-weight: 400; }
 th:first-child, td:first-child { padding-left: 0; text-align: left; }
 td:not(:first-child) { white-space: nowrap; }
 
+/* Szenen (beleben.js setzt .szenen): Ein Thema haelt an, Scrollen fuehrt hindurch und rastet ein, dann kommt das naechste */
+.rast { display: none; }
+.szenen { scroll-snap-type: y proximity; }
+.szenen .buehne, .szenen .halteplatz { scroll-snap-align: start; }
+.szenen .karussell { position: relative; height: calc(100svh + (var(--karten) - 1) * 80svh); animation: none; view-timeline: --szene block; }
+.szenen .halt { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+.szenen .rast { display: block; position: absolute; top: calc(var(--n) * 80svh); height: 1px; width: 1px; scroll-snap-align: start; }
+.szenen .bahn { display: grid; margin: 0; padding: 0; overflow: visible; }
+.szenen .bahn article { grid-area: 1 / 1; transition: opacity .45s, transform .7s cubic-bezier(.2, .7, .2, 1), visibility 0s; }
+.szenen .bahn article[inert] { opacity: 0; visibility: hidden; transform: translateY(60px) scale(.97); transition-delay: 0s, 0s, .45s; }
+.szenen .bahn article.vorbei { transform: translateY(-60px) scale(.97); }
+.szenen .bahn .film { width: min(100%, (100svh - 12rem) * 1.216); margin-inline: auto; }
+@media (min-width: 961px) {
+  .szenen .bahn .film { margin-inline: 0; }
+  .szenen .halteplatz { height: 150svh; }
+  .szenen .halteplatz > section { position: sticky; top: 0; height: 100svh; padding-block: 0; }
+  .szenen .gespraech { height: min(38rem, 100svh - 13rem); }
+  .szenen .halteplatz .film { width: min(100%, (100svh - 9rem) * 1.216); margin-inline: auto; }
+  .szenen .tief { padding-top: 0; }
+}
+@media (max-width: 960px) {
+  .szenen .bahn article { align-content: center; gap: 1rem; }
+  .szenen .bahn .film { width: min(100%, (100svh - 21rem) * 1.216); }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .szenen .halt { animation: herein linear both, hinaus linear forwards; animation-timeline: --szene; animation-range: entry 35% entry 100%, exit 0% exit 75%; }
+    .gross > picture { animation: wachsen linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; transform-origin: 50% 0; }
+    .held { animation: hinaus linear forwards; animation-timeline: view(); animation-range: exit 20% exit 100%; }
+    .formen li { animation: auftauchen linear both; animation-timeline: view(); animation-range: cover 0px cover 220px; }
+    .formen li:nth-child(5n+2) { animation-range: cover 30px cover 250px; }
+    .formen li:nth-child(5n+3) { animation-range: cover 60px cover 280px; }
+    .formen li:nth-child(5n+4) { animation-range: cover 90px cover 310px; }
+    .formen li:nth-child(5n) { animation-range: cover 120px cover 340px; }
+  }
+}
+@keyframes herein { from { opacity: 0; transform: scale(.93); } }
+@keyframes hinaus { to { opacity: 0; transform: scale(.95); } }
+@keyframes wachsen { from { transform: scale(.88); } }
+
 /* Claude einrichten: drei Schritte, darunter die Befehle */
 .einrichten { padding-top: clamp(3rem, 6vw, 5rem); }
 .lebt .einrichten p { color: #c6c6cc; }
@@ -168,6 +208,11 @@ footer p { max-width: 75ch; margin: 0; }
   .bahn { margin-inline: -1.25rem; padding-inline: 1.25rem; scroll-padding-inline: 1.25rem; }
   .meldungen { flex-direction: column; }
   .meldungen img { height: auto; max-height: 300px; align-self: flex-start; }
+  .szenen .bahn .film { width: min(100%, (100svh - 22rem) * .907); }
+  .szenen .bahn .text p { font-size: 1rem; line-height: 1.5; }
+  .szenen .bahn .klein { margin-top: .6rem; font-size: .85rem; }
+  .szenen .bahn .spiel { padding: .2rem .7rem; }
+  .szenen .reiter { margin-bottom: .9rem; }
   .terminal { padding: 1.1rem; font-size: .8rem; }
   .film .weit { display: none; }
   .film .klein { display: block; }

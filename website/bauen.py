@@ -100,7 +100,7 @@ def film(name, s, w, text):
 def karussell(karten, s, w, T, knopf, klein=''):
     reiter = ''.join(f'<li><a href="#{n}">{r}</a></li>' for n, r, _, _ in karten)
     bahn = ''.join(f'<article id="{n}"><div class="vorfuehrung">{film(n, s, w, T["aufnahme"] + r)}<p class="klein">{knopf}{klein}</p></div><div class="text"><h3>{u}</h3><p>{t}</p></div></article>' for n, r, u, t in karten)
-    return f'<div class="karussell"><ul class="reiter">{reiter}</ul><div class="bahn">{bahn}</div></div>'
+    return f'<div class="karussell" style="--karten:{len(karten)}"><div class="halt"><ul class="reiter">{reiter}</ul><div class="bahn">{bahn}</div></div></div>'
 
 
 def fuelle(text, werte):
@@ -169,13 +169,13 @@ for s, T in SPRACHEN.items():
 <section class="breit"><div class="text">{kopf('treiber')}</div>{karten('auswaehlen')}</section>
 <section class="breit"><div class="text">{kopf('suche')}</div>{karten('suchen', T['spiel_klein'])}</section>
 <div class="tief">
-<section class="breit paar"><div class="text">{kopf('befehl')}<p class="klein">{T['befehl'][2]}</p></div><div class="vorfuehrung"><pre class="terminal" tabindex="0" data-spiel="terminal">{terminal()}</pre><p class="klein">{spiel}</p></div></section>
-<section class="breit paar links"><div class="text">{kopf('mcp')}</div>
-<div class="vorfuehrung"><div class="gespraech" tabindex="0" data-spiel="gespraech">{gespraech(T['gespraech'])}</div><p class="klein">{spiel}{T['mcp'][2]}</p></div></section>
+<div class="halteplatz"><section class="breit paar"><div class="text">{kopf('befehl')}<p class="klein">{T['befehl'][2]}</p></div><div class="vorfuehrung"><pre class="terminal" tabindex="0" data-spiel="terminal">{terminal()}</pre><p class="klein">{spiel}</p></div></section></div>
+<div class="halteplatz"><section class="breit paar links"><div class="text">{kopf('mcp')}</div>
+<div class="vorfuehrung"><div class="gespraech" tabindex="0" data-spiel="gespraech">{gespraech(T['gespraech'])}</div><p class="klein">{spiel}{T['mcp'][2]}</p></div></section></div>
 <section class="breit einrichten"><h3>{T['einrichten'][0]}</h3><ol>{schritte}</ol>{VERBINDEN}<p class="lokal">{f(T['einrichten'][2])}</p></section>
 </div>
 <section class="breit spalten"><div><h2>{T['hornresp'][0]}</h2>{f(T['hornresp'][1])}</div><div><h2>{T['gleich'][0]}</h2>{T['gleich'][1]}{tabelle(T['gleich'][2], T['gleich'][3])}{f(T['gleich'][4])}</div></section>
-<section class="breit paar" id="feedback"><div class="text">{kopf('feedback')}<p>{T['feedback'][2]}</p><div class="tun"><a class="knopf" href="{REPO}/issues/new/choose">{T['feedback'][3]}</a><a class="knopf leer" href="mailto:{POST}?subject=Open%20Horn%20Designer">{T['feedback'][4]}</a></div></div><div class="vorfuehrung">{film('feedback', s, w, T['aufnahme'] + 'Feedback')}<p class="klein">{spiel}</p></div></section>
+<div class="halteplatz" id="feedback"><section class="breit paar"><div class="text">{kopf('feedback')}<p>{T['feedback'][2]}</p><div class="tun"><a class="knopf" href="{REPO}/issues/new/choose">{T['feedback'][3]}</a><a class="knopf leer" href="mailto:{POST}?subject=Open%20Horn%20Designer">{T['feedback'][4]}</a></div></div><div class="vorfuehrung">{film('feedback', s, w, T['aufnahme'] + 'Feedback')}<p class="klein">{spiel}</p></div></section></div>
 <section class="breit laden" id="download"><div class="text"><h2>{T['laden']}</h2>{f(T['laden_da' if da else 'laden_fehlt'])}<div class="tun">{laden}</div></div><div class="text"><p>{T['stern_text']}</p>{stern}</div></section>
 {start}</main>
 <footer><div class="breit"><ul>{links(T['fuss_links'])}</ul><p>{T['fuss']}</p></div></footer>
