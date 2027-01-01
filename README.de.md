@@ -6,7 +6,7 @@
 
 # Open Horn Designer
 
-**Basshörner und Lautsprechergehäuse entwerfen, bevor du sie baust.**
+**Findet passende Treiber, optimiert die Maße und simuliert die Box, bevor du sie baust.**
 
 Basshörner, Tapped Horns, Paraflex und Subwoofer. Eine kostenlose Hornresp-Alternative für Mac und Windows.
 

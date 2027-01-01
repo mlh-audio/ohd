@@ -6,7 +6,7 @@
 
 # Open Horn Designer
 
-**Design bass horns and speaker enclosures before you build them.**
+**Finds matching drivers, optimizes the dimensions and simulates the box before you build it.**
 
 Bass horns, tapped horns, Paraflex and subwoofers. A free Hornresp alternative for Mac and Windows.
 
