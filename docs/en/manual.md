@@ -30,6 +30,14 @@ If “Smart App Control” is switched on in Windows 11, Windows may block the a
 4. Open System Settings, choose “Privacy & Security”, scroll down and click “Open Anyway”.
 5. Confirm once more. After that the app starts normally.
 
+### Linux (64 bit, x86)
+
+1. Download `open-horn-designer-x86_64.AppImage`. It is a single file, there is nothing to install.
+2. Allow it to run: right-click it, open “Properties” and turn on “Executable as Program” (the name varies by desktop). Or in the terminal: `chmod +x open-horn-designer-x86_64.AppImage`.
+3. Double-click it.
+
+It needs a system from 2022 or later, for example Ubuntu 22.04, Debian 12 or a current Fedora or Arch, and GTK 3, which common desktops already include. If nothing happens, start it in the terminal to see the message. If it mentions FUSE, add `--appimage-extract-and-run`. If `libGLESv2.so.2` is missing, install the package `libgles2` (Debian, Ubuntu) or `libglvnd-gles` (Fedora).
+
 ## Language
 
 The app starts in your system language if it is available, otherwise in English. You can change it under “Settings” in “Language”. Names of your designs and the existing history stay as they are.
@@ -189,6 +197,7 @@ To make a backup, export the design as `.json`. The automatically saved data is 
 
 - Windows: `%APPDATA%\Open Speaker Tools\Open Horn Designer`
 - Mac: `~/Library/Containers/org.openspeakertools.openHornDesigner`
+- Linux: `~/.local/share/org.openspeakertools.open_horn_designer`
 
 The app needs no internet. Your designs stay on your computer.
 

@@ -184,10 +184,54 @@ jobs:
           path: pakete/*
           if-no-files-found: error
 
+  linux:
+    name: Linux-App
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    needs: pruefen
+    runs-on: ubuntu-22.04 # Absichtlich alt: Was hier gebaut ist, läuft auch auf neueren Systemen, umgekehrt nicht.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - *flutter
+      - name: Bauen
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q clang cmake ninja-build pkg-config libgtk-3-dev xvfb
+          (cd app && flutter pub get --enforce-lockfile && flutter build linux --release)
+          (cd core && dart pub get && dart compile exe bin/ohd.dart -o ohd)
+      - name: Packen
+        run: |
+          mkdir -p pakete paket/ohd
+          app/linux/paket/appimage.sh pakete/open-horn-designer-x86_64.AppImage
+          cp LICENSE docs/THIRD-PARTY.md core/ohd app/assets/daten/treiberdatenbank.json paket/ohd/
+          tar -C paket -czf pakete/ohd-linux.tar.gz ohd
+      - name: Startprobe
+        run: |
+          core/ohd simulate core/test/beispiele/br.json --no-save
+          app/linux/paket/startprobe.sh pakete/open-horn-designer-x86_64.AppImage
+      - name: Startprobe auf anderen Systemen
+        # Die nackten Abbilder haben keine Oberfläche, deshalb kommt dazu, was ein Desktop mitbringt.
+        run: |
+          fehler=0
+          probe() {
+            echo "::group::$1"
+            docker run --rm -v "$PWD:/w:ro" "$1" sh -c "$2 && /w/core/ohd types >/dev/null && /w/app/linux/paket/startprobe.sh /w/pakete/open-horn-designer-x86_64.AppImage" || { echo "::error::$1: Startprobe gescheitert"; fehler=1; }
+            echo "::endgroup::"
+          }
+          probe debian:12 'apt-get update -qq && apt-get install -y -qq bash xvfb xauth libgtk-3-0 libgl1 libegl1 libgles2 >/dev/null'
+          probe fedora:latest 'dnf install -y -q xorg-x11-server-Xvfb xorg-x11-xauth gtk3 mesa-dri-drivers mesa-libEGL mesa-libGL libglvnd-gles procps-ng >/dev/null'
+          probe archlinux:latest 'pacman -Syu --noconfirm --quiet xorg-server-xvfb xorg-xauth gtk3 mesa libglvnd which >/dev/null'
+          exit $fehler
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: pakete/*
+          if-no-files-found: error
+
   release:
     name: Release-Entwurf
     if: startsWith(github.ref, 'refs/tags/v') || (inputs.version != '' && inputs.version != '-')
-    needs: [windows, mac]
+    needs: [windows, mac, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -195,7 +239,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          pattern: '{windows,mac}'
+          pattern: '{windows,mac,linux}'
           merge-multiple: true
           path: pakete
       - name: Entwurf anlegen

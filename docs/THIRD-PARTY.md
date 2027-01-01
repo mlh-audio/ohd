@@ -5,6 +5,7 @@ The Open Horn Designer uses free libraries and fonts. The license texts of the l
 | Component | Used for | License |
 |---|---|---|
 | Flutter, Dart and packages by the Flutter and Dart teams | user interface, opening and saving files, opening links, `crypto` | BSD (3-Clause) |
+| AppImage runtime ([type2-runtime](https://github.com/AppImage/type2-runtime)) | starts the Linux package, not in the other packages | MIT, contains musl (MIT), squashfuse (BSD), libfuse (LGPL 2.1), zstd (BSD) and mimalloc (MIT) |
 | Inter | font of the app | SIL Open Font License 1.1, text in `app/assets/schrift/Inter-LIZENZ.txt` |
 | DejaVu Sans | letters in the charts drawn by `ohd` | Bitstream Vera license, text below |
 

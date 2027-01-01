@@ -30,6 +30,14 @@ Ist die „Intelligente App-Steuerung“ von Windows 11 eingeschaltet, kann Wind
 4. Systemeinstellungen öffnen, „Datenschutz & Sicherheit“ wählen, nach unten scrollen und „Dennoch öffnen“ klicken.
 5. Noch einmal bestätigen. Danach startet die App normal.
 
+### Linux (64 Bit, x86)
+
+1. `open-horn-designer-x86_64.AppImage` laden. Das ist eine einzelne Datei, installiert wird nichts.
+2. Ausführen erlauben: Rechtsklick, „Eigenschaften“ und dort „Als Programm ausführbar“ einschalten (heißt je nach Oberfläche etwas anders). Oder im Terminal: `chmod +x open-horn-designer-x86_64.AppImage`.
+3. Doppelklicken.
+
+Nötig ist ein System ab 2022, zum Beispiel Ubuntu 22.04, Debian 12 oder ein aktuelles Fedora oder Arch, und GTK 3, das die üblichen Oberflächen schon mitbringen. Passiert nichts, starte die Datei im Terminal, dann siehst du die Meldung. Geht es darin um FUSE, hänge `--appimage-extract-and-run` an. Fehlt `libGLESv2.so.2`, installiere das Paket `libgles2` (Debian, Ubuntu) oder `libglvnd-gles` (Fedora).
+
 ## Sprache
 
 Die App startet in der Sprache deines Systems, wenn es sie gibt, sonst auf Englisch. Umstellen kannst du sie unter „Einstellungen“ bei „Sprache“. Namen deiner Entwürfe und der bisherige Verlauf bleiben, wie sie sind.
@@ -189,6 +197,7 @@ Zum Sichern exportierst du den Entwurf als `.json`. Die automatisch gespeicherte
 
 - Windows: `%APPDATA%\Open Speaker Tools\Open Horn Designer`
 - Mac: `~/Library/Containers/org.openspeakertools.openHornDesigner`
+- Linux: `~/.local/share/org.openspeakertools.open_horn_designer`
 
 Die App braucht kein Internet. Deine Entwürfe bleiben auf deinem Rechner.
 

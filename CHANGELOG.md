@@ -6,7 +6,7 @@ First preview.
 
 **Design**
 
-- App for Windows (installer) and Mac (disk image) in English and German, with 20 enclosure types
+- App for Windows (installer), Mac (disk image) and Linux (AppImage) in English and German, with 20 enclosure types
 - Chart and key figures stay in view while you change values. Each key figure shows its previous value, or the value of the held design
 - Second chart below the first, for example SPL and excursion, with a shared pointer
 - Guide lines in the charts for excursion (Xmax), air velocity (17 m/s for PA, 10 m/s for hi-fi) and group delay (1/f, hearing threshold from 500 Hz)
