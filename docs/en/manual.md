@@ -38,7 +38,7 @@ If “Smart App Control” is switched on in Windows 11, Windows may block the a
 2. Allow it to run: right-click it, open “Properties” and turn on “Executable as Program” (the name varies by desktop). Or in the terminal: `chmod +x open-horn-designer-x86_64.AppImage`.
 3. Double-click it.
 
-It needs a system from 2022 or later, for example Ubuntu 22.04, Debian 12 or a current Fedora or Arch, and GTK 3, which common desktops already include. If nothing happens, start it in the terminal to see the message. If it mentions FUSE, add `--appimage-extract-and-run`.
+It needs a system from 2022 or later, for example Ubuntu 22.04, Debian 12 or a current Fedora or Arch, and GTK 3, which common desktops already include. If nothing happens, start it in the terminal to see the message. If it mentions FUSE, add `--appimage-extract-and-run`. If `libGLESv2.so.2` is missing, install the package `libgles2` (Debian, Ubuntu) or `libglvnd-gles` (Fedora).
 
 ## Language
 

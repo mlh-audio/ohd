@@ -38,7 +38,7 @@ Ist die „Intelligente App-Steuerung“ von Windows 11 eingeschaltet, kann Wind
 2. Ausführen erlauben: Rechtsklick, „Eigenschaften“ und dort „Als Programm ausführbar“ einschalten (heißt je nach Oberfläche etwas anders). Oder im Terminal: `chmod +x open-horn-designer-x86_64.AppImage`.
 3. Doppelklicken.
 
-Nötig ist ein System ab 2022, zum Beispiel Ubuntu 22.04, Debian 12 oder ein aktuelles Fedora oder Arch, und GTK 3, das die üblichen Oberflächen schon mitbringen. Passiert nichts, starte die Datei im Terminal, dann siehst du die Meldung. Geht es darin um FUSE, hänge `--appimage-extract-and-run` an.
+Nötig ist ein System ab 2022, zum Beispiel Ubuntu 22.04, Debian 12 oder ein aktuelles Fedora oder Arch, und GTK 3, das die üblichen Oberflächen schon mitbringen. Passiert nichts, starte die Datei im Terminal, dann siehst du die Meldung. Geht es darin um FUSE, hänge `--appimage-extract-and-run` an. Fehlt `libGLESv2.so.2`, installiere das Paket `libgles2` (Debian, Ubuntu) oder `libglvnd-gles` (Fedora).
 
 ## Sprache
 
