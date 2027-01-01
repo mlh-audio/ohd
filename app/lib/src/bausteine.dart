@@ -144,7 +144,7 @@ class Segment<T> extends StatelessWidget {
       );
   @override
   Widget build(BuildContext context) => gleichBreit
-      ? Row(children: [for (final (i, (k, t)) in liste.indexed) ...[if (i > 0) const SizedBox(width: 6), Expanded(child: _teil(context, k, t))]])
+      ? Row(children: [for (final (i, (k, t)) in liste.indexed) ...[if (i > 0) const SizedBox(width: 6), Expanded(flex: liste.length > 3 ? t.length + 4 : 1, child: _teil(context, k, t))]])
       : Wrap(spacing: schmal(context) ? 4 : 6, runSpacing: 6, children: [for (final (k, t) in liste) _teil(context, k, t)]);
 }
 
@@ -242,14 +242,16 @@ class Zahlkasten extends StatelessWidget {
             ),
           ),
           if (einheit.isNotEmpty)
-            Container(
+            GestureDetector(
+              onTap: an ? f.requestFocus : null,
+              child: Container(
               height: 30,
               constraints: BoxConstraints(minWidth: schmal(context) ? 34 : 38),
               padding: EdgeInsets.symmetric(horizontal: schmal(context) ? 5 : 7),
               alignment: Alignment.center,
               decoration: const BoxDecoration(color: F.kopf, border: Border(left: BorderSide(color: F.linie))),
               child: Text(einheit, style: schrift(12, F.t2, FontWeight.w400, 1.2)),
-            ),
+            ),),
         ]),
       );
 }
@@ -322,7 +324,7 @@ class _ZahlenfeldState extends State<Zahlenfeld> {
     super.initState();
     _f.onKeyEvent = _taste;
     _f.addListener(() {
-      if (!_f.hasFocus) _uebernimm();
+      _f.hasFocus ? _markiere() : _uebernimm();
     });
   }
 
@@ -340,7 +342,19 @@ class _ZahlenfeldState extends State<Zahlenfeld> {
   }
 
   void _zeige() {
-    if (_t.text != _text) _t.value = TextEditingValue(text: _text, selection: TextSelection.collapsed(offset: _text.length));
+    if (_t.text == _text) return;
+    _t.value = TextEditingValue(text: _text, selection: TextSelection.collapsed(offset: _text.length));
+    if (_f.hasFocus) _markiere();
+  }
+
+  /// Alles markieren: Die naechste Zahl ersetzt die alte. Nach dem Klick, der sonst nur den Strich setzt.
+  void _markiere() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _f.hasFocus) _t.selection = TextSelection(baseOffset: 0, extentOffset: _t.text.length);
+      });
+
+  void _fertig() {
+    _uebernimm();
+    _markiere();
   }
 
   void _uebernimm() {
@@ -358,6 +372,13 @@ class _ZahlenfeldState extends State<Zahlenfeld> {
       _zeige();
       return KeyEventResult.handled;
     }
+    final tasten = HardwareKeyboard.instance;
+    if ((k == LogicalKeyboardKey.keyZ || k == LogicalKeyboardKey.keyY) && (tasten.isControlPressed || tasten.isMetaPressed) && _t.text == _text) {
+      // Nichts Offenes im Feld: Rueckgaengig gilt dem Entwurf
+      final a = App.lese(context);
+      k == LogicalKeyboardKey.keyY || tasten.isShiftPressed ? a.vor() : a.zurueck();
+      return KeyEventResult.handled;
+    }
     if (k != LogicalKeyboardKey.arrowUp && k != LogicalKeyboardKey.arrowDown) return KeyEventResult.ignored;
     final v = lies(_t.text);
     if (v == null) return KeyEventResult.handled;
@@ -369,7 +390,7 @@ class _ZahlenfeldState extends State<Zahlenfeld> {
 
   @override
   Widget build(BuildContext context) => Zahlkasten(_t, widget.einheit,
-      name: widget.name, fokus: _f, breite: widget.breite, an: widget.an, eng: widget.eng, rand: widget.rand, textfarbe: widget.textfarbe, onFertig: _uebernimm);
+      name: widget.name, fokus: _f, breite: widget.breite, an: widget.an, eng: widget.eng, rand: widget.rand, textfarbe: widget.textfarbe, onFertig: _fertig);
 }
 
 /// Schieberegler. Liegt der Wert ausserhalb, waechst der Bereich mit.

@@ -41,8 +41,8 @@ Eine weitere Sprache ergänzen: [Sprache ergänzen](sprachen.md).
 ![Entwurfsseite](../images/de/design.png)
 
 1. Links auf „Neu“ klicken und eine Bauform wählen. Du kannst sie später oben in der Leiste wechseln, weitere Formen stehen unter „Weitere“.
-2. Unter „Treiber“ auf „Wechseln“ klicken und einen Treiber aussuchen.
-3. Die Regler unter „Maße“ bewegen oder die Zahl direkt eintippen. Das Diagramm rechnet mit.
+2. Unter „Treiber“ auf „Wechseln“ klicken und einen Treiber aussuchen. Rechts siehst du vor dem Übernehmen, wie sich die Kurve mit ihm ändert. Mit den Pfeiltasten blätterst du durch die Liste.
+3. Die Regler unter „Maße“ bewegen oder die Zahl direkt eintippen: anklicken, tippen, Enter. Diagramm und Kennzahlen bleiben dabei im Blick, hinter jeder Kennzahl steht der Wert vorher.
 4. Auf die Hinweise oben achten. Dort steht zum Beispiel, wenn die Luft im Port zu schnell wird.
 
 Alle Entwürfe werden automatisch gespeichert.
@@ -55,9 +55,12 @@ Alle Entwürfe werden automatisch gespeichert.
 | Alle Werte | jedes einzelne Maß, Treiberwerte, Dämmstoff, Raum, Endstufe |
 | Filter | aktive Filter und passive Weiche |
 | Diagramme | Pegel, Impedanz, Auslenkung, Maximalpegel. Unter „Mehr“ stehen weitere |
-| Festhalten | die aktuelle Kurve stehen lassen und weiter ändern |
+| Zweites Diagramm | zwei Diagramme gleichzeitig sehen, zum Beispiel Pegel und Auslenkung |
+| Festhalten | die aktuelle Kurve stehen lassen und weiter ändern. Die Kennzahlen vergleichen dann mit ihr |
+| Springen zu | unter „Alle Werte“ und „Filter“ direkt zu einem Feld |
 | Messung laden | eine Messung (zum Beispiel FRD aus REW) über die Rechnung legen |
 | Verlauf | zu einem früheren Stand zurückspringen |
+| Klick auf den Namen des gewählten Entwurfs (links) | umbenennen, Enter übernimmt, Esc bricht ab |
 | Rechtsklick auf einen Entwurf | umbenennen, duplizieren, löschen |
 
 ### Kennzahlen

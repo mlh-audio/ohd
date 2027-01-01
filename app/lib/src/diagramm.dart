@@ -98,16 +98,20 @@ class _Zeigerfeld extends StatefulWidget {
   final CustomPainter Function(ValueNotifier<Offset?>) maler;
   final String name;
   final bool still;
-  const _Zeigerfeld(this.maler, this.name, {this.still = false});
+
+  /// Gemeinsamer Zeiger mehrerer Diagramme.
+  final ValueNotifier<Offset?>? zeiger;
+  const _Zeigerfeld(this.maler, this.name, {this.still = false, this.zeiger});
   @override
   State<_Zeigerfeld> createState() => _ZeigerfeldState();
 }
 
 class _ZeigerfeldState extends State<_Zeigerfeld> {
-  final _wo = ValueNotifier<Offset?>(null);
+  final _eigen = ValueNotifier<Offset?>(null);
+  ValueNotifier<Offset?> get _wo => widget.zeiger ?? _eigen;
   @override
   void dispose() {
-    _wo.dispose();
+    _eigen.dispose();
     super.dispose();
   }
 
@@ -134,9 +138,12 @@ class Kurvenbild extends StatelessWidget {
   final (List<double>, List<int>)? grenze;
   final int glaettung;
   final bool vergleich, still;
-  const Kurvenbild(this.linien, this.ansicht, this.bereich, {super.key, this.xmax, this.f3, this.grenze, this.glaettung = 0, this.vergleich = false, this.still = false});
+
+  /// Zeiger, den sich Diagramme mit gleicher Frequenzachse teilen.
+  final ValueNotifier<Offset?>? zeiger;
+  const Kurvenbild(this.linien, this.ansicht, this.bereich, {super.key, this.zeiger, this.xmax, this.f3, this.grenze, this.glaettung = 0, this.vergleich = false, this.still = false});
   @override
-  Widget build(BuildContext context) => _Zeigerfeld((z) => _Kurvenmaler(this, z), tr('{0} über der Frequenz', [ansichten[ansicht]!.name]), still: still);
+  Widget build(BuildContext context) => _Zeigerfeld((z) => _Kurvenmaler(this, z), tr('{0} über der Frequenz', [ansichten[ansicht]!.name]), still: still, zeiger: zeiger);
 }
 
 class _Kurvenmaler extends CustomPainter {

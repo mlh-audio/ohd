@@ -55,6 +55,9 @@ class App extends ChangeNotifier {
   List<Json> eigeneTreiber = [];
   String aktuell = '', seite = 'design', reiter = 'slider', ansicht = 'spl', vergleichAnsicht = 'spl', suche = '', treiberwahl = '';
 
+  /// Zweites Diagramm unter dem ersten, leer = keins. [probeAnsicht] gehoert zur Vorschau auf der Treiberseite.
+  String zweite = '', probeAnsicht = 'spl';
+
   /// Was die Treiberliste zeigt: HiFi, PA oder leer fuer beide.
   String treiberbereich = '';
   int bereich = 2, glaettung = 0;
@@ -99,7 +102,8 @@ class App extends ChangeNotifier {
     aktuell = a['id'];
     seite = 'design';
     reiter = 'slider';
-    ansicht = vergleichAnsicht = 'spl';
+    ansicht = vergleichAnsicht = probeAnsicht = 'spl';
+    zweite = '';
     suche = treiberbereich = '';
     treiberwahl = treiberNach('12NDL88ND').id;
     bereich = 0;
@@ -116,7 +120,7 @@ class App extends ChangeNotifier {
   }
 
   String alsText() => jsonEncode({
-        'v': 1, 'entwuerfe': entwuerfe, 'aktuell': aktuell, 'seite': seite, 'reiter': reiter, 'ansicht': ansicht, 'vergleichAnsicht': vergleichAnsicht, 'bereich': bereich, //
+        'v': 1, 'entwuerfe': entwuerfe, 'aktuell': aktuell, 'seite': seite, 'reiter': reiter, 'ansicht': ansicht, 'zweite': zweite, 'vergleichAnsicht': vergleichAnsicht, 'bereich': bereich, //
         'glaettung': glaettung, 'zoll': zoll, 'treiberbereich': treiberbereich, 'sortierung': [sortierung.$1, sortierung.$2], 'treiberwahl': treiberwahl, 'festgehalten': festgehalten, 'vergleich': vergleich,
         'luft': luft, 'offen': offen, 'eigeneTreiber': eigeneTreiber, 'sprache': sprache,
         'verlaeufe': {
@@ -144,8 +148,9 @@ class App extends ChangeNotifier {
       eigeneTreiber = eigene;
       aktuell = wahl(o['aktuell'], es.map((d) => d['id'] as String), es.firstOrNull?['id'] as String? ?? '');
       seite = wahl(o['seite'], const ['design', 'cmp', 'drv', 'set'], 'design');
-      reiter = wahl(o['reiter'], const ['slider', 'all', 'filter'], 'slider');
+      reiter = wahl(o['reiter'], const ['slider', 'all', 'filter', 'verlauf'], 'slider');
       ansicht = wahl(o['ansicht'], ansichten.keys, 'spl');
+      zweite = wahl(o['zweite'], ansichten.keys, '');
       vergleichAnsicht = wahl(o['vergleichAnsicht'], ansichten.keys.where((k) => !bilder.contains(k) && !mehrlinig.contains(k)), 'spl');
       bereich = wahl(o['bereich'], [for (var i = 0; i < bereiche.length; i++) i], 2);
       glaettung = wahl(o['glaettung'], const [0, 6, 12], 0);
@@ -213,6 +218,18 @@ class App extends ChangeNotifier {
   Json get entwurf => entwuerfe.firstWhere((d) => d['id'] == aktuell, orElse: () => entwuerfe.first);
   Verlauf get verlauf => verlaeufe[entwurf['id']]!;
   Ergebnis get ergebnis => rechner.kennzahlen(entwurf);
+
+  /// Womit sich die Kennzahlen vergleichen: der festgehaltene Entwurf, sonst der letzte Stand, der anders rechnet.
+  Json? get vergleichsstand {
+    if (festgehalten != null) return festgehalten;
+    final v = verlauf, k = rechenschluessel(entwurf);
+    for (var i = v.stelle - 1; i >= 0; i--) {
+      final d = auffuellen(jsonDecode(v.liste[i].stand));
+      if (rechenschluessel(d) != k) return d;
+    }
+    return null;
+  }
+
   Json? mitId(String id) => entwuerfe.where((d) => d['id'] == id).firstOrNull;
   Color? farbeVon(String id, List<Color> farben) => farben[entwuerfe.indexWhere((d) => d['id'] == id) % farben.length];
 
@@ -396,13 +413,30 @@ class App extends ChangeNotifier {
 
   static Json _herkunft(TreiberEintrag t) => herkunftDatenblatt()..updateAll((_, v) => t.eigen ? 'e' : v);
 
+  static void _setzeTreiber(Json d, TreiberEintrag t) {
+    final o = d['drv'] as Json;
+    d['drv'] = {...kopie(t.drv) as Json, 'n': o['n'], 'wiring': o['wiring']};
+    d['src'] = _herkunft(t);
+    auffuellen(d);
+  }
+
+  /// Der aktuelle Entwurf mit dem Treiber [t], nur zum Ansehen. null, wenn er sich so nicht rechnen laesst.
+  Json? probeMit(TreiberEintrag t) => probe((d) => _setzeTreiber(d, t));
+
+  /// Der aktuelle Entwurf nach [tun], ohne ihn zu aendern.
+  Json? probe(void Function(Json) tun) {
+    final d = kopie(entwurf) as Json;
+    try {
+      tun(d);
+      rechner.kennzahlen(d);
+      return d;
+    } catch (_) {
+      return null;
+    }
+  }
+
   void setzeTreiber(TreiberEintrag t) {
-    final ok = versuche(tr('Treiber: {0}', [t.name]), (d) {
-      final o = d['drv'] as Json;
-      d['drv'] = {...kopie(t.drv) as Json, 'n': o['n'], 'wiring': o['wiring']};
-      d['src'] = _herkunft(t);
-      auffuellen(d);
-    }, fertig: tr('{0} eingesetzt', [t.name]), rueckgaengig: true);
+    final ok = versuche(tr('Treiber: {0}', [t.name]), (d) => _setzeTreiber(d, t), fertig: tr('{0} eingesetzt', [t.name]), rueckgaengig: true);
     if (ok) stelle(() => seite = 'design');
   }
 

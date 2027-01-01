@@ -40,7 +40,7 @@ Set<String> alleTexte() => {
       ...bauformen.values, ...erklaerung.values, geplant, ...formNamen.values, ...daemmStufen.values, ...herkunftNamen.values, //
       App.umbenanntVorlage, App.kopieVorlage, 'katalog', 'vergleich',
       for (final (g, _) in gruppen) g,
-      for (final (g, _) in ansichtGruppen) g,
+      'Die wichtigsten', for (final (g, _) in ansichtGruppen) g,
       for (final a in ansichten.values) ...[a.vorlage, a.achsenvorlage],
       for (final l in werte.values) for (final w in l) w.name,
       for (final l in wertekarten.values) for (final (n, _) in l) n,
@@ -158,7 +158,7 @@ void main() {
     aktiveSprache.value = Sprache('de', {'@dezimal': ',', for (final x in texte) x: [for (final teil in x.split('|').first.split('\t')) '⟦$teil⟧'].join('\t')});
     final a = await starte(t, const Size(1700, 1000)), roh = <String, String>{};
     final eigennamen = {
-      'Open Horn Designer', 'Open Speaker Tools', '/ Language', 'Deutsch', 'English', 'Xmax', 'Umax', 'Pamp', 'Iamp', 'Thiele-Small', //
+      'Open Horn Designer', '/ Language', 'Deutsch', 'English', 'Xmax', 'Umax', 'Pamp', 'Iamp', 'Thiele-Small', //
       for (final d in a.entwuerfe) '${d['drv']['label']}',
       for (final x in a.treiber) ...['${x.drv['label']}', x.name, x.hersteller],
     };

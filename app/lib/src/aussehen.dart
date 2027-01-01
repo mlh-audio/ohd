@@ -157,7 +157,7 @@ class _Linien extends CustomPainter {
   bool shouldRepaint(_Linien a) => a.d != d || a.farbe != farbe;
 }
 
-/// Logo: 'ohd' ist das Horn des Open Horn Designers, 'ost' das offene O der Serie.
+/// Logo: 'ohd' ist das Horn des Open Horn Designers.
 class Logo extends StatelessWidget {
   final String name;
   final double groesse;
