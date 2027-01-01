@@ -133,7 +133,7 @@ double regelverstoss(Json d) {
   void port(double flaeche, double laenge, double liter, [double? kleiner]) => o += _zuViel(laenge, 1.5 * m.pow(liter * 1000, 1 / 3)) +
       _zuViel(flaeche * laenge / 1000, .5 * liter) +
       _zuViel(flaeche, .7 * m.pow((kleiner ?? liter) * 1000, 2 / 3));
-  double rohre() => w('np') * m.pi * w('d') * w('d') / 4;
+  double rohre() => portflaeche(b);
   // Trichter: nicht steiler als etwa 35 Grad und nirgends staerker verengt, sonst gilt die Rechnung mit ebenen Wellen nicht mehr
   void trichter(double a, double e, double l, double enger) => o += _zuViel((m.sqrt(e / m.pi) - m.sqrt(a / m.pi)).abs() / l, .7) + _zuWenig(e / a * 1.0001, enger);
   double weg(String liste, String anfang, double enger) {

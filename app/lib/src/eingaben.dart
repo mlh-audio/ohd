@@ -95,6 +95,20 @@ Widget wahlzeile(BuildContext c, App a, String name, String pfad, List<(Object, 
   );
 }
 
+bool _hatPort(String t) => t == 'br' || t == 'bp';
+
+/// Runder oder eckiger Port. Beim Wechsel bleibt die Flaeche, also auch die Abstimmung.
+Widget _portform(BuildContext c, App a) {
+  final eckig = portEckig(block(a.entwurf));
+  return Zeile(
+    tr('Form des Ports'),
+    Auswahl<Object>(eckig ? 1 : 0, [(0, tr('rund')), (1, tr('eckig (Schlitz)'))], (v, t) {
+      if ((v == 1) == eckig) return;
+      a.versuche('${tr('Form des Ports')}: $t', (d) => setzePortform(block(d), v == 1));
+    }, name: tr('Form des Ports'), breite: schmal(c) ? 138 : 160),
+  );
+}
+
 // ---- Treiber
 class Treiberkopf extends StatelessWidget {
   final String name, text;
@@ -131,9 +145,10 @@ class ReglerSpalte extends StatelessWidget {
   const ReglerSpalte({super.key});
   @override
   Widget build(BuildContext context) {
-    final a = App.von(context), d = a.entwurf, t = d['type'] as String, l = regler[t]!;
+    final a = App.von(context), d = a.entwurf, t = d['type'] as String, l = reglerFuer(d);
     return _Spalte([
       Karte(tr('Maße'), [
+        if (_hatPort(t)) _portform(context, a),
         for (final (i, s) in l.indexed) _Reglerzeile(a, d, s, erste: i == 0, key: ValueKey(s.id)),
         Hinweis(tr(erklaerung[t]!), rand: const EdgeInsets.only(top: 10, bottom: 12)),
       ]),
@@ -176,7 +191,7 @@ class _Spalte extends StatelessWidget {
 
 // ---- Alle Werte
 const _rk = [('Rückkammer', ['vrc', 'lrc']), ('Dämmung der Rückkammer', ['fr', 'tal', 'fill'])];
-const _port = ('Port', ['np', 'd', 'lp', 'ek', 'ql']);
+const _port = ('Port', ['np', 'd', 'pb', 'ph', 'lp', 'ek', 'ql']);
 
 /// Jede Funktion bekommt ihr eigenes Feld. Titel deutsch, uebersetzt beim Anzeigen.
 const wertekarten = <String, List<(String, List<String>)>>{
@@ -210,13 +225,15 @@ class AlleWerte extends StatelessWidget {
     Widget wahl(String n, String p, List<(Object, String)> l) => wahlzeile(context, a, n, p, l);
     Widget ort(String k) => wertzeile(context, a, werte['ort']!.firstWhere((w) => w.pfad == 'env.$k'));
     final rest = {for (final w in werte[t]!) w.pfad.split('.').last};
+    final versteckt = !_hatPort(t) ? const <String>{} : portEckig(b) ? const {'d'} : const {'pb', 'ph'};
 
     Widget karte(String titel, List<String> l) {
       final fb = l.contains('d') ? abstimmung(rein(d)) : null;
       return Karte(titel, [
         if (l.contains('art')) wahl(tr('Paraflex-Art'), 'ph.art', const [(1, 'PH1'), (2, 'PH2'), (3, 'PH3'), (4, 'PH4')]),
+        if (l.contains('d')) _portform(context, a),
         for (final k in l)
-          if (rest.remove(k)) wertzeile(context, a, werte[t]!.firstWhere((w) => w.pfad == '$t.$k')),
+          if (rest.remove(k) && !versteckt.contains(k)) wertzeile(context, a, werte[t]!.firstWhere((w) => w.pfad == '$t.$k')),
         if (l.contains('art'))
           for (final (k, n) in [('f6', tr('Form der Abschnitte 5 und 6')), ('f7', tr('Form von Abschnitt 7'))])
             wahl(n, 'ph.$k', [for (final (i, f) in phFormen.indexed) (i, tr(formNamen[f]!))]),
@@ -283,8 +300,8 @@ class AlleWerte extends StatelessWidget {
   static String? _stimme(App a, double v) {
     if (!(v > 0)) return tr('Die Abstimmung muss über 0 Hz liegen.');
     final l = portlaenge(rein(a.entwurf), v);
-    if (!(l >= .5)) return tr('So hoch geht es mit diesem Port nicht. Nimm einen größeren Durchmesser.');
-    if (l > 300) return tr('Dafür müsste der Port über 3 m lang sein. Nimm einen kleineren Durchmesser.');
+    if (!(l >= .5)) return tr('So hoch geht es mit diesem Port nicht. Nimm einen größeren Port.');
+    if (l > 300) return tr('Dafür müsste der Port über 3 m lang sein. Nimm einen kleineren Port.');
     return a.aendere(tr('Abstimmung {0} Hz', [fmt(v, 1)]), (d) => block(d)['lp'] = (l * 10).round() / 10);
   }
 }

@@ -42,6 +42,9 @@ double _runde(String einheit, double v) {
   return double.parse(((v / q).round() * q).toStringAsFixed(3));
 }
 
+/// Niedriger sucht niemand einen Schlitz (cm): Die Reibung an den Waenden ist nicht mitgerechnet.
+const _schlitz = 1.5;
+
 /// Suchmasse eines Entwurfs. [bau]: die wirklichen Felder statt der Denkgroessen, fuer das Runden auf Baumasse.
 List<Suchmass> suchmasse(Json d, Pflichtenheft g, {bool bau = false}) {
   final typ = d['type'] as String, b = d[typ] as Map, s = membran(d).$2, frei = (s * .5).clamp(60, 2500).toDouble();
@@ -53,11 +56,15 @@ List<Suchmass> suchmasse(Json d, Pflichtenheft g, {bool bau = false}) {
 
   Suchmass kammer(String k, double min) => feld(k, min, m.max(liter, min * 1.5));
   final hinten = mindestkammer(d), vorn = mindestkammer(d, hinten: false);
+  // Beim eckigen Port bleibt die Breite, meist die ganze Innenbreite der Box. Gesucht wird die Hoehe
+  final eckig = portEckig(b);
   List<Suchmass> ports(String kammer) => bau
-      ? [feld('d', 1, 30), feld('lp', .5, 300)]
+      ? [eckig ? feld('ph', _schlitz, 60) : feld('d', 1, 30), feld('lp', .5, 300)]
       : [
-          Suchmass('$typ.ap', 'cm²', .02 * s, 1.5 * s, (d) => zahl(d[typ], 'np') * m.pi * m.pow(zahl(d[typ], 'd'), 2) / 4,
-              (d, v) => d[typ]['d'] = (2 * m.sqrt(v / zahl(d[typ], 'np') / m.pi)).clamp(1.0, 30.0)),
+          Suchmass('$typ.ap', 'cm²', .02 * s, 1.5 * s, (d) => portflaeche(d[typ]),
+              (d, v) => eckig
+                  ? d[typ]['ph'] = (v / zahl(d[typ], 'np') / zahl(d[typ], 'pb')).clamp(_schlitz, 60.0)
+                  : d[typ]['d'] = (2 * m.sqrt(v / zahl(d[typ], 'np') / m.pi)).clamp(1.0, 30.0)),
           // Abstimmung: die Portlaenge folgt daraus
           Suchmass('$typ.fb', 'Hz', 12, g.bis * 1.5, (d) => m.max(12, abstimmung(d)!), (d, v) => d[typ]['lp'] = portlaenge(d, v).clamp(.5, 300.0)),
         ];
@@ -372,7 +379,7 @@ Fund? rechneAuftrag(Suchauftrag a) {
     final v = e.verstoss - e.leistung.daneben(a.heft, Muss.von);
     return (entwurf: a.basis, leistung: e.leistung, punkte: e.hart, verstoss: v < 1e-9 ? 0 : v);
   }
-  final L = _Lauf(a), typ = a.basis['type'] as String, mitPorts = const ['br', 'bp', 'pm'].contains(typ);
+  final L = _Lauf(a), typ = a.basis['type'] as String, mitPorts = const ['br', 'bp', 'pm'].contains(typ) && !portEckig(a.basis[typ]);
   final funde = <(double, Json, List<double>)>[]; // (Punkte, Vorlage mit Zahl der Ports, Lage)
   final proben = <(double, Json, List<double>)>[];
   final start = [for (final d in a.start) (L.wert(d), d)]..sort((x, y) => y.$1.compareTo(x.$1));

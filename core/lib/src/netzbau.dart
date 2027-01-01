@@ -8,6 +8,7 @@ import 'filter.dart';
 import 'kanal.dart';
 import 'loeser.dart';
 import 'tabellen.dart';
+import 'text.dart';
 
 /// Daemmung ueber `fill`: grobe Schaetzung, nicht abgeglichen. Verlustfaktor und scheinbar groesseres Volumen.
 const _eta = [0.0, .05, .15, .3], _fvol = [1.0, 1.03, 1.08, 1.15];
@@ -20,10 +21,22 @@ double zahl(Map o, String k, [double sonst = 0]) => (o[k] as num?)?.toDouble() ?
 /// Raumwinkel je Box in Vielfachen von Pi: gleiche Boxen nebeneinander teilen sich den Raum.
 double raumwinkel(Json d) => zahl(d['env'], 'ang') / zahl(d['env'], 'boxen', 1);
 
-double _portS(Map b) => zahl(b, 'np') * m.pi * zahl(b, 'd') * zahl(b, 'd') / 4 / 1e4;
+/// Hat die Box einen eckigen Port (Breite pb, Hoehe ph)?
+bool portEckig(Map b) => zahl(b, 'pb') > 0 && zahl(b, 'ph') > 0;
+
+/// Durchmesser (cm) eines Ports. Ein eckiger zaehlt wie ein runder mit gleicher Flaeche, so rechnet auch Hornresp.
+double portD(Map b) => portEckig(b) ? 2 * m.sqrt(zahl(b, 'pb') * zahl(b, 'ph') / m.pi) : zahl(b, 'd');
+
+/// Flaeche (cm²) aller Ports zusammen.
+double portflaeche(Map b) => zahl(b, 'np') * (portEckig(b) ? zahl(b, 'pb') * zahl(b, 'ph') : m.pi * zahl(b, 'd') * zahl(b, 'd') / 4);
+
+/// Masse eines Ports als Text: "12" oder "30 x 5".
+String portmass(Map b) => portEckig(b) ? '${g6(zahl(b, 'pb'))} x ${g6(zahl(b, 'ph'))}' : g6(zahl(b, 'd'));
+
+double _portS(Map b) => portflaeche(b) / 1e4;
 
 /// Endkorrekturen (m): innen je Port, aussen alle Ports zusammen als eine Oeffnung.
-double _portEnde(Map b, double ang) => zahl(b, 'd') / 200 * (zahl(b, 'ek') + _ea * m.sqrt(zahl(b, 'np') * 2 / ang));
+double _portEnde(Map b, double ang) => portD(b) / 200 * (zahl(b, 'ek') + _ea * m.sqrt(zahl(b, 'np') * 2 / ang));
 
 /// Strahlt die Rueckseite der Membran frei? Bei geschlossener Muendung ohne Port immer, sonst kaeme kein Schall heraus.
 bool rueckOffen(Map b) => !(zahl(b, 'vrc') > 0) || zahl(b, 'zu') > 0 && !(zahl(b, 'pa') > 0);
@@ -139,7 +152,7 @@ Netz netz(Json d) {
 
   void leck(int i, double liter, double f) => teile.add(Leck(i, w('ql') * rc2 / (2 * m.pi * f * liter / 1000)));
   void port(int i) {
-    aussen(i, _portS(b), w('lp') / 100 + w('ek') * w('d') / 200, 'Port');
+    aussen(i, _portS(b), w('lp') / 100 + w('ek') * portD(b) / 200, 'Port');
     // QL bezieht sich wie bei Hornresp auf eine Frequenz, bei der ein Drittel der Portluft mitfedert
     if (w('ql') > 0) leck(i, portKammer(d), _portF(b, portKammer(d) + _portS(b) * w('lp') * 10 / 3, c, raumwinkel(d)));
   }

@@ -413,9 +413,10 @@ double? grenzfrequenz(double s1, double s2, double cm, String form, {double t = 
 
   List<(String, Object)> kam(int i, double v, [double? ap, double? lp]) =>
       [('Vc$i', _n2(v)), ('Lc$i', '1.00'), if (ap == null) ...[('L23', '0.00'), ('F23', '0.00')] else ...[('Ap$i', _n2(ap)), ('Lp$i', _n2(lp!))]];
-  final flaeche = w('np') * m.pi * w('d') * w('d') / 4, H = <(String, Object)>[], K = <(String, Object)>[];
+  final flaeche = portflaeche(b), H = <(String, Object)>[], K = <(String, Object)>[];
   final vtc = [('Vtc', _n2(w('vtc') * 1000)), ('Atc', _n2(w('vtc') > 0 ? (w('atc') > 0 ? w('atc') : drv('sd') * n) : 0))];
   void portHinweis(double ek) {
+    if (portEckig(b)) note.add(meldung('Hornresp kennt nur die Portflaeche. Breite und Hoehe stehen nicht in der Datei.'));
     if (w('np') > 1) note.add(meldung('Die Ports sind zu einem gleich grossen zusammengefasst.'));
     if ((w('ek') - ek).abs() > .01) note.add(meldung('Hornresp rechnet mit seiner eigenen Endkorrektur des Ports.'));
   }

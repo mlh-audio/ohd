@@ -73,6 +73,29 @@ double? _wert(Punkte p, double f) {
 
 String _hz(double f, double ende) => (f >= 1000 ? '${fmt(f / 1000, 0)}k' : fmt(f, 0)) + (f == ende ? ' Hz' : '');
 
+/// Richtwert als Linie im Diagramm: Name, Farbe, Wert bei der Frequenz f (null = gilt dort nicht).
+typedef Grenzlinie = (String, Color, double? Function(double));
+
+/// Gemessene Hoerschwelle der Gruppenlaufzeit (Blauert und Laws 1978). Darunter gibt es keine Messwerte.
+const _hoerschwelle = [(500.0, 3.2), (1000.0, 2.1), (2000.0, .9), (4000.0, 1.3), (8000.0, 1.9)];
+
+double? _laufzeitschwelle(double f) {
+  for (var i = 1; i < _hoerschwelle.length; i++) {
+    final (f0, t0) = _hoerschwelle[i - 1];
+    final (f1, t1) = _hoerschwelle[i];
+    if (f >= f0 * .999 && f <= f1 * 1.001) return t0 + (t1 - t0) * m.log(f / f0) / m.log(f1 / f0);
+  }
+  return null;
+}
+
+/// Die Richtwerte einer Ansicht.
+List<Grenzlinie> grenzlinien(String v) => switch (v) {
+      'v' => [(tr('{0} m/s (PA)', [17]), F.gelb, (_) => 17), (tr('{0} m/s (HiFi)', [10]), F.grau, (_) => 10)],
+      // Im Bass nur eine Faustregel: eine Schwingung
+      'gd' => [(tr('Faustregel 1/f'), F.gelb, (f) => f <= 500 * 1.001 ? 1000 / f : null), (tr('Hörschwelle ab 500 Hz'), F.grau, _laufzeitschwelle)],
+      _ => const [],
+    };
+
 /// Achsenbereich und Teilung fuer die senkrechte Achse.
 (double, double, double) achse(Ansicht a, String v, double mn, double mx, {double? xmax}) {
   switch (a.art) {
@@ -87,7 +110,7 @@ String _hz(double f, double ende) => (f >= 1000 ? '${fmt(f / 1000, 0)}k' : fmt(f
     default:
       final gd = a.art == Achse.laufzeit, pm = a.art == Achse.plusMinus;
       final lo = m.min(0.0, gd ? m.max(mn, -20.0) : pm ? m.max(mn * 1.05, -10.0) : 0.0);
-      final hi = [v == 'x' && xmax != null && xmax < mx * 6 ? xmax * 1.15 : 0.0, gd ? m.min(mx, 80.0) : pm ? m.min(mx * 1.05, 10.0) : mx * 1.08, 1e-3].reduce(m.max);
+      final hi = [v == 'x' && xmax != null && xmax < mx * 6 ? xmax * 1.15 : 0.0, v == 'v' && 17 < mx * 4 ? 18.5 : gd && mx > 1 ? m.min(25.0, mx * 2.5) : 0.0, gd ? m.min(mx, 80.0) : pm ? m.min(mx * 1.05, 10.0) : mx * 1.08, 1e-3].reduce(m.max);
       final st = teilung(lo, hi);
       return ((lo / st + 1e-9).floor() * st, (hi / st - 1e-9).ceil() * st, st);
   }
@@ -156,7 +179,7 @@ class _Kurvenmaler extends CustomPainter {
   @override
   void paint(Canvas c, Size g) {
     final W = g.width, H = g.height;
-    if (W < 120 || H < 100) return;
+    if (W < 120 || H < 70) return;
     final a = ansichten[b.ansicht]!, r = b.bereich, lim = b.ansicht == 'max' ? b.grenze : null, dB = a.istDb, phase = a.art == Achse.phase || a.art == Achse.zPhase;
     final unten = H - (lim != null ? 50 : 30), pw = W - _l - _r, rechts = W - _r;
     double X(double f) => _l + m.log(f / r.$1) / m.log(r.$2 / r.$1) * pw;
@@ -184,6 +207,27 @@ class _Kurvenmaler extends CustomPainter {
       c.drawRect(Rect.fromLTRB(_l, _t, rechts, Y(b.xmax!)), Paint()..color = F.gelb.withValues(alpha: .07));
       _strecke(c, _l, Y(b.xmax!), rechts, Y(b.xmax!), _strich(F.gelb), luecke: (6, 4));
     }
+    final richt = <Grenzlinie>[];
+    c.save();
+    c.clipRect(feld);
+    for (final g in grenzlinien(b.ansicht)) {
+      final p = Path();
+      var an = false, zu = false;
+      for (var i = 0; i <= 200; i++) {
+        final f = r.$1 * m.pow(r.$2 / r.$1, i / 200).toDouble(), v = g.$3(f);
+        if (v == null) {
+          an = false;
+          continue;
+        }
+        if (v >= lo && v <= hi) zu = true;
+        an ? p.lineTo(X(f), Y(klemm(v))) : p.moveTo(X(f), Y(klemm(v)));
+        an = true;
+      }
+      if (!zu) continue;
+      richt.add(g);
+      _gestrichelt(c, p, _strich(g.$2), 6, 4);
+    }
+    c.restore();
     final f3 = b.ansicht == 'spl' && b.f3 != null && b.f3! > r.$1 && b.f3! < r.$2 ? b.f3 : null;
     if (f3 != null) c.drawRect(Rect.fromLTRB(_l, _t, X(f3), unten), Paint()..color = const Color(0x38000000));
 
@@ -248,6 +292,24 @@ class _Kurvenmaler extends CustomPainter {
       marke = () {
         _strecke(c, kopfEnde, 17, kopfEnde + 12, 17, _strich(F.gelb), luecke: (5, 2));
         _text(c, s, kopfEnde + 18, 21, farbe: F.gelb);
+      };
+    }
+    if (richt.isNotEmpty) {
+      // Nur so viele Namen, wie in den Kopf passen
+      final teile = <(double, Grenzlinie)>[];
+      var x = kopfEnde;
+      for (final g in richt) {
+        final w = 18 + _breite(g.$1);
+        if (x + w > W - 4) break;
+        teile.add((x, g));
+        x += w + 14;
+      }
+      markeEnde = x - 14;
+      if (teile.isNotEmpty) marke = () {
+        for (final (x, g) in teile) {
+          _strecke(c, x, 17, x + 12, 17, _strich(g.$2), luecke: (5, 2));
+          _text(c, g.$1, x + 18, 21, farbe: g.$2);
+        }
       };
     }
     if (f3 != null) {
@@ -330,7 +392,7 @@ class _Zeitmaler extends CustomPainter {
   @override
   void paint(Canvas c, Size g) {
     final W = g.width, H = g.height, unten = H - 30, rechts = W - _r;
-    if (W < 120 || H < 100) return;
+    if (W < 120 || H < 70) return;
     const t0 = -10.0, t1 = 100.0;
     double X(double t) => _l + (t - t0) / (t1 - t0) * (rechts - _l);
     double Y(double v) => _t + (110 - v) / 220 * (unten - _t);
@@ -418,7 +480,7 @@ class _Kartenmaler extends CustomPainter {
   @override
   void paint(Canvas c, Size g) {
     final W = g.width, H = g.height, unten = H - 30, rechts = W - _r;
-    if (W < 120 || H < 100) return;
+    if (W < 120 || H < 70) return;
     final feld = Rect.fromLTRB(_l, _t, rechts, unten), r = k.bereich;
     double X(double f) => _l + m.log(f / r.$1) / m.log(r.$2 / r.$1) * feld.width;
     double Y(double v) => _t + (v - k.y0) / (k.y1 - k.y0) * feld.height;

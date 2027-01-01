@@ -75,6 +75,11 @@ List<String> hinweise(Json d, Kurven k, Kennzahlen z) {
   if ((typ == 'br' || typ == 'bp' || familie.containsKey(typ)) && z.vMax > 17) {
     h.add(meldung('Luft im Port wird bei vollem Pegel {0} m/s schnell ({1} Hz). Ab etwa 17 m/s hörbar, größerer Port hilft.', [n0(z.vMax), n0(z.vMaxF)]));
   }
+  if (portEckig(b)) {
+    final lang = m.max(zahl(b, 'pb'), zahl(b, 'ph')), kurz = m.min(zahl(b, 'pb'), zahl(b, 'ph'));
+    h.add(meldung('Der eckige Port ist wie ein runder mit gleicher Fläche gerechnet. Liegt er an einer Boxenwand, stimmt er etwas tiefer ab. Länge nach einer Messung anpassen.'));
+    if (kurz < 2 || lang / kurz > 10) h.add(meldung('Der Port ist sehr flach. Die Reibung an den Wänden ist nicht mitgerechnet, in echt arbeitet er schwächer.'));
+  }
   if (z.f3 == null) h.add(meldung('Keine untere Grenze (-3 dB) im berechneten Bereich gefunden.'));
   if (zahl(b, 'fill') > 0) h.add(meldung('Die Wirkung der Dämmung ist nur geschätzt.'));
   if (zahl(b, 'fr') > 0) {
