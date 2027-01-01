@@ -58,7 +58,8 @@ Alle Entwürfe werden automatisch gespeichert.
 | Zweites Diagramm | zwei Diagramme gleichzeitig sehen, zum Beispiel Pegel und Auslenkung |
 | Festhalten | die aktuelle Kurve stehen lassen und weiter ändern. Die Kennzahlen vergleichen dann mit ihr |
 | Springen zu | unter „Alle Werte“ und „Filter“ direkt zu einem Feld |
-| Messung laden | eine Messung (zum Beispiel FRD aus REW) über die Rechnung legen |
+| Messung laden | gemessenen Pegel (zum Beispiel FRD aus REW) oder gemessene Impedanz (zum Beispiel ZMA aus REW oder DATS) über die Rechnung legen. Danach stehen unter „Messung“ Versatz und Entfernen |
+| Form des Ports | bei Bassreflex und Bandpass 4. Ordnung: rund mit Durchmesser oder eckig mit Breite und Höhe |
 | Verlauf | zu einem früheren Stand zurückspringen |
 | Klick auf den Namen des gewählten Entwurfs (links) | umbenennen, Enter übernimmt, Esc bricht ab |
 | Rechtsklick auf einen Entwurf | umbenennen, duplizieren, löschen |
@@ -73,6 +74,25 @@ Alle Entwürfe werden automatisch gespeichert.
 | Kleinste Impedanz | wichtig für die Endstufe |
 | Maximal bei 50 Hz | lautester Pegel, bevor Hub, Wärme oder Endstufe begrenzen |
 | Luft im Port | über etwa 17 bis 20 m/s kann man die Luft hören |
+
+### Messung und Rechnung vergleichen
+
+Die Impedanz ist leicht zu messen und verrät viel. Beim Bassreflex liegt die Abstimmung nah am Tiefpunkt zwischen den beiden Höckern. Liegt er in der Messung tiefer als in der Rechnung, ist der Port in echt etwas zu lang. Enthält die Datei auch die Phase, erscheint sie unter „Impedanzphase“. Pegel und Impedanz lassen sich gleichzeitig laden und werden mit dem Entwurf gespeichert.
+
+### Gestrichelte Linien im Diagramm
+
+| Diagramm | Linie | Bedeutung |
+|---|---|---|
+| Auslenkung | Xmax | erlaubter Hub des Treibers |
+| Luftgeschwindigkeit | 17 m/s und 10 m/s | übliche Richtwerte für PA und HiFi. Darüber kann der Port rauschen, gerundete Kanten vertragen mehr |
+| Gruppenlaufzeit | 1/f bis 500 Hz | Faustregel für den Bass: eine Schwingung Verzögerung, zum Beispiel 20 ms bei 50 Hz. Gemessene Hörschwellen für so tiefe Töne sind uns nicht bekannt |
+| Gruppenlaufzeit | Hörschwelle ab 500 Hz | gemessen von Blauert und Laws (1978) |
+
+Bei der Gruppenlaufzeit zählt der Anstieg zum Bass hin. Ein langer Weg durchs Horn hebt die ganze Kurve an, das hört man nicht.
+
+### Eckiger Port
+
+Breite und Höhe sind Innenmaße je Port. Beim Umschalten bleibt die Fläche gleich. Gerechnet wird er wie ein runder Port mit gleicher Fläche, wie in Hornresp. Zwei Dinge fehlen dabei: Liegt der Schlitz an einer Boxenwand, stimmt er in echt etwas tiefer ab. Und in sehr flachen Schlitzen bremst die Reibung. Plane deshalb Spielraum bei der Länge ein und miss nach. „Optimieren“ behält Anzahl und Breite und sucht Höhe und Länge.
 
 ## Werkzeuge
 

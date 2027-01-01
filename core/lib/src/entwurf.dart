@@ -108,7 +108,7 @@ void _setzeVirtuell(Json d, String pfad, double wert) {
     if (wert <= 0) throw Fehler(meldung('Abstimmung muss groesser als 0 Hz sein'));
     final v = portKammer(d), lp = portlaenge(d, wert);
     if (lp < .5) {
-      throw Fehler(meldung('{0} Hz geht mit {1} x {2} cm Port in {3} L nicht: der Port waere kuerzer als 0,5 cm. Groesserer Port oder kleinere Abstimmung.', [g6(wert), b['np'], g6(b['d'] as num), g6(v)]));
+      throw Fehler(meldung('{0} Hz geht mit {1} x {2} cm Port in {3} L nicht: der Port waere kuerzer als 0,5 cm. Groesserer Port oder kleinere Abstimmung.', [g6(wert), b['np'], portmass(b), g6(v)]));
     }
     b['lp'] = lp;
   } else if (wert <= 0) {
@@ -132,6 +132,10 @@ Json setze(Json d0, Map<String, dynamic>? werte) {
   final d = kopie(d0) as Json;
   if (werte == null) return d;
   if (werte.keys.any(_istZusatz)) _mitZusatz(d);
+  // Wer nur den Durchmesser setzt, will einen runden Port
+  for (final t in const ['br', 'bp']) {
+    if (d['type'] == t && werte.containsKey('$t.d') && !werte.containsKey('$t.pb') && !werte.containsKey('$t.ph')) (d[t] as Map)..remove('pb')..remove('ph');
+  }
   final spaeter = <(String, double)>[];
   for (final MapEntry(key: pfad, value: w) in werte.entries) {
     final teile = pfad.split('.');
@@ -307,6 +311,7 @@ Json pruefe(Object? ein) {
 
   final b = block(bEin, T.felder, typ);
   zusatz(b, bEin, tz, typ);
+  if (b.containsKey('pb') != b.containsKey('ph') && tz.containsKey('pb')) throw Fehler(meldung('Ein eckiger Port braucht Breite und Hoehe: {0}.pb und {0}.ph beide setzen', [typ]));
   if (!b.containsKey('pa')) b.removeWhere((k, _) => k == 'pl' || k == 'pq');
   for (final liste in [if (T.segs != null) 'segs', if (T.segs2 != null) 'segs2']) {
     final ss = bEin[liste];

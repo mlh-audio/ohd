@@ -136,6 +136,11 @@ List<(String, String)> auffaelligkeiten(Json r, Ergebnis e) {
   if ((typ == 'br' || typ == 'bp' || familie.containsKey(typ)) && z.vMax > 17) {
     h.add((tr('Luft im Port wird {0} m/s schnell', [fmt(z.vMax, 0)]), tr('Bei vollem Pegel um {0} Hz. Ab etwa 17 m/s wird es hörbar, ein größerer Port hilft.', [fmt(z.vMaxF, 0)])));
   }
+  if (portEckig(b)) {
+    final lang = m.max(zahl(b, 'pb'), zahl(b, 'ph')), kurz = m.min(zahl(b, 'pb'), zahl(b, 'ph'));
+    if (kurz < 2 || lang / kurz > 10) h.add((tr('Der Port ist sehr flach'), tr('Die Reibung an den Wänden ist nicht mitgerechnet, in echt arbeitet er schwächer.')));
+    h.add((tr('Der eckige Port ist angenähert'), tr('Gerechnet wie ein runder mit gleicher Fläche. Liegt er an einer Boxenwand, stimmt er etwas tiefer ab. Länge nach einer Messung anpassen.')));
+  }
   if (z.f3 == null) h.add((tr('Keine untere Grenze gefunden'), tr('Der Pegel fällt im berechneten Bereich nicht um 3 dB ab.')));
   if (e.hubPassiv != null) h.add((tr('Passivmembran bewegt sich bis {0} mm', [fmt(e.hubPassiv, 0)]), tr('In eine Richtung, bei vollem Pegel. Vergleiche das mit dem erlaubten Hub im Datenblatt.')));
   if (zahl(b, 'zu') > 0 && zahl(b, 'vrc') > 0 && !(zahl(b, 'pa') > 0)) {
@@ -217,7 +222,10 @@ List<TreiberEintrag> ausDatenbank(Treiberdb db) => [
 
 // ---- Dateien
 /// Entwurfsdatei, auch fuer `ohd` und den MCP-Server.
-String alsDatei(Json d) => const JsonEncoder.withIndent(' ').convert({...rein(d), 'src': d['src'], if (d['meas'] != null) 'meas': d['meas']});
+String alsDatei(Json d) => const JsonEncoder.withIndent(' ').convert({...rein(d), 'src': d['src'], for (final k in messarten) if (d[k] != null) k: d[k]});
+
+/// Gemessene Kurven im Entwurf: Pegel und Impedanz.
+const messarten = ['meas', 'measz'];
 
 /// Entwurfsdatei (JSON) oder Hornresp-Export oeffnen.
 ({Json entwurf, List<String> hinweise}) oeffne(String text) {
@@ -233,10 +241,14 @@ String alsDatei(Json d) => const JsonEncoder.withIndent(' ').convert({...rein(d)
   if (!typen.containsKey(q['type'])) throw Fehler(tr('Das ist kein Entwurf aus dieser App.'));
   final r = pruefe(q);
   kennwerte(r);
-  final d = auffuellen(r..remove('format')), src = q['src'], me = q['meas'];
+  final d = auffuellen(r..remove('format')), src = q['src'];
   if (src is Map) d['src'] = <String, dynamic>{for (final e in src.entries) if (herkunftNamen.containsKey(e.value)) '${e.key}': e.value};
-  if (me is Map && me['pts'] is List && (me['pts'] as List).every((p) => p is List && p.length == 2 && p.every((x) => x is num))) {
-    d['meas'] = <String, dynamic>{'name': '${me['name'] ?? tr('Messung')}', 'pts': kopie(me['pts']), 'off': me['off'] is num ? me['off'] : 0};
+  for (final k in messarten) {
+    final me = q[k], z = k == 'measz';
+    if (me is! Map || me['pts'] is! List || (me['pts'] as List).isEmpty) continue;
+    final pts = me['pts'] as List, n = z && pts.first is List && (pts.first as List).length == 3 ? 3 : 2;
+    if (!pts.every((p) => p is List && p.length == n && p.every((x) => x is num && x.isFinite) && p[0] > 0)) continue;
+    d[k] = <String, dynamic>{'name': '${me['name'] ?? tr('Messung')}', 'pts': kopie(pts), if (!z) 'off': me['off'] is num ? me['off'] : 0};
   }
   d['name'] = kurz('${d['name']}', 60);
   return (entwurf: d, hinweise: const []);
@@ -244,17 +256,28 @@ String alsDatei(Json d) => const JsonEncoder.withIndent(' ').convert({...rein(d)
 
 String kurz(String s, int n) => String.fromCharCodes(s.runes.take(n));
 
-/// Messkurve: Zeilen mit Frequenz und Pegel, zum Beispiel FRD.
-List<List<double>> leseKurve(String text) {
+/// Messkurve: Zeilen mit Frequenz und Pegel, zum Beispiel FRD. Mit [impedanz] Frequenz, Ohm und, wenn jede Zeile sie hat, die Phase (ZMA).
+List<List<double>> leseKurve(String text, {bool impedanz = false}) {
   final p = <List<double>>[];
   for (final l in text.split(RegExp(r'\r?\n'))) {
     if (RegExp(r'^\s*[*#;"A-Za-z]').hasMatch(l)) continue;
-    final z = l.trim(), a = RegExp(r'[\t; ]').hasMatch(z) ? z.replaceAllMapped(RegExp(r',(?=\d)'), (_) => '.').split(RegExp(r'[\t; ]+')) : z.split(',');
+    final z = l.trim();
+    // "20.0, 8.5, 35": Das Komma trennt, wenn ein Leerzeichen folgt. Sonst ist es neben einem anderen Trenner ein Dezimalkomma
+    final a = RegExp(r',\s').hasMatch(z)
+        ? z.split(RegExp(r'[,;\s]+'))
+        : RegExp(r'[\t; ]').hasMatch(z)
+        ? z.replaceAllMapped(RegExp(r',(?=\d)'), (_) => '.').split(RegExp(r'[\t; ]+'))
+        : z.split(',');
     if (a.length < 2) continue;
     final f = double.tryParse(a[0]), v = double.tryParse(a[1]);
-    if (f != null && v != null && f > 0 && f.isFinite && v.isFinite) p.add([f, v]);
+    final ph = impedanz && a.length > 2 ? double.tryParse(a[2]) : null;
+    if (f != null && v != null && f > 0 && f.isFinite && v.isFinite) p.add([f, v, if (ph != null && ph.isFinite) ph]);
   }
-  if (p.length < 3) throw Fehler(tr('Keine Kurve gefunden. Erwartet werden Zeilen mit Frequenz und Pegel.'));
+  if (impedanz) {
+    if (p.length >= 3 && p.any((x) => x[1] <= 0)) throw Fehler(tr('Das ist keine Impedanz: Werte in Ohm sind immer größer als 0. Ist es eine Pegelmessung?'));
+    if (p.any((x) => x.length < 3)) for (final x in p) if (x.length > 2) x.removeLast();
+  }
+  if (p.length < 3) throw Fehler(impedanz ? tr('Keine Kurve gefunden. Erwartet werden Zeilen mit Frequenz und Ohm.') : tr('Keine Kurve gefunden. Erwartet werden Zeilen mit Frequenz und Pegel.'));
   return p..sort((a, b) => a[0].compareTo(b[0]));
 }
 

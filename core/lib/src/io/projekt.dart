@@ -24,7 +24,7 @@ const _projektnamen = {
 dynamic wertVon(dynamic v) => v is Map && v.containsKey('wert') ? v['wert'] : v;
 bool _an(dynamic x) => !(x == null || x == false || x == 0 || x == '' || x is Map && x.isEmpty || x is List && x.isEmpty);
 bool _anders(num a, num b) => (a - b).abs() > 1e-3 * m.max(a.abs(), b.abs());
-double _portS(Map b) => zahl(b, 'np') * m.pi * zahl(b, 'd') * zahl(b, 'd') / 4;
+double _portS(Map b) => portflaeche(b);
 
 final class Projekt {
   final String datei;
