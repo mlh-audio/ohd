@@ -123,6 +123,11 @@ for s, T in SPRACHEN.items():
     laden = f'<a class="knopf" href="{datei("open-horn-designer.dmg")}">{T["mac"]}</a><a class="knopf" href="{datei("open-horn-designer-setup.exe")}">{T["windows"]}</a>' if da else f'<a class="knopf" href="{REPO}">{T["knopf_fehlt"]}</a>'
     karten = lambda k, klein='': f(karussell(T[k], s, w, T, spiel, klein))
     schritte = ''.join(f'<li><b>{a}</b><p>{f(b)}</p></li>' for a, b in T['einrichten'][1])
+    # Warnungen beim ersten Start, erst mit einem Download sinnvoll
+    anker, titel, warum, mac, windows, alt = T['start']
+    meldung = lambda n, b, h, a: f'<img src="{w}warnung/{n}.png" width="{b}" height="{h}" loading="lazy" alt="{html.escape(a)}">'
+    weg = lambda k, bilder: f'<div><h3>{k[0]}</h3><div class="meldungen">{bilder}</div><ol>{"".join(f"<li>{x}</li>" for x in k[1])}</ol></div>'
+    start = f'<section class="breit start" id="{anker}"><div class="text"><h2>{titel}</h2><p>{warum}</p></div><div class="wege">{weg(mac, meldung("warning-mac", 516, 608, alt[0]))}{weg(windows, meldung("warning-windows-1", 532, 498, alt[1]) + meldung("warning-windows-2", 532, 498, alt[2]))}</div></section>\n' if da else ''
     app = {
         '@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Open Horn Designer', 'url': ADRESSE + T['ordner'], 'description': T['text'],
         'applicationCategory': 'DesignApplication', 'operatingSystem': 'macOS, Windows', 'inLanguage': list(SPRACHEN), 'isAccessibleForFree': True,
@@ -172,7 +177,7 @@ for s, T in SPRACHEN.items():
 <section class="breit spalten"><div><h2>{T['hornresp'][0]}</h2>{f(T['hornresp'][1])}</div><div><h2>{T['gleich'][0]}</h2>{T['gleich'][1]}{tabelle(T['gleich'][2], T['gleich'][3])}{f(T['gleich'][4])}</div></section>
 <section class="breit paar" id="feedback"><div class="text">{kopf('feedback')}<p>{T['feedback'][2]}</p><div class="tun"><a class="knopf" href="{REPO}/issues/new/choose">{T['feedback'][3]}</a><a class="knopf leer" href="mailto:{POST}?subject=Open%20Horn%20Designer">{T['feedback'][4]}</a></div></div><div class="vorfuehrung">{film('feedback', s, w, T['aufnahme'] + 'Feedback')}<p class="klein">{spiel}</p></div></section>
 <section class="breit laden" id="download"><div class="text"><h2>{T['laden']}</h2>{f(T['laden_da' if da else 'laden_fehlt'])}<div class="tun">{laden}</div></div><div class="text"><p>{T['stern_text']}</p>{stern}</div></section>
-</main>
+{start}</main>
 <footer><div class="breit"><ul>{links(T['fuss_links'])}</ul><p>{T['fuss']}</p></div></footer>
 </body>
 </html>
@@ -183,6 +188,9 @@ for s, T in SPRACHEN.items():
 
 for ordner in ('bilder', 'schrift'):
     shutil.copytree(HIER / ordner, ziel / ordner, dirs_exist_ok=True)
+(ziel / 'warnung').mkdir(exist_ok=True)
+for datei in (WURZEL / 'docs/images').glob('warning-*.png'):
+    shutil.copy(datei, ziel / 'warnung')
 for datei in (HIER / 'stil.css', HIER / 'kurven.svg', HIER / 'beleben.js', HIER / 'hintergrund.js', WURZEL / 'docs/images/logo.svg'):
     shutil.copy(datei, ziel)
 shutil.copy(WURZEL / 'docs/images/social-preview.png', ziel / 'vorschau.png')

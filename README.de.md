@@ -44,6 +44,31 @@ Basshörner, Tapped Horns, Paraflex und Subwoofer. Eine kostenlose Hornresp-Alte
 - **Mac (ab macOS 12, Intel und Apple-Chips):** [open-horn-designer.dmg](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer.dmg) laden, öffnen und die App in „Programme“ ziehen
 - **Windows (64 Bit):** [open-horn-designer-setup.exe](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer-setup.exe) laden, öffnen und dem Installationsprogramm folgen
 
+### Beim ersten Start kommt eine Warnung
+
+Mac und Windows warnen vor Programmen, deren Entwickler sie nicht kennen. Die Anmeldung als Entwickler kostet Geld, und dieses Projekt ist kostenlos. Die Meldung heißt nicht, dass etwas Schädliches gefunden wurde. Lade die App trotzdem nur von dieser Seite. Nach dem ersten Start öffnet sie sich normal, nach einem Update kann die Warnung wiederkommen.
+
+<details>
+<summary><b>Mac: So öffnest du die App</b></summary>
+
+<img src="docs/images/warning-mac.png" width="220" alt="Meldung auf dem Mac: „Open Horn Designer“ kann nicht geöffnet werden, weil Apple es nicht prüfen kann">
+
+1. Auf „OK“ oder „Fertig“ klicken, nicht auf „In den Papierkorb legen“. Je nach macOS-Version sieht die Meldung etwas anders aus.
+2. Systemeinstellungen öffnen, „Datenschutz & Sicherheit“ wählen und nach unten scrollen.
+3. Auf „Dennoch öffnen“ klicken und bestätigen.
+
+</details>
+
+<details>
+<summary><b>Windows: So öffnest du die App</b></summary>
+
+<img src="docs/images/warning-windows-1.png" width="300" alt="Meldung von Windows: Der Computer wurde durch Windows geschützt, mit dem Link More info"> <img src="docs/images/warning-windows-2.png" width="300" alt="Dieselbe Meldung nach dem Klick, mit dem Knopf Run anyway">
+
+1. Auf „Weitere Informationen“ klicken (englisch: „More info“).
+2. Auf „Trotzdem ausführen“ klicken („Run anyway“).
+
+</details>
+
 Die Befehlszeile und alle Versionen liegen unter [Releases](https://github.com/mlh-audio/open-horn-designer/releases). Du kannst die App auch [selbst bauen](app/README.md).
 
 Die App ist noch nicht bei Microsoft oder Apple angemeldet. Darum warnen beide Systeme beim ersten Start. Die [Anleitung](docs/de/anleitung.md#installieren) zeigt, was du anklickst.

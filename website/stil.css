@@ -69,7 +69,7 @@ section { padding-top: clamp(4.5rem, 10vw, 9rem); }
 .lebt .buehne, .lebt .tief { background: none; }
 .lebt .buehne::before { display: none; }
 .lebt .text p, .lebt .spalten p { color: #c6c6cc; }
-.lebt .held, .lebt .text, .lebt .einrichten, .lebt .spalten, .lebt .formen, .lebt footer { text-shadow: 0 0 10px var(--tief), 0 0 3px var(--tief); }
+.lebt .held, .lebt .text, .lebt .einrichten, .lebt .wege, .lebt .spalten, .lebt .formen, .lebt footer { text-shadow: 0 0 10px var(--tief), 0 0 3px var(--tief); }
 .lebt .knopf { text-shadow: none; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -135,6 +135,15 @@ td:not(:first-child) { white-space: nowrap; }
 .spalten table + p { margin-top: 1.2rem; }
 .laden { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem clamp(2rem, 7vw, 6rem); align-items: end; padding-bottom: clamp(4.5rem, 10vw, 8rem); }
 .laden .tun { margin-top: 1.4rem; }
+/* Erster Start: die Meldungen von Mac und Windows, darunter die Schritte */
+.start { padding-top: 0; padding-bottom: clamp(4.5rem, 10vw, 8rem); }
+.wege { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 3rem clamp(2rem, 5vw, 4.5rem); margin-top: 2.4rem; }
+.meldungen { display: flex; gap: 1.2rem; margin: 1rem 0 1.4rem; }
+.meldungen img { display: block; flex: 0 1 auto; min-width: 0; width: auto; max-width: 100%; height: 300px; object-fit: contain; }
+.wege ol { margin: 0; padding-left: 1.4rem; color: #c6c6cc; }
+.wege li { margin-bottom: .5rem; padding-left: .3rem; }
+.wege li::marker { color: var(--link); font-weight: 600; }
+
 footer { border-top: 1px solid var(--linie); padding-block: 2rem 3rem; font-size: .95rem; }
 footer ul { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-bottom: 1rem; }
 footer p { max-width: 75ch; margin: 0; }
@@ -142,7 +151,7 @@ footer p { max-width: 75ch; margin: 0; }
 @media (max-width: 960px) {
   .paar, .links, .tief .paar, .tief .links, .spalten, .quer, .laden, .bahn article { grid-template-columns: minmax(0, 1fr); }
   .links > .text { order: 0; }
-  .einrichten ol, .befehle { grid-template-columns: minmax(0, 1fr); }
+  .wege, .einrichten ol, .befehle { grid-template-columns: minmax(0, 1fr); }
   .bahn article { align-content: start; }
   .formen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -156,6 +165,8 @@ footer p { max-width: 75ch; margin: 0; }
   .formen li { font-size: .85rem; hyphens: auto; }
   .formen svg { width: 66px; height: 42px; margin-left: -6px; }
   .bahn { margin-inline: -1.25rem; padding-inline: 1.25rem; scroll-padding-inline: 1.25rem; }
+  .meldungen { flex-direction: column; }
+  .meldungen img { height: auto; max-height: 300px; align-self: flex-start; }
   .terminal { padding: 1.1rem; font-size: .8rem; }
   .film .weit { display: none; }
   .film .klein { display: block; }

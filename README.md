@@ -44,6 +44,31 @@ Bass horns, tapped horns, Paraflex and subwoofers. A free Hornresp alternative f
 - **Mac (macOS 12 or later, Intel and Apple chips):** download [open-horn-designer.dmg](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer.dmg), open it and drag the app into “Applications”
 - **Windows (64 bit):** download [open-horn-designer-setup.exe](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer-setup.exe), open it and follow the installer
 
+### You will see a warning at the first start
+
+Mac and Windows warn about programs whose developer they do not know. Registering as a developer costs money, and this project is free. The message does not mean that anything harmful was found. Still, only download the app from this page. After the first start it opens normally; after an update the warning can come back.
+
+<details>
+<summary><b>Mac: how to open the app</b></summary>
+
+<img src="docs/images/warning-mac.png" width="220" alt="Mac message: “Open Horn Designer” can’t be opened because Apple cannot check it">
+
+1. Click “OK” or “Done”, not “Move to Trash”. The message looks a little different depending on your macOS version.
+2. Open System Settings, choose “Privacy & Security” and scroll down.
+3. Click “Open Anyway” and confirm.
+
+</details>
+
+<details>
+<summary><b>Windows: how to open the app</b></summary>
+
+<img src="docs/images/warning-windows-1.png" width="300" alt="Windows message: Windows protected your PC, with the link More info"> <img src="docs/images/warning-windows-2.png" width="300" alt="The same message after the click, with the button Run anyway">
+
+1. Click “More info”.
+2. Click “Run anyway”.
+
+</details>
+
 The command line tool and all versions are on the [Releases](https://github.com/mlh-audio/open-horn-designer/releases) page. You can also [build the app yourself](app/README.md).
 
 The app is not registered with Microsoft or Apple yet, so both systems show a warning at the first start. The [manual](docs/en/manual.md#installing) shows what to click.
