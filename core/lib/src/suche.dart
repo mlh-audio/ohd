@@ -162,7 +162,10 @@ bool besser(Fund a, Fund? b) => b == null || (a.verstoss != b.verstoss ? a.verst
 const schnellsuche = 1000;
 
 /// Varianten, mit denen die Suche auch bei vielen Massen verlaesslich wird.
-int suchumfang(Json d, Pflichtenheft g) => 1500 + 700 * suchmasse(d, g).length;
+int suchumfang(Json d, Pflichtenheft g) {
+  final n = suchmasse(d, g).length;
+  return 1500 + 700 * n + (n > 6 ? m.min(1500 * (n - 6), 5000) : 0);
+}
 
 final class _Lauf {
   final Suchauftrag a;
