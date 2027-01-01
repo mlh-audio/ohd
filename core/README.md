@@ -28,7 +28,7 @@ The file format is called `hornlab-entwurf/1`, after the earlier Python version 
 
 ## Testing
 
-`dart test` checks the engine, the commands and two sets of Hornresp curves (42 and 67 cases). `dart run pruefung/golden.dart test/golden` shows the difference for each case. `python pruefung/filter_scipy.py` compares the filters with scipy.
+`dart test` checks the engine, the commands and two sets of Hornresp curves (42 and 67 cases), plus 28 Paraflex cases (`test/hornresp_paraflex.json`). `dart run pruefung/golden.dart test/golden` shows the difference for each case. `python pruefung/filter_scipy.py` compares the filters with scipy.
 
 During development, 22,000 random designs of all types were also compared with the independent Python version. The SPL differed by at most 0.0000002 dB. That version is not part of this repository, its results for one example per type are in `test/beispiele`.
 

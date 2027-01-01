@@ -151,9 +151,12 @@ double _z(Map<String, String> o, String k, [double sonst = 0]) {
     b = {'tap1': 1, 'tap2': cfg == 'TH1' || ss.length == 3 ? 2 : 3};
   } else {
     final w = R['CHAMBER']!.take(6).toList(), k = [for (final x in w) x.$1];
-    if (k.join(' ') != 'S6 Con S8 Con S9 Con') throw Fehler(meldung('Diese Paraflex-Variante (Form der Abschnitte 5 bis 7) wird noch nicht gelesen'));
+    final f = [for (final i in const [1, 3, 5]) const ['Con', 'Exp', 'Par'].indexOf(k.elementAtOrNull(i) ?? '')];
+    if (k.length != 6 || k[0] != 'S6' || k[2] != 'S8' || k[4] != 'S9' || f.contains(-1) || f[0] != f[1]) {
+      throw Fehler(meldung('Diese Paraflex-Variante (Form der Abschnitte 5 bis 7) wird noch nicht gelesen'));
+    }
     typ = 'ph';
-    b = {for (final (i, n) in const ['s6', 'l5', 's8', 'l6', 's9', 'l7'].indexed) n: _z({n: w[i].$2}, n), 'art': int.parse(cfg[2])};
+    b = {for (final (i, n) in const ['s6', 'l5', 's8', 'l6', 's9', 'l7'].indexed) n: _z({n: w[i].$2}, n), 'art': int.parse(cfg[2]), 'f6': f[1], 'f7': f[2]};
   }
   if (ss.isNotEmpty) b.addAll({'a0': a0, 'segs': ss});
   if (zu && (typ == 'horn' || typ == 'od')) b['zu'] = 1;
@@ -467,7 +470,9 @@ double? grenzfrequenz(double s1, double s2, double cm, String form, {double t = 
         final k = w('vtc') > 0 && w('ap') > 0;
         K.addAll([('Vrc', _n2(w('vrc'))), ('Lrc', _n2(w('vrc') > 0 ? quer(w('vrc')) : 0)), ('Ap1', _n2(k ? w('ap') : 0)), ('Lp', _n2(k ? w('lp') : 0)), ...vtc]);
       case 'ph':
-        K.addAll([('S6', _n2(w('s6'))), ('Con', _n2(w('l5'))), ('S8', _n2(w('s8'))), ('Con', _n2(w('l6'))), ('S9', _n2(w('s9'))), ('Con', _n2(w('l7')))]);
+        if (w('fr5') > 0 || w('fr6') > 0 || w('fr7') > 0) note.add(meldung('Der Daemmstoff in den Abschnitten 5 bis 7 fehlt in der Datei. Hornresp kann ihn nur im Loudspeaker Wizard einstellen, nicht speichern.'));
+        final f6 = const ['Con', 'Exp', 'Par'][w('f6').toInt()], f7 = const ['Con', 'Exp', 'Par'][w('f7').toInt()];
+        K.addAll([('S6', _n2(w('s6'))), (f6, _n2(w('l5'))), ('S8', _n2(w('s8'))), (f6, _n2(w('l6'))), ('S9', _n2(w('s9'))), (f7, _n2(w('l7')))]);
       default:
         final v = rueckOffen(b) ? 0.0 : w('vrc'), port = v > 0 && w('pa') > 0;
         if (v == 0 && w('vrc') > 0) note.add(meldung('Die Rueckkammer fehlt in der Datei, bei geschlossener Muendung strahlt die Rueckseite frei.'));

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Paraflex: segments 5 to 7 can now also be exponential or parabolic, and can hold damping material. Hornresp files with these shapes can be read and written
+- Paraflex checked against 28 more Hornresp cases, including PH2: SPL, impedance, excursion and phase agree within 0.001 dB (0.01 dB with damping material, where Hornresp exports two decimals)
+- Paraflex PH2 and PH4: the driver now has the same polarity as in Hornresp, which turns the phase by 180 degrees. SPL, impedance and excursion are unchanged
+- Paraflex: the acoustic impedance is now taken at the start of segment 2. That matches Hornresp for PH1, PH3 and PH4, for PH2 Hornresp shows a different curve
+
 ## 0.1.0
 
 First preview.

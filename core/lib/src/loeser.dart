@@ -66,8 +66,11 @@ final class Netz {
 
   /// Bezugsflaeche der normierten Impedanz vor der Membran.
   final double s0;
+
+  /// Kanal, in den hinein die normierte Impedanz gilt. Ohne Angabe: alles vor der Membran ausser der Kammer.
+  final Kanal? hals;
   final List<Oeffnung> oeffnungen;
-  Netz(this.n, this.teile, this.treiber, this.s0) : oeffnungen = [for (final t in teile) if (t is Oeffnung) t];
+  Netz(this.n, this.teile, this.treiber, this.s0, {this.hals}) : oeffnungen = [for (final t in teile) if (t is Oeffnung) t];
 }
 
 /// Bauteil der passiven Weiche, von der Endstufe zur Box. SI (H, F, Ohm), 0 = nicht vorhanden.
@@ -198,7 +201,7 @@ final class Rechner {
     if (k >= 1) return _rechne(n, o, alles, wiederverwenden);
     final strom = Float64List(F * 9);
     _rechne(n, o, false, true, merke: strom);
-    return _rechne(Netz(n.n, n.teile, n.treiber.mitBl(n.treiber.bl * k), n.s0), o, alles, wiederverwenden, strom: strom);
+    return _rechne(Netz(n.n, n.teile, n.treiber.mitBl(n.treiber.bl * k), n.s0, hals: n.hals), o, alles, wiederverwenden, strom: strom);
   }
 
   /// [merke]: nur Strom und Impedanz ausrechnen und dort ablegen. [strom]: diese Werte benutzen statt der eigenen.
@@ -209,6 +212,7 @@ final class Rechner {
     final op = n.oeffnungen, st = [for (final x in op) _strahler(x.s, c, rho, ang)];
     Float64List? kv; // Leitwert der Kammer direkt vor der Membran
     if (alles) kv = Float64List(F * 2);
+    Float64List? yh; // Leitwerte des Kanals [Netz.hals]: (Anfang, Anfang) und (Anfang, Ende)
 
     for (final t in n.teile) {
       final ii = (t.i * N + t.i) * 2;
@@ -252,7 +256,12 @@ final class Rechner {
         case Kanal():
           _kette.rechne(t.st, c, rho);
           if (t.j >= 0) _entarte(t.st, rho * c);
+          if (alles && identical(t, n.hals)) {
+            yh = Float64List(F * 4);
+            for (final (o, j) in [(0, t.i), (2, t.j)]) _merke(Y, yh, o, (t.i * N + j) * 2, B, -1);
+          }
           _kanal(t, N, B, Y);
+          if (yh != null && identical(t, n.hals)) for (final (o, j) in [(0, t.i), (2, t.j)]) _merke(Y, yh, o, (t.i * N + j) * 2, B, 1);
       }
     }
 
@@ -420,8 +429,16 @@ final class Rechner {
         M.schnelle[i] = sm * ga;
         M.druckVorn[i] = m.sqrt(p1 * p1 + p2 * p2) * ga;
         M.druckHinten[i] = m.sqrt(q[h * 2] * q[h * 2] + q[h * 2 + 1] * q[h * 2 + 1]) * ga;
-        final u1 = sr * nd * d.sd - (kv![i * 2] * p1 - kv[i * 2 + 1] * p2), u2 = si * nd * d.sd - (kv[i * 2] * p2 + kv[i * 2 + 1] * p1);
-        final (z1, z2) = cdiv(p1, p2, u1, u2);
+        final double z1, z2;
+        if (yh != null) {
+          final a = n.hals!.i * 2, b = n.hals!.j * 2, g = i * 4;
+          final u1 = yh[g] * q[a] - yh[g + 1] * q[a + 1] + yh[g + 2] * q[b] - yh[g + 3] * q[b + 1];
+          final u2 = yh[g] * q[a + 1] + yh[g + 1] * q[a] + yh[g + 2] * q[b + 1] + yh[g + 3] * q[b];
+          (z1, z2) = cdiv(q[a], q[a + 1], u1, u2);
+        } else {
+          final u1 = sr * nd * d.sd - (kv![i * 2] * p1 - kv[i * 2 + 1] * p2), u2 = si * nd * d.sd - (kv[i * 2] * p2 + kv[i * 2 + 1] * p1);
+          (z1, z2) = cdiv(p1, p2, u1, u2);
+        }
         final zn = n.s0 / (rho * c);
         M.halsR[i] = z1 * zn;
         M.halsX[i] = z2 * zn;
@@ -429,6 +446,14 @@ final class Rechner {
     }
     if (merke == null) laufzeit(K.phase, w, K.gd);
     return K;
+  }
+
+  /// Einen Eintrag der Matrix je Frequenz zu [ziel] zaehlen, [q] = -1 vor und 1 nach dem Einbau eines Bauteils gibt dessen Anteil.
+  void _merke(Float64List Y, Float64List ziel, int o, int e, int B, double q) {
+    for (var i = 0; i < F; i++) {
+      ziel[i * 4 + o] += q * Y[i * B + e];
+      ziel[i * 4 + o + 1] += q * Y[i * B + e + 1];
+    }
   }
 
   /// Ist ein verlustfreier Kanal genau ein Vielfaches der halben Wellenlaenge lang, wird B = 0 und die Leitwertmatrix unendlich.

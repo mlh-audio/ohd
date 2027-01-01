@@ -88,7 +88,7 @@ Liest und schreibt Hornresp-Dateien. Exportiert Pegel (FRD) und Impedanz (ZMA) f
 
 ### Paraflex
 
-Die vier Paraflex-Arten PH1 bis PH4 sind wie in Hornresp eingebaut, mit jedem Abschnitt und jeder Länge. Für eine erste Idee gibt es auch eine vereinfachte Paraflex.
+Die vier Paraflex-Arten PH1 bis PH4 sind wie in Hornresp eingebaut, mit jedem Abschnitt, jeder Länge, allen drei Trichterformen von Hornresp und Dämmstoff in jedem Abschnitt. Für eine erste Idee gibt es auch eine vereinfachte Paraflex.
 
 Name und Konstruktionen stammen von Matthew Morgan J. und der [High Order Quarterwave Society](https://github.com/High-Order-Quarterwave-Society). Ihre Baupläne sind nicht Teil dieses Projekts.
 
@@ -155,6 +155,8 @@ Der Rechenkern wurde gegen [Hornresp](http://www.hornresp.net/) validiert, den b
 | Bandpass 6. Ordnung in Reihe und 8. Ordnung parallel | 0,35 dB, an einer schmalen Resonanz über 490 Hz |
 
 Das sind 42 Referenzfälle. Weitere 67 prüfen Filter, Weiche, Spule mit Verlusten und ähnliche Zusätze. Die meisten davon bleiben unter 0,02 dB. Der Rest bleibt unter 0,45 dB, vor allem dort, wo Hornresp bekannt anders rechnet.
+
+Die vier Paraflex-Arten haben 28 eigene Fälle: PH1 bis PH4 stimmen auf 0,001 dB überein, mit Dämmstoff in den hinteren Abschnitten auf 0,01 dB.
 
 Das solltest du wissen:
 

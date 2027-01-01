@@ -13,7 +13,7 @@ const format = 'hornlab-entwurf/1';
 const formen = ['con', 'exp', 'hyp', 'par', 'tra', 'os'];
 
 /// Felder, die ganze Zahlen sind.
-const ganz = {'np', 'fill', 'tap', 'tap1', 'tap2', 'art', 'n', 'iso', 'boxen', ..._nurAnAus};
+const ganz = {'np', 'fill', 'tap', 'tap1', 'tap2', 'art', 'f6', 'f7', 'n', 'iso', 'boxen', ..._nurAnAus};
 const _nurAnAus = {'wirk', 'vl', 'zu'};
 
 typedef Json = Map<String, dynamic>;
