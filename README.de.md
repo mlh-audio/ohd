@@ -23,7 +23,7 @@ Basshörner, Tapped Horns, Paraflex und Subwoofer. Eine kostenlose Hornresp-Alte
 ![Entwurfsseite mit einem Basshorn und seiner Pegelkurve](docs/images/de/design.png)
 
 - **20 Bauformen:** geschlossen, Bassreflex, Passivmembran, Bandpass, Transmission Line, Basshorn, Tapped Horn, Compound Horn, Paraflex und mehr
-- **1969 Treiber** von 32 Herstellern wie 18 Sound, B&C, Celestion, Dayton Audio, FaitalPRO, RCF, SB Acoustics und Scan-Speak, sofort benutzbar
+- **1975 Treiber** von 33 Herstellern wie 18 Sound, B&C, Celestion, Dayton Audio, FaitalPRO, RCF, SB Acoustics und Scan-Speak, sofort benutzbar
 - **Gegen Hornresp geprüft:** 109 gespeicherte Vergleiche laufen bei jedem Test mit
 - **Eine Million Varianten in Sekunden** auf der Befehlszeile
 - **Arbeitet mit KI:** Über den eingebauten MCP-Server rechnen Claude und andere Assistenten Boxen für dich
@@ -76,11 +76,11 @@ Leg deine Entwürfe übereinander oder lade eine Messung aus REW über die Rechn
 | Beyma | 99 | Peerless | 50 | Mivoc | 13 |
 | Lavoce | 95 | SEAS | 46 | Omnes Audio | 8 |
 | SB Acoustics | 86 | Oberton | 44 | Gradient | 7 |
-| Celestion | 82 | SB Audience | 44 | Accuton | 3 |
-| Wavecor | 82 | Tang Band | 36 | Mark Audio | 2 |
-| Sica | 81 | Fostex | 29 |  |  |
+| Celestion | 82 | SB Audience | 44 | HOQS | 6 |
+| Wavecor | 82 | Tang Band | 36 | Accuton | 3 |
+| Sica | 81 | Fostex | 29 | Mark Audio | 2 |
 
-Bei jedem Treiber stehen die Datenblattwerte und ihre Quelle, dazu, wofür der Hersteller ihn anbietet: HiFi (687), PA (1282), Car-HiFi (161) oder Instrumente (87). Manche Treiber gehören zu mehreren Bereichen. Was du nicht brauchst, schaltest du ab, dann übergeht es die automatische Suche. **Die Datenbank wächst weiter.** Eigene Treiber kannst du in der App anlegen oder [für alle ergänzen](docs/de/treiber.md).
+Bei jedem Treiber stehen die Datenblattwerte und ihre Quelle, dazu, wofür der Hersteller ihn anbietet: HiFi (687), PA (1288), Car-HiFi (161) oder Instrumente (87). Manche Treiber gehören zu mehreren Bereichen. Was du nicht brauchst, schaltest du ab, dann übergeht es die automatische Suche. **Die Datenbank wächst weiter.** Eigene Treiber kannst du in der App anlegen oder [für alle ergänzen](docs/de/treiber.md).
 
 ### Dateien austauschen
 
