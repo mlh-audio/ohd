@@ -190,7 +190,7 @@ const wertekarten = <String, List<(String, List<String>)>>{
   'od': [('Sitz des Treibers', ['tap']), ..._rk, ('Mündung', ['zu'])],
   'ch': [('Sitz des Treibers', ['tap']), ('Vorkammer', ['vtc', 'atc', 'ap', 'lp']), ('Kammer hinten', ['vrc'])],
   'ph': [('Hinterer Weg', ['art', 's6', 'l5', 's8', 'l6', 's9', 'l7']), ('Dämmung des hinteren Wegs', ['fr5', 'fr6', 'fr7'])],
-  'pf': [('Kammer hinten', ['vc']), ('Kurzer Weg', ['ls', 'ss']), ('Langer Weg', ['ll', 'sl']), ('Mündung', ['sm', 'le'])],
+  'pf': [('Kammer vor der Membran', ['vc']), ('Kurzer Weg', ['ls', 'ss']), ('Langer Weg', ['ll', 'sl']), ('Mündung', ['sm', 'le'])],
 };
 List<(String, List<String>)> _familienkarten(String t) {
   final k = [for (final w in werte[t]!) w.pfad.split('.').last];

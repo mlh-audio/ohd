@@ -70,7 +70,7 @@ const typen = <String, Typ>{
   'pf': Typ('Paraflex, vereinfacht', {
     'ls': Feld('Kurzer Weg, Laenge', 'cm', 1, 600, 80),
     'ss': Feld('Kurzer Weg, Anfang', 'cm²', 10, 10000, 700),
-    'vc': Feld('Kammer hinten', 'L', 0.1, 1000, 25),
+    'vc': Feld('Kammer vor der Membran', 'L', 0.1, 1000, 25),
     'll': Feld('Langer Weg, Laenge', 'cm', 1, 1000, 260),
     'sl': Feld('Langer Weg, Flaeche', 'cm²', 10, 10000, 750),
     'sm': Feld('Muendung', 'cm²', 10, 20000, 2400),
