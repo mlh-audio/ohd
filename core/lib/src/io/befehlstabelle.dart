@@ -157,7 +157,7 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
     'spl_min': _splMin,
     'ripple_max': P(_zahl, 'Welligkeit im Einsatzbereich höchstens in dB, 0 = egal. Standard: 6, mit keep_dimensions egal'),
     'air_max': P(_zahl, 'Luft in Ports und Kanälen höchstens in m/s bei vollem Pegel, 0 = egal. 17 für PA, 10 für HiFi. Standard: 17, mit keep_dimensions egal'),
-    'z_min': P(_zahl, 'Impedanz mindestens in Ohm, 0 = egal. Standard: 3, mit keep_dimensions egal'),
+    'z_min': P(_zahl, 'Impedanz mindestens in Ohm, 0 = egal. Standard: 2.4 (passt für 4-Ohm-Treiber), mit keep_dimensions egal'),
     'amplifier_w': P(_zahl, 'Leistung der Endstufe je Treiber in W, für alle Impedanzen gleich. Ohne Angabe begrenzt sie nicht'),
     'drivers_per_box': P(_ganz, 'Treiber je Box, Standard: wie im Entwurf, sonst 1'),
     'wiring': P({

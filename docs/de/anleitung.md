@@ -100,7 +100,7 @@ Darunter steht, was den Pegel begrenzt und welche lockerere Vorgabe wie viel bri
 | Spielt ab | tiefste Frequenz, bis zu der alle Vorgaben eingehalten sind |
 | Luftgeschwindigkeit | schnellste Luft in Ports, Öffnungen und inneren Kanälen bei vollem Pegel |
 
-Die Vorschläge halten auch Regeln für den Bau ein: Der Treiber passt in die Kammer, Ports sind nicht zu lang oder zu groß für sie, Hörner werden nach außen weiter. Das sind Erfahrungswerte. Ob sich das Gehäuse gut falten lässt, prüft die App nicht.
+Die Vorschläge halten auch Regeln für den Bau ein: Der Treiber passt in die Kammer, Ports sind nicht zu lang oder zu groß für sie, Hörner öffnen sich deutlich, und ihre Mündung ist mindestens so groß wie die Membran. Für ein Horn ist eine sehr kleine Box deshalb oft nicht möglich. Das sind Erfahrungswerte. Ob sich das Gehäuse gut falten lässt, prüft die App nicht.
 
 ## Vergleichen
 

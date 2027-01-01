@@ -16,6 +16,9 @@ enum Suchziel { tief, laut, glatt, klein, ausgewogen, luft, impedanz }
 /// Die Forderungen, einzeln lockerbar. [von] meint den Beginn des Einsatzbereichs.
 enum Muss { volumen, pegel, von, welligkeit, luft, impedanz }
 
+/// Ab hier geht eine Box als 4-Ohm-Box durch. Viele Treiber mit 4 Ohm Nennimpedanz haben nur 2,5 bis 3 Ohm Gleichstromwiderstand, zwei davon parallel oder 2 Ohm liegen klar darunter.
+const vierOhm = 2.4;
+
 /// Was die Box koennen muss. Alles sind Grenzen, kein Gewinn an anderer Stelle wiegt sie auf. null = egal.
 final class Pflichtenheft {
   /// Einsatzbereich (Hz). Nur hier zaehlen Pegel, Welligkeit und Luft. Der Pegel darf am unteren Ende hoechstens 3 dB unter dem Mittel liegen.
@@ -24,7 +27,7 @@ final class Pflichtenheft {
   /// Luftvolumen hoechstens (L), Maximalpegel ueberall im Bereich mindestens (dB), Welligkeit hoechstens (dB von Spitze zu Tal),
   /// Impedanz mindestens (Ohm), Luft in Ports und Kanaelen hoechstens (m/s).
   final double? volumen, pegel, welligkeit, impedanz, luft;
-  const Pflichtenheft({this.von = 40, this.bis = 120, this.volumen, this.pegel, this.welligkeit = 6, this.impedanz = 3, this.luft = 17});
+  const Pflichtenheft({this.von = 40, this.bis = 120, this.volumen, this.pegel, this.welligkeit = 6, this.impedanz = vierOhm, this.luft = 17});
 
   double? operator [](Muss x) => switch (x) {
         Muss.volumen => volumen,
@@ -106,6 +109,18 @@ double mindestkammer(Json d, {bool hinten = true}) {
   return (hinten ? .35 : .2) * m.pow(s1, 1.5) * (s / s1) / 1000;
 }
 
+/// Wie weit ein Weg davon entfernt ist, ein Horn zu sein, 0 = ist eins.
+double _rohr(List segs, double hals) {
+  var rest = .75 * segs.fold(0.0, (x, s) => x + zahl(s, 'l')), a = hals, hier = hals;
+  for (final s in segs) {
+    final l = zahl(s, 'l'), von = zahl(s, 'von', a), e = zahl(s, 's'), x = (rest / l).clamp(0.0, 1.0);
+    if (rest > 0) hier = m.pow(m.sqrt(von) + (m.sqrt(e) - m.sqrt(von)) * x, 2).toDouble();
+    rest -= l;
+    a = e;
+  }
+  return _zuWenig(a / hals, 2) + _zuWenig(hier, m.sqrt(hals * a));
+}
+
 /// Verstoesse gegen Regeln, ohne die sich die Box nicht bauen laesst oder die Rechnung nicht mehr stimmt. 0 = alles gut, sonst Summe der Abweichungen.
 /// Die Grenzen sind Erfahrungswerte, keine Normen.
 double regelverstoss(Json d) {
@@ -160,8 +175,12 @@ double regelverstoss(Json d) {
       double laenge(int i, int j) => [for (var k = i; k < j; k++) zahl(segs[k], 'l')].fold(0, (a, x) => a + x);
       if (const ['horn', 'od', 'ch'].contains(typ) && w('vrc') > 0) o += _zuWenig(w('vrc'), hinten);
       if (typ == 'horn' && w('vrc') == 0 && w('vtc') > 0) o += _zuWenig(w('vtc'), hinten);
-      if (typ == 'ch') {
-        weg('segs2', 'a5', 1);
+      if (typ == 'ch') weg('segs2', 'a5', 1);
+      // Erst mit deutlicher Oeffnung wirkt es als Horn, sonst ist es ein Rohr: Die Muendung ist mindestens so gross wie die Membran und doppelt so gross wie der Hals.
+      // Nach drei Vierteln des Wegs ist es mindestens halb offen (in Oktaven der Flaeche), ein Rohr mit Trichter am Ende zaehlt nicht
+      if (typ != 'ph') {
+        final muendung = zahl(segs.last, 's') + (typ == 'ch' ? zahl((b['segs2'] as List).last, 's') : 0);
+        o += _zuWenig(muendung, s) + m.min(_rohr(segs, w('a0')), typ == 'ch' ? _rohr(b['segs2'] as List, w('a5')) : double.infinity);
       }
       if (typ == 'ph') {
         trichter(w('s6'), w('s8'), w('l5') + w('l6'), .3);

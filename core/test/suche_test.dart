@@ -229,4 +229,25 @@ void main() {
     final u = mitTreiber(b, drv, 200)['env']['umax'];
     expect(u * u / drv['re'], closeTo(200, 1));
   });
+
+  test('Ein fast gerades Rohr ist kein Horn, auch nicht mit einem Trichter am Ende', () {
+    Json horn(List<List<num>> w) {
+      final d = neu('x', 'horn', drv);
+      d['horn']['a0'] = 400;
+      d['horn']['segs'] = [for (final x in w) <String, dynamic>{'s': x[0], 'l': x[1], 'form': 'con'}];
+      return d;
+    }
+
+    expect(regelverstoss(horn([[700, 80], [1300, 80]])), 0);
+    expect(regelverstoss(horn([[420, 80], [600, 30]])), greaterThan(.5));
+    expect(regelverstoss(horn([[420, 130], [1300, 15]])), greaterThan(.3));
+  });
+
+  test('Treibersuche: die uebliche Impedanzgrenze laesst Treiber mit 4 Ohm zu, 2 Ohm nicht', () async {
+    for (final (re, geht) in [(2.6, true), (1.3, false)]) {
+      final f = m.sqrt(re / drv['re']), d = <String, dynamic>{...drv, 're': re, 'le': drv['le'] * f * f, 'bl': drv['bl'] * f};
+      final t = (await sucheTreiber(basis('br'), [d], Suchziel.laut, const Pflichtenheft(volumen: 200), rechne: rechne))!;
+      expect(t.single.fund.verstoss == 0, geht, reason: '$re Ohm');
+    }
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }

@@ -1375,7 +1375,7 @@
   "Maße aus design festhalten und nur den Treiber tauschen, z. B. für einen fertigen Plan. Ob er hineinpasst, mit inch und driver_rules wie \"depth_mm<=170\" eingrenzen": "Keep the dimensions from design and only swap the driver, e.g. for a finished plan. Use inch and driver_rules such as \"depth_mm<=170\" to limit what fits",
   "Welligkeit im Einsatzbereich höchstens in dB, 0 = egal. Standard: 6, mit keep_dimensions egal": "Maximum ripple in the operating range in dB, 0 = ignore. Default: 6, ignored with keep_dimensions",
   "Luft in Ports und Kanälen höchstens in m/s bei vollem Pegel, 0 = egal. 17 für PA, 10 für HiFi. Standard: 17, mit keep_dimensions egal": "Maximum air speed in ports and channels in m/s at full level, 0 = ignore. 17 for PA, 10 for hi-fi. Default: 17, ignored with keep_dimensions",
-  "Impedanz mindestens in Ohm, 0 = egal. Standard: 3, mit keep_dimensions egal": "Minimum impedance in ohms, 0 = ignore. Default: 3, ignored with keep_dimensions",
+  "Impedanz mindestens in Ohm, 0 = egal. Standard: 2.4 (passt für 4-Ohm-Treiber), mit keep_dimensions egal": "Minimum impedance in ohms, 0 = ignore. Default: 2.4 (fits 4-ohm drivers), ignored with keep_dimensions",
   "Leistung der Endstufe je Treiber in W, für alle Impedanzen gleich. Ohne Angabe begrenzt sie nicht": "Amplifier power per driver in W, the same for every impedance. Without it, the amplifier sets no limit",
   "Endstufe je Treiber höchstens": "Amplifier per driver at most",
   "Ausschnitt höchstens": "Cutout at most",

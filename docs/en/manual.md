@@ -100,7 +100,7 @@ Below the table you see what limits the level and how much a relaxed requirement
 | Plays from | lowest frequency down to which every requirement is met |
 | Air velocity | fastest air in ports, openings and inner channels at full level |
 
-The proposals also follow rules for building: the driver fits into its chamber, ports are not too long or too large for it, horns get wider towards the mouth. These are rules of thumb. The app does not check whether the enclosure folds well.
+The proposals also follow rules for building: the driver fits into its chamber, ports are not too long or too large for it, horns open up clearly and their mouth is at least as large as the cone. A very small box is therefore often not possible as a horn. These are rules of thumb. The app does not check whether the enclosure folds well.
 
 ## Comparing
 

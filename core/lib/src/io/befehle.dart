@@ -356,7 +356,7 @@ Future<Json> _treiberFinden(Map a) async {
   final fest = a['keep_dimensions'] as bool;
   if (fest && a['design'] == null) throw Fehler(meldung('keep_dimensions braucht ein design, dessen Masse bleiben'));
   // Bei einer fertigen Box gilt nur, was ausdruecklich gefordert ist: Luft und Welligkeit lassen sich dort nicht mehr wegbauen
-  final g = _heft({...a, if (!fest) for (final (k, v) in const [('ripple_max', 6), ('air_max', 17), ('z_min', 3)]) if (a[k] == null) k: v}, a['volume_max'] == null || a['volume_max'] == 0 ? null : (a['volume_max'] as num).toDouble());
+  final g = _heft({...a, if (!fest) for (final (k, v) in const [('ripple_max', 6), ('air_max', 17), ('z_min', vierOhm)]) if (a[k] == null) k: v}, a['volume_max'] == null || a['volume_max'] == 0 ? null : (a['volume_max'] as num).toDouble());
   if (a['amplifier_w'] != null && !(a['amplifier_w'] > 0)) throw Fehler(meldung('{0} muss groesser als 0 sein', ['amplifier_w']));
   final tr = [for (final r in a['driver_rules'] ?? const []) _regel(r, _treiberfelder)];
   var ts = [for (final x in a['drivers'] ?? const []) treiberdb.finde(x)], aus = 0;

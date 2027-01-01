@@ -244,7 +244,7 @@ const sprachtexte = <String, Map<String, String>>{
     "Impedanz": "Impedance",
     "Impedanz fällt auf {0} Ohm bei {1} Hz. Prüfen, ob die Endstufe das aushält.": "Impedance drops to {0} ohms at {1} Hz. Check that the amplifier can handle this.",
     "Impedanz mindestens in Ohm, 0 = egal": "Minimum impedance in ohms, 0 = any",
-    "Impedanz mindestens in Ohm, 0 = egal. Standard: 3, mit keep_dimensions egal": "Minimum impedance in ohms, 0 = ignore. Default: 3, ignored with keep_dimensions",
+    "Impedanz mindestens in Ohm, 0 = egal. Standard: 2.4 (passt für 4-Ohm-Treiber), mit keep_dimensions egal": "Minimum impedance in ohms, 0 = ignore. Default: 2.4 (fits 4-ohm drivers), ignored with keep_dimensions",
     "In Hornresp sitzt der Treiber beim Tapped Horn vorn immer nach Abschnitt 1.": "In Hornresp, the front of the driver in a tapped horn always sits after segment 1.",
     "In der Projektdatei stehen weder ein 1D-Entwurf (gehaeuse_1d) noch Kastenmaße (kasten.aussen_mm, wand_mm). Lege den Entwurf mit new_design an und trage ihn mit save_to_project ein.": "The project file contains neither a 1D design (gehaeuse_1d) nor box dimensions (kasten.aussen_mm, wand_mm). Create the design with new_design and store it with save_to_project.",
     "In dieser Projektdatei steht ein Waveguide (horn). Sein Luftvolumen rechnet dieses Programm noch nicht, das Nettovolumen ist deshalb unbekannt. Lege den Entwurf mit new_design an und trage ihn mit save_to_project ein.": "This project file contains a waveguide (horn). This program cannot calculate its air volume yet, so the net volume is unknown. Create the design with new_design and store it with save_to_project.",

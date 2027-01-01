@@ -38,7 +38,7 @@ final class Suchstand {
   factory Suchstand.neu(App a) {
     final d = a.leer ? null : a.entwurf;
     return Suchstand(d?['type'] ?? 'br', d == null ? (1, 'parallel') : ((d['drv']['n'] as num).toInt(), d['drv']['n'] == 1 ? 'parallel' : d['drv']['wiring']), {
-      ...uebliche(a), 'z': '3', 'u': '', 'a': '', 't': '', //
+      ...uebliche(a), 'z': knapp(vierOhm), 'u': '', 'a': '', 't': '', //
     });
   }
 
@@ -106,7 +106,7 @@ class _TreibersucheDialogState extends State<TreibersucheDialog> {
       s.fest = !s.fest;
       final d = a.entwurf;
       if (!s.fest) {
-        for (final (k, v) in const [('w', '6'), ('l', '17'), ('z', '3')]) _setze(k, v);
+        for (final (k, v) in [('w', '6'), ('l', '17'), ('z', knapp(vierOhm))]) _setze(k, v);
         return;
       }
       if (s.ziel == Suchziel.klein) s.ziel = Suchziel.laut;
@@ -121,7 +121,7 @@ class _TreibersucheDialogState extends State<TreibersucheDialog> {
         final l = Pruefer(heftAus(werte), Suchziel.laut).pruefe(suchbasis(d))?.leistung;
         if (l == null) return;
         _setze('w', '${l.welligkeit.ceil() + 1}');
-        _setze('z', knapp(l.impedanz >= 3 ? 3 : (l.impedanz * 9).floor() / 10));
+        _setze('z', knapp(l.impedanz >= vierOhm ? vierOhm : (l.impedanz * 9).floor() / 10));
       } catch (_) {
         // Ohne brauchbaren Entwurf bleiben die Felder leer, das heisst egal
       }

@@ -325,7 +325,7 @@ void main() {
       for (final x in s.treffer!) {
         expect(x.fund.verstoss, 0);
         expect(x.fund.leistung.volumen, lessThanOrEqualTo(80.01));
-        expect(x.fund.leistung.impedanz, greaterThanOrEqualTo(2.99));
+        expect(x.fund.leistung.impedanz, greaterThanOrEqualTo(vierOhm - .01));
       }
       final zweiter = s.treiber[s.treffer![1].treiber];
       await druecke(t, find.byWidgetPredicate((w) => w is Taste && w.name == tr('Platz {0}: {1}', [2, zweiter.name])));
