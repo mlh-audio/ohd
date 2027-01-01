@@ -70,6 +70,13 @@ void main() {
     expect(e['metrics']['air_volume_l'], r['best'][0]['metrics']['air_volume_l']);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
+  test('Einzelne Woerter in Hinweisen sind uebersetzt', () {
+    setzeAusgabesprache('en');
+    for (final w in ['katalog', 'vergleich', 'Hochpass', 'Tiefpass']) {
+      expect(sprachtexte['en'], contains(w));
+    }
+  });
+
   test('find_drivers mit festen Massen', () async {
     final d = neu('x', 'br', drv);
     await expectLater(ausfuehren('find_drivers', {'type': 'br', 'keep_dimensions': true}), fehler('keep_dimensions'));

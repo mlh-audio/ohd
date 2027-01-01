@@ -204,14 +204,14 @@ void _leseFilter(Map<String, String> A, Map<String, String> E, Map<String, Strin
   final art = z(O, 'Filter Type', 1).round(), aktiv = art == 2, F = neuerFilter()..['an'] = aktiv ? 1 : 0;
   final ali = z(A, 'Active Filter Alignment', 1).round().clamp(1, 5), schalter = z(A, 'Active Filter On / Off Switch', 1) == 3;
   var da = false;
-  for (final (k, w, wort) in const [('hp', 'High', 'Hochpass'), ('lp', 'Low', 'Tiefpass')]) {
+  for (final (k, w) in const [('hp', 'High'), ('lp', 'Low')]) {
     var f = z(A, '$w Pass Frequency');
     if (!(f > 0)) continue;
     da = true;
     if (aktiv && !schalter) continue;
     final a = _filterArt[ali - 1], n = a == 'q' ? (ali == 5 ? 4 : 2) : z(A, '${_filterFeld[a]} $w Pass Order', 2).round();
     if (!filterArten[a]!.$2.contains(n)) {
-      hin.add(meldung('Den {0} aus der Datei gibt es hier nicht, er fehlt im Entwurf.', [meldung(wort)]));
+      hin.add(meldung('Den {0} aus der Datei gibt es hier nicht, er fehlt im Entwurf.', [k == 'hp' ? meldung('Hochpass') : meldung('Tiefpass')]));
       continue;
     }
     if (a == 'be') f = rund(k == 'lp' ? f * besselFaktor(n) : f / besselFaktor(n), 4)!;

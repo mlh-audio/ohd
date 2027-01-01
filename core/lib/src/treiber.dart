@@ -90,7 +90,7 @@ Json drvAus(String id, Lem lem, String quelle, [String xmax = 'katalog']) {
   final l = lem.werte, fehlt = luecken(l), hin = <dynamic>[];
   if (fehlt.isNotEmpty) throw Fehler(meldung('{0}: im Datenblatt fehlen {1}. Es wird nichts geraten.', [id, fehlt.join(', ')]));
   final art = _da(l[xmax == 'vergleich' ? 'Xmax_vergleich' : 'Xmax']) ? xmax : (_da(l['Xmax']) ? 'katalog' : 'vergleich');
-  if (art != xmax) hin.add(meldung('{0}: Xmax nur als {1}-Wert vorhanden.', [id, meldung(art)]));
+  if (art != xmax) hin.add(meldung('{0}: Xmax nur als {1}-Wert vorhanden.', [id, art == 'katalog' ? meldung('katalog') : meldung('vergleich')]));
   if (_da(l['fs']) && _da(l['Mms'])) {
     final fs = 1 / (2 * m.pi * m.sqrt(l['Mms']! * l['Cms']!));
     if ((fs / l['fs']! - 1).abs() > .05) hin.add(meldung('{0}: Datenblatt passt nicht zusammen, aus Mms und Cms folgt fs {1} Hz statt {2} Hz.', [id, fs.toStringAsFixed(1), g6(l['fs']!)]));
