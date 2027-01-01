@@ -66,11 +66,11 @@ enum Art { normal, haupt, schlecht }
 class Knopf extends StatelessWidget {
   final String text;
   final String? symbol, name, tipp;
-  final bool klein, an, pfeil, autofokus;
+  final bool klein, an, pfeil, autofokus, vollesSymbol;
   final Art art;
   final Color? symbolfarbe;
   final VoidCallback? onTap;
-  const Knopf(this.text, {super.key, this.symbol, this.name, this.tipp, this.klein = false, this.an = false, this.pfeil = false, this.autofokus = false, this.art = Art.normal, this.symbolfarbe, required this.onTap});
+  const Knopf(this.text, {super.key, this.symbol, this.name, this.tipp, this.klein = false, this.an = false, this.pfeil = false, this.autofokus = false, this.vollesSymbol = false, this.art = Art.normal, this.symbolfarbe, required this.onTap});
   @override
   Widget build(BuildContext context) => Taste(
         onTap: onTap,
@@ -91,7 +91,7 @@ class Knopf extends StatelessWidget {
                 borderRadius: rund(6),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-                if (symbol != null) ...[Zeichen(symbol!, groesse: z, farbe: symbolfarbe ?? f), SizedBox(width: klein ? 5 : 7)],
+                if (symbol != null) ...[Zeichen(symbol!, groesse: z, farbe: symbolfarbe ?? f, voll: vollesSymbol), SizedBox(width: klein ? 5 : 7)],
                 Flexible(child: Text(text, overflow: TextOverflow.ellipsis, style: schrift(klein ? 12.5 : 14, f, haupt ? fett : mittel, 1.3))),
                 if (pfeil) ...[const SizedBox(width: 4), Zeichen('down', groesse: z, farbe: F.t2)],
               ]),
@@ -492,8 +492,11 @@ class Menuepunkt extends StatelessWidget {
   final String? symbol;
   final bool gewaehlt, autofokus;
   final Color farbe;
+
+  /// Farbe fuer ein ausgefuelltes Symbol.
+  final Color? voll;
   final VoidCallback? onTap;
-  const Menuepunkt(this.text, {super.key, this.symbol, this.gewaehlt = false, this.autofokus = false, this.farbe = F.t1, required this.onTap});
+  const Menuepunkt(this.text, {super.key, this.symbol, this.gewaehlt = false, this.autofokus = false, this.farbe = F.t1, this.voll, required this.onTap});
   @override
   Widget build(BuildContext context) => Taste(
         onTap: onTap,
@@ -505,7 +508,7 @@ class Menuepunkt extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(color: gewaehlt ? F.ton : ueber ? F.feldHell : null, borderRadius: rund(5), border: gewaehlt ? Border.all(color: F.blau) : null),
           child: Row(children: [
-            if (symbol != null) ...[Zeichen(symbol!, farbe: farbe), const SizedBox(width: 10)],
+            if (symbol != null) ...[Zeichen(symbol!, farbe: voll ?? farbe, voll: voll != null), const SizedBox(width: 10)],
             Expanded(child: Text(text, style: schrift(14, onTap == null ? F.aus : farbe, FontWeight.w400, 1.3))),
           ]),
         ),
