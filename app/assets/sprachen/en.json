@@ -255,7 +255,7 @@
   "Kein Treiber gefunden. Ändere die Suche oder leg einen eigenen an.": "No driver found. Change the search or add your own.",
   "{0} {1}, {2} Zoll": "{0} {1}, {2} inch",
   "eigener": "custom",
-  "{0} von {1} Treibern. Fs, Qts und Vas sind aus den Grundwerten gerechnet.": "{0} of {1} drivers. Fs, Qts and Vas are calculated from the basic parameters.",
+  "{0} von {1} Treibern. Fs, Qts und Vas sind aus den Grundwerten gerechnet. Pfeiltasten blättern.": "{0} of {1} drivers. Fs, Qts and Vas are calculated from the basic parameters. Arrow keys browse.",
   "{0}, {1} Zoll{2}": "{0}, {1} inch{2}",
   "Eigene Angaben": "Your own data",
   "Datenblatt": "Datasheet",
@@ -1400,5 +1400,18 @@
   "Es ließ sich kein Mailprogramm öffnen. Mit „Kopieren“ kannst du den Text selbst an {0} schicken.": "No email program could be opened. With “Copy” you can send the text to {0} yourself.",
   "Der Browser ließ sich nicht öffnen. Mit „Kopieren“ geht der Text nicht verloren.": "The browser could not be opened. Use “Copy” to keep your text.",
   "(Der Text liegt in der Zwischenablage. Bitte hier einfügen.)": "(The text is on the clipboard. Please paste it here.)",
-  "Der Text ist lang und liegt in der Zwischenablage. Bitte dort einfügen.": "The text is long, so it is on the clipboard. Please paste it there."
+  "Der Text ist lang und liegt in der Zwischenablage. Bitte dort einfügen.": "The text is long, so it is on the clipboard. Please paste it there.",
+  "Springen zu": "Jump to",
+  "Zweites Diagramm": "Second chart",
+  "Zwei Diagramme gleichzeitig sehen, zum Beispiel Pegel und Auslenkung": "See two charts at once, for example SPL and excursion",
+  "Ausblenden": "Hide",
+  "Zweites Diagramm ausblenden": "Hide second chart",
+  "Die wichtigsten": "Most used",
+  "fest {0}": "held {0}",
+  "vorher {0}": "was {0}",
+  "jetzt {0}": "now {0}",
+  "Klicken zum Umbenennen": "Click to rename",
+  "Danach (blau) und jetzt (grau)": "After (blue) and now (gray)",
+  "Mit diesem Treiber lässt sich der Entwurf nicht rechnen.": "The design cannot be calculated with this driver.",
+  "In deinem Entwurf: {0} (blau), jetzt (grau)": "In your design: {0} (blue), now (gray)"
 }

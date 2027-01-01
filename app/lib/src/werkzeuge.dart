@@ -15,6 +15,7 @@ import 'eingaben.dart';
 import 'modell.dart';
 import 'optimieren.dart';
 import 'treibersuche.dart';
+import 'vorgaben.dart';
 import 'zustand.dart';
 
 List<Widget> werkzeugmenue(BuildContext c, App a, VoidCallback zu) {
@@ -73,6 +74,26 @@ Map<String, String> get _auslegung => {
   'th': tr('Tapped Horn, Viertelwelle auf die Zielfrequenz'),
 };
 
+/// Kurve nach [tun] neben der jetzigen, damit man vor dem Uebernehmen sieht, was passiert.
+List<Widget> _vorschau(App a, void Function(Json) tun) {
+  final neu = a.probe(tun);
+  if (neu == null) return const [];
+  final z = a.rechner.kennzahlen(neu).z, v = a.ergebnis.z;
+  String f3(double? x) => x == null ? '–' : fmt(x, 0);
+  return [
+    const SizedBox(height: 14),
+    Text(tr('Danach (blau) und jetzt (grau)'), style: schrift(13, F.t2)),
+    const SizedBox(height: 6),
+    Kurvenvergleich(a.entwurf, neu, laut: false),
+    const SizedBox(height: 8),
+    Raster([
+      Wertfeld(tr('Unten bis (−3 dB)'), tr('{0} statt {1}', [f3(z.f3), f3(v.f3)]), 'Hz'),
+      Wertfeld(tr('Pegel im Mittel'), tr('{0} statt {1}', [fmt(z.bezug, 1), fmt(v.bezug, 1)]), 'dB'),
+      Wertfeld(tr('Luftvolumen'), tr('{0} statt {1}', [fmt(z.volumen, 0), fmt(v.volumen, 0)]), 'L'),
+    ], spalten: 3, abstand: 8),
+  ];
+}
+
 class AuslegDialog extends StatefulWidget {
   const AuslegDialog({super.key});
   @override
@@ -83,8 +104,9 @@ class _AuslegDialogState extends State<AuslegDialog> with _Felder {
   static const _mitF = {'horn', 'od', 'th'};
   @override
   Map<String, String> anfang(Json d) => {'f': fmt(m.max(30, thieleSmall(d['drv'], c: hole(d, 'env.c'), rho: hole(d, 'env.rho')).fs.round()), 0)};
+  double? _f(Json d) => _mitF.contains(d['type']) ? w('f') : 40.0;
   void _ok() {
-    final a = App.lese(context), v = _mitF.contains(a.entwurf['type']) ? w('f') : 40.0;
+    final a = App.lese(context), v = _f(a.entwurf);
     if (v == null || v < 10 || v > 500) return setState(() => fehler = tr('Die Frequenz geht von 10 bis 500 Hz.'));
     final x = a.aendere(tr('Auf den Treiber ausgelegt'), (d) => _nimmMasse(d, auslegen(rein(d), v)));
     if (x != null) return setState(() => fehler = x);
@@ -94,11 +116,11 @@ class _AuslegDialogState extends State<AuslegDialog> with _Felder {
 
   @override
   Widget build(BuildContext context) {
-    final d = App.von(context).entwurf, t = d['type'];
+    final a = App.von(context), d = a.entwurf, t = d['type'], v = _f(d);
     return Dialograhmen(tr('Auf den Treiber auslegen'),
         text: tr('{0}. Das ist ein Startpunkt nach Lehrbuch, danach feinstellen oder optimieren. Die jetzigen Maße werden ersetzt, Rückgängig holt sie zurück.', [_auslegung[t]]),
         fehler: fehler,
-        kinder: [const SizedBox(height: 12), if (_mitF.contains(t)) Align(alignment: Alignment.centerLeft, child: SizedBox(width: 200, child: feld(tr('Untere Grenzfrequenz'), 'f', 'Hz', fertig: _ok))) else kennwertfelder(d)],
+        kinder: [const SizedBox(height: 12), if (_mitF.contains(t)) Align(alignment: Alignment.centerLeft, child: SizedBox(width: 200, child: feld(tr('Untere Grenzfrequenz'), 'f', 'Hz', fertig: _ok))) else kennwertfelder(d), if (v != null && v >= 10 && v <= 500) ..._vorschau(a, (d) => _nimmMasse(d, auslegen(rein(d), v)))],
         knoepfe: [abbrechen(context), Knopf(tr('Auslegen'), art: Art.haupt, onTap: _ok)]);
   }
 }
@@ -122,11 +144,14 @@ class _GroesseDialogState extends State<GroesseDialog> with _Felder {
   }
 
   @override
-  Widget build(BuildContext context) => Dialograhmen(tr('Größe ändern'),
+  Widget build(BuildContext context) {
+    final a = App.von(context), v = w('k');
+    return Dialograhmen(tr('Größe ändern'),
       text: tr('Zieht alle Maße der Box gemeinsam größer oder kleiner. Flächen und Volumen gehen mit, der Treiber bleibt.'),
       fehler: fehler,
-      kinder: [const SizedBox(height: 12), Align(alignment: Alignment.centerLeft, child: SizedBox(width: 200, child: feld(tr('Längen auf'), 'k', '%', fertig: _ok))), Hinweis(tr('Mit 200 % rutscht die Abstimmung etwa eine Oktave tiefer, das Volumen wird achtmal so groß.'))],
+      kinder: [const SizedBox(height: 12), Align(alignment: Alignment.centerLeft, child: SizedBox(width: 200, child: feld(tr('Längen auf'), 'k', '%', fertig: _ok))), Hinweis(tr('Mit 200 % rutscht die Abstimmung etwa eine Oktave tiefer, das Volumen wird achtmal so groß.')), if (v != null && v >= 20 && v <= 500) ..._vorschau(a, (d) => _nimmMasse(d, skaliere(rein(d), v / 100)))],
       knoepfe: [abbrechen(context), Knopf(tr('Ändern'), art: Art.haupt, onTap: _ok)]);
+  }
 }
 
 class VerlaufDialog extends StatefulWidget {

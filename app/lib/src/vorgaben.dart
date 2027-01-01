@@ -137,12 +137,13 @@ class Kurvenvergleich extends StatelessWidget {
   final Json? alt;
   final Json neu;
   final bool laut;
-  const Kurvenvergleich(this.alt, this.neu, {super.key, required this.laut});
+  final double hoehe;
+  const Kurvenvergleich(this.alt, this.neu, {super.key, required this.laut, this.hoehe = 190});
   @override
   Widget build(BuildContext context) {
     final a = App.von(context), k = laut ? 'max' : 'spl', r = bereiche[1];
     return Container(
-      height: 190,
+      height: hoehe,
       decoration: BoxDecoration(color: F.tief, border: Border.all(color: F.linie), borderRadius: rund(6)),
       child: Kurvenbild([if (alt != null) Linie(a.rechner.linien(alt!, r, k).first.$2, const Color(0xFF949499), breite: 1.6), Linie(a.rechner.linien(neu, r, k).first.$2, F.blau)], k, r, still: true),
     );
