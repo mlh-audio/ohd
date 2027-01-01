@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- “Feedback” button: report a bug or suggest an idea. Opens a filled-in GitHub form or an email with app version and operating system, nothing is sent by itself
+
 ## 0.1.0
 
 First preview.

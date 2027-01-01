@@ -9,6 +9,9 @@ Future<void> schreibeZustand(String text) async {
   await (await SharedPreferences.getInstance()).setString(_k, text);
 }
 
+/// Welcher Browser, weiss die App hier nicht.
+String systemname() => 'Web';
+
 const _w = 'open_horn_designer_treiberauswahl';
 Future<Treiberauswahl> ladeAuswahl() async {
   final t = (await SharedPreferences.getInstance()).getString(_w);
