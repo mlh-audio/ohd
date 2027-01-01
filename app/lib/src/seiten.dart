@@ -59,11 +59,7 @@ class _Marke extends StatelessWidget {
         child: Row(children: [
           const Logo('ohd', groesse: 34),
           const SizedBox(width: 10),
-          Text('Open Horn Designer', style: schrift(17, F.t1, fett, 1.3).copyWith(letterSpacing: -.17)),
-          Container(width: 1, height: 20, color: F.linie, margin: const EdgeInsets.only(left: 14, right: 14)),
-          const Logo('ost', groesse: 17),
-          const SizedBox(width: 6),
-          Expanded(child: Text('Open Speaker Tools', overflow: TextOverflow.ellipsis, style: schrift(13, F.t2))),
+          Expanded(child: Text('Open Horn Designer', overflow: TextOverflow.ellipsis, style: schrift(17, F.t1, fett, 1.3).copyWith(letterSpacing: -.17))),
           Text(tr('Version {0}, Vorschau', [version]), style: schrift(12, F.t3)),
         ]),
       );
