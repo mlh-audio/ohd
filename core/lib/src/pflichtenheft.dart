@@ -82,6 +82,14 @@ final class Leistung {
   List<Muss> verfehlt(Pflichtenheft g) => [for (final x in Muss.values) if (daneben(g, x) > 0) x];
 }
 
+/// Pegel, den die Treiber ohne Gehaeuse oberhalb ihrer Resonanz bei der Messspannung machen (dB in 1 m).
+double grundpegel(Json d) {
+  final D = d['drv'] as Map, e = d['env'] as Map, n = zahl(D, 'n', 1), sd = zahl(D, 'sd') / 1e4, r = m.sqrt(sd / m.pi), rho = zahl(e, 'rho', 1.205);
+  final masse = zahl(D, 'mmd') / 1000 + 16 / 3 * rho * r * r * r, seriell = D['wiring'] == 'seriell' && n > 1;
+  final p = rho * zahl(D, 'bl') * sd * (seriell ? 1 : n) * zahl(e, 'u', 2.83) / (zahl(e, 'ang', 2) * m.pi * zahl(D, 're') * masse);
+  return 20 * m.log(p / 2e-5) / m.ln10;
+}
+
 double _zuViel(double x, double grenze) => m.max(0, x / grenze - 1);
 double _zuWenig(double x, double grenze) => m.max(0, grenze / m.max(x, 1e-9) - 1);
 
@@ -102,7 +110,7 @@ double mindestkammer(Json d, {bool hinten = true}) {
 /// Die Grenzen sind Erfahrungswerte, keine Normen.
 double regelverstoss(Json d) {
   final typ = d['type'] as String, b = d[typ] as Map;
-  final (s1, _) = membran(d);
+  final (s1, s) = membran(d);
   double w(String k) => zahl(b, k);
   var o = 0.0;
   // Port: nicht laenger als anderthalb Kantenlaengen der Kammer, sonst passt er auch gewinkelt kaum hinein. Hoechstens halb so gross wie sie.
@@ -151,6 +159,7 @@ double regelverstoss(Json d) {
       double flaeche(int i) => i == 0 ? w('a0') : zahl(segs[i - 1], 's');
       double laenge(int i, int j) => [for (var k = i; k < j; k++) zahl(segs[k], 'l')].fold(0, (a, x) => a + x);
       if (const ['horn', 'od', 'ch'].contains(typ) && w('vrc') > 0) o += _zuWenig(w('vrc'), hinten);
+      if (typ == 'horn' && w('vrc') == 0 && w('vtc') > 0) o += _zuWenig(w('vtc'), hinten);
       if (typ == 'ch') {
         weg('segs2', 'a5', 1);
       }
@@ -158,9 +167,16 @@ double regelverstoss(Json d) {
         trichter(w('s6'), w('s8'), w('l5') + w('l6'), .3);
         trichter(w('s8'), w('s9'), w('l7'), .3);
       }
-      // Sitzt der Treiber seitlich am Kanal, braucht er dort Platz: in der Flaeche und bis zum geschlossenen Ende
+      // Sitzt der Treiber am Kanal, braucht er dort Platz. Vor der Membran hoechstens etwa 3,3-fache Verdichtung, sonst leidet sie.
+      // Auf der anderen Seite stecken Korb und Magnet im Kanal: etwa so breit wie der Korb und so tief wie der halbe Korb.
+      // Tapped Horn und Paraflex haben keine eigene Kammer dafuer, dort muss eine der beiden Seiten so viel Platz bieten.
       final an = switch (typ) { 'od' => [w('tap').toInt()], 'th' => [w('tap1').toInt(), w('tap2').toInt()], _ => const <int>[] };
-      for (final i in an) o += _zuWenig(flaeche(i), .3 * s1);
+      final art = typ == 'ph' ? w('art').toInt() : 0;
+      final seiten = switch (art) { 0 => [for (final i in an) flaeche(i)], 1 => [flaeche(1), phS7(b)], 2 => [flaeche(3), phS7(b)], 3 => [w('s8'), phS7(b)], _ => [w('s8'), flaeche(3)] };
+      for (final x in seiten) o += _zuWenig(x, .3 * s);
+      if (seiten.length == 2) o += _zuWenig(seiten.reduce(m.max), .8 * s1);
+      // Die Oeffnung, durch die der hintere Weg ins Horn muendet, passt in die Wand des Horns
+      if (typ == 'ph') o += _zuViel(w(art == 3 || art == 4 ? 's6' : 's9'), 2 * flaeche(art.isOdd ? 3 : 1));
       if (an.isNotEmpty) o += _zuWenig(laenge(0, an.first), r);
       if (typ == 'th') o += _zuWenig(laenge(an.last, segs.length), .7 * r) + _zuWenig(laenge(an.first, an.last), 2 * r);
   }
@@ -250,8 +266,9 @@ final class Pruefer {
     }
     final L = Leistung(pegel: pegel, pegelF: f[mi], bremse: K.grenze[mi], von: tiefste, welligkeit: hi - lo, luft: v, impedanz: z, volumen: liter, hubPm: pm);
 
-    // Ein droehnender Buckel unter dem Bereich und eine ueberforderte Passivmembran zaehlen wie Bauregeln
-    final xmax = zahl(d['drv'], 'xmax'), regel = regelverstoss(d) + _zuViel(buckel, m.max(3, (g.welligkeit ?? 6) / 2 + 1)) + (typ == 'pm' ? _zuViel(pm, 2 * xmax) : 0);
+    // Wie Bauregeln zaehlen: ein droehnender Buckel unter dem Bereich, eine ueberforderte Passivmembran und eine Box, die ihre Treiber nur abwuergt.
+    // Die ist zwar gleichmaessig, aber im Mittel mehr als 12 dB leiser als die Treiber ohne Gehaeuse
+    final xmax = zahl(d['drv'], 'xmax'), regel = regelverstoss(d) + _zuViel(grundpegel(d) - mittel, 12) + _zuViel(buckel, m.max(3, (g.welligkeit ?? 6) / 2 + 1)) + (typ == 'pm' ? _zuViel(pm, 2 * xmax) : 0);
 
     // Fliessende Ersatzwerte: kein Knick, wenn die schwaechste Stelle den Ort wechselt
     var sp = 0.0, sl = 0.0, sh = 0.0, sv = 0.0;

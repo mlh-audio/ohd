@@ -107,6 +107,20 @@ void main() {
       }
     });
 
+    test('Platz fuer Korb und Magnet im Kanal, keine abgewuergte Box', () async {
+      final zwei = {...drv, 'n': 2, 'wiring': 'parallel'}, sd = 880.0;
+      for (final t in ['th', 'ph']) {
+        final f = await laut(basis(t, zwei), const Pflichtenheft(von: 40, bis: 100, volumen: 400, welligkeit: 6, luft: 20, impedanz: null)), b = f.entwurf[t] as Map, s = b['segs'] as List;
+        expect(f.verstoss, 0, reason: t);
+        final an = t == 'th' ? [for (final k in ['tap1', 'tap2']) zahl(s[zahl(b, k).toInt() - 1], 's')] : [zahl(s[zahl(b, 'art').toInt().isOdd ? 0 : 2], 's'), phS7(b)];
+        expect(an.reduce(m.min), greaterThan(.3 * 2 * sd * .999), reason: t);
+        expect(an.reduce(m.max), greaterThan(.8 * sd * .999), reason: t);
+      }
+      // Starker Antrieb, breiter Bereich: Ein Bandpass wird hier nur gleichmaessig, indem er fast nichts mehr abgibt. Das gilt nicht als Loesung
+      final d = setze(basis('bp', {...drv, 'bl': 40}), {'bp.vr': 30, 'bp.vf': 150, 'bp.d': 9, 'bp.lp': 70});
+      expect(Pruefer(const Pflichtenheft(von: 40, bis: 100, impedanz: null, welligkeit: null), Suchziel.laut).pruefe(d)!.verstoss, greaterThan(1));
+    });
+
     test('innerer Kanal zaehlt mit: seine Luft passt zur Erhaltung der Masse', () {
       // Doppelreflex, tief unter allen Abstimmungen und dicht: durch beide Kanaele fliesst dieselbe Luft
       final d = setze(neu('x', 'dbr', drv), {'dbr.ql': 0, 'dbr.a1': 300, 'dbr.a2': 150}), k = Rechner([2, 3, 4]).rechne(netz(d), umgebung(d), innen: true);

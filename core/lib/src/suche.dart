@@ -105,7 +105,8 @@ List<Suchmass> suchmasse(Json d, Pflichtenheft g, {bool bau = false}) {
     _ => [
         feld('a0', typ == 'horn' ? .25 * s : .1 * s, 3 * s),
         if (const ['horn', 'od', 'ch'].contains(typ) && zahl(b, 'vrc') > 0) kammer('vrc', hinten),
-        if (typ == 'horn' && zahl(b, 'vtc') > 0) feld('vtc', .1 * vorn, 3 * vorn),
+        // Ohne hintere Kammer strahlt eine Seite frei ab (Scoop). Dann steckt der Treiber in der Kammer vor dem Hals
+        if (typ == 'horn' && zahl(b, 'vtc') > 0) zahl(b, 'vrc') > 0 ? feld('vtc', .1 * vorn, 3 * vorn) : kammer('vtc', hinten),
         if (zahl(b, 'pa') > 0) ...[feld('pa', .03 * s, 1.5 * s), feld('pl', 1.8, 150)],
         ...abschnitte('segs', .2 * s, mund),
         if (typ == 'ch') ...[feld('a5', .25 * s, 3 * s), ...abschnitte('segs2', .25 * s, mund)],
