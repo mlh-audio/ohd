@@ -202,15 +202,18 @@ jobs:
           core/ohd simulate core/test/beispiele/br.json --no-save
           app/linux/paket/startprobe.sh pakete/open-horn-designer-x86_64.AppImage
       - name: Startprobe auf anderen Systemen
+        # Die nackten Abbilder haben keine Oberfläche, deshalb kommt dazu, was ein Desktop mitbringt.
         run: |
+          fehler=0
           probe() {
             echo "::group::$1"
-            docker run --rm -v "$PWD:/w:ro" "$1" sh -c "$2 && /w/core/ohd types >/dev/null && /w/app/linux/paket/startprobe.sh /w/pakete/open-horn-designer-x86_64.AppImage"
+            docker run --rm -v "$PWD:/w:ro" "$1" sh -c "$2 && /w/core/ohd types >/dev/null && /w/app/linux/paket/startprobe.sh /w/pakete/open-horn-designer-x86_64.AppImage" || { echo "::error::$1: Startprobe gescheitert"; fehler=1; }
             echo "::endgroup::"
           }
-          probe debian:12 'apt-get update -qq && apt-get install -y -qq bash xvfb xauth libgtk-3-0 libgl1 libegl1 >/dev/null'
-          probe fedora:latest 'dnf install -y -q xorg-x11-server-Xvfb xorg-x11-xauth gtk3 mesa-dri-drivers mesa-libEGL mesa-libGL procps-ng >/dev/null'
-          probe archlinux:latest 'pacman -Syu --noconfirm --quiet xorg-server-xvfb xorg-xauth gtk3 mesa which >/dev/null'
+          probe debian:12 'apt-get update -qq && apt-get install -y -qq bash xvfb xauth libgtk-3-0 libgl1 libegl1 libgles2 >/dev/null'
+          probe fedora:latest 'dnf install -y -q xorg-x11-server-Xvfb xorg-x11-xauth gtk3 mesa-dri-drivers mesa-libEGL mesa-libGL libglvnd-gles procps-ng >/dev/null'
+          probe archlinux:latest 'pacman -Syu --noconfirm --quiet xorg-server-xvfb xorg-xauth gtk3 mesa libglvnd which >/dev/null'
+          exit $fehler
       - uses: actions/upload-artifact@v7
         with:
           name: linux
