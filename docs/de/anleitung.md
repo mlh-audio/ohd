@@ -76,6 +76,7 @@ Alle Entwürfe werden automatisch gespeichert.
 ![Optimieren](../images/de/optimize.png)
 
 - **Optimieren** probiert viele Maße durch und zeigt den besten Vorschlag neben deinem jetzigen Entwurf.
+- **Passende Treiber finden** sucht umgekehrt den Treiber zur Box, siehe [Treiber](#passende-treiber-finden).
 - **Auf den Treiber auslegen** setzt Startmaße nach Lehrbuchformeln.
 - **Größe ändern** macht die ganze Box größer oder kleiner.
 - **Flächenverlauf und Maße** gibt die Fläche an jeder Stelle des Horns für den Bau aus.
@@ -96,7 +97,21 @@ Die Datenbank enthält Datenblattwerte mit Quelle. Mit „Eigener Treiber“ tr�
 
 Bei jedem Treiber steht, wofür ihn der Hersteller anbietet: HiFi, PA, Car-HiFi oder Instrumente (Gitarre, Bass). Manche gehören zu mehreren Bereichen, ein PA-Tieftöner zum Beispiel auch in Bassboxen. Mit den Knöpfen über der Liste zeigst du nur einen Bereich.
 
-**Automatische Suche:** Die Häkchen legen fest, welche Treiber die Suche mit [`ohd` und KI-Assistenten](automatisierung.md) durchprobiert. Schalte ganze Bereiche ab, einen Hersteller oder einzelne Treiber. Ein Treiber mit mehreren Bereichen bleibt dabei, solange einer davon an ist. Ein einzeln geschalteter Treiber geht vor. Von Hand kannst du weiter jeden Treiber wählen. „Optimieren“ in der App ändert nur die Maße, nicht den Treiber.
+**Automatische Suche:** Die Häkchen legen fest, welche Treiber „Passende Treiber finden“ und die Suche mit [`ohd` und KI-Assistenten](automatisierung.md) durchprobieren. Schalte ganze Bereiche ab, einen Hersteller oder einzelne Treiber. Ein Treiber mit mehreren Bereichen bleibt dabei, solange einer davon an ist. Ein einzeln geschalteter Treiber geht vor. Von Hand kannst du weiter jeden Treiber wählen. „Optimieren“ ändert nur die Maße, nicht den Treiber.
+
+### Passende Treiber finden
+
+![Passende Treiber finden](../images/de/find-drivers.png)
+
+Den Knopf findest du auf der Seite „Treiber“ und unter „Werkzeuge“.
+
+1. Bauform, Treibergröße und Zahl der Treiber je Box wählen.
+2. Ziel wählen: möglichst tief, laut oder gleichmäßig.
+3. Grenzen eintragen, zum Beispiel das Luftvolumen. Ein leeres Feld heißt egal. Bei „Möglichst tief“ lohnt sich ein Maximalpegel, sonst gewinnen oft kleine, leise Treiber.
+4. Auf „Suchen“ klicken. Die App passt die Maße an jeden eingeschalteten Treiber einzeln an. Alle Treiber zusammen dauern je nach Rechner etwa eine halbe bis ganze Minute.
+5. Einen der besten anklicken, Kurve und Maße ansehen und als neuen Entwurf anlegen.
+
+Die Suche beginnt bei den Maßen deines offenen Entwurfs und übernimmt Raumwinkel und Luftwerte. Filter und Weiche rechnen nicht mit. Damit Hersteller vergleichbar sind, zählt Xmax nach einer gemeinsamen Regel, sofern dieser Wert bekannt ist. Im fertigen Entwurf steht der Wert aus dem Datenblatt, der Maximalpegel kann deshalb etwas abweichen.
 
 ## Dateien
 

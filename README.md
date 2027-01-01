@@ -132,7 +132,7 @@ Add `--json` for output that scripts can read. Commands and output are in German
 
 ### Claude and other AI assistants
 
-`ohd` is also an [MCP](https://modelcontextprotocol.io) server with 21 tools. It runs on your computer and opens no network port. In Claude Code, one line sets it up:
+`ohd` is also an [MCP](https://modelcontextprotocol.io) server with 23 tools. It runs on your computer and opens no network port. In Claude Code, one line sets it up:
 
 ```sh
 claude mcp add ohd -- /path/to/ohd mcp

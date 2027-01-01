@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Find matching drivers: choose an enclosure type, a goal and your limits. The app fits the dimensions to every driver that is turned on and shows the best ones. Also in `ohd` and the MCP server: command `treiber_finden`
+
 ## 0.1.0
 
 First preview.

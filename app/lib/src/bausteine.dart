@@ -759,6 +759,25 @@ class Wertfeld extends StatelessWidget {
       );
 }
 
+/// Kaestchen mit Text zum An- und Abschalten.
+class Hakenfeld extends StatelessWidget {
+  final String text;
+  final String? name;
+  final bool an;
+  final VoidCallback onTap;
+  const Hakenfeld(this.text, this.an, this.onTap, {super.key, this.name});
+  @override
+  Widget build(BuildContext context) => Taste(
+        name: name ?? text,
+        gewaehlt: an,
+        onTap: onTap,
+        bau: (_, ueber) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [Kaestchen(an), const SizedBox(width: 8), Flexible(child: Text(text, style: schrift(14, ueber ? F.t1 : F.t2)))]),
+        ),
+      );
+}
+
 class Kaestchen extends StatelessWidget {
   final bool an;
   const Kaestchen(this.an, {super.key});

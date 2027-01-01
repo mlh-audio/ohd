@@ -41,7 +41,15 @@ ohd varianten sub18 --raster br.vb=100,250 --raster br.d=10,30 --raster br.fb=25
 
 `--no-speichern` skips the CSV file with all variants. One million is the most per call. Combinations that cannot be built, such as a port that would have to be too long, are counted under `nicht_baubar`.
 
-**Compare drivers:** every 18-inch driver in 7 volumes and 18 tunings, loudest first.
+**Find matching drivers:** which 12-inch driver goes lowest in at most 80 litres of bass reflex and still reaches 112 dB? `treiber-finden` fits the dimensions to each driver and calculates hundreds of variants per driver. The best design is saved as `fund`.
+
+```sh
+ohd treiber-finden --typ br --ziel tief --volumen-max 80 --spl-min 112 --zoll 12 --name fund
+```
+
+`--ziel` is `tief` (low), `laut` (loud) or `glatt` (smooth). Without `--spl-min`, small, quiet drivers often win with `tief`. With `--entwurf sub18` instead of `--typ`, the search starts from the dimensions and amplifier of that design. Filters and crossover are not included.
+
+**Compare drivers in fixed dimensions:** every 18-inch driver in 7 volumes and 18 tunings, loudest first.
 
 ```sh
 ohd varianten sub18 --zoll 18 --raster br.vb=100:250:25 --raster br.fb=28:45:1 --regeln "welligkeit_db<=4" --sortieren=-max_spl_db
@@ -56,7 +64,7 @@ ohd treiberauswahl --aus car instrumente
 ohd treiberauswahl --zuruecksetzen
 ```
 
-`treiberauswahl` without options shows the current state (`an` = on, `aus` = off). With `--bereich alle` a command also searches drivers that are turned off. Drivers you name with `--treiber` in `varianten` are always calculated.
+`treiberauswahl` without options shows the current state (`an` = on, `aus` = off). With `--bereich alle` a command also searches drivers that are turned off. Drivers you name with `--treiber` in `varianten` or `treiber-finden` are always calculated.
 
 **Export:** SPL for VituixCAD or REW, and a Hornresp file.
 
@@ -115,6 +123,7 @@ Other programs that support local MCP servers need the same two details: the pat
 | `entwurf-neu`, `entwurf-aendern`, `entwuerfe` | create, change and list designs |
 | `rechnen` | calculate one design |
 | `vergleichen` | 2 to 6 designs side by side |
+| `treiber-finden` | matching drivers for an enclosure type and goal, with fitted dimensions |
 | `varianten` | many variants at once, up to 1,000,000 |
 | `auslegen` | starting dimensions from textbook formulas |
 | `groesse-aendern` | make the whole box larger or smaller |

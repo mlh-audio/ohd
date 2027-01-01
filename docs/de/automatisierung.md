@@ -39,7 +39,15 @@ ohd varianten sub18 --raster br.vb=100,250 --raster br.d=10,30 --raster br.fb=25
 
 `--no-speichern` lässt die CSV-Datei mit allen Varianten weg. Mehr als eine Million geht nicht auf einmal. Was sich nicht bauen lässt, zum Beispiel weil der Port zu lang würde, zählt unter `nicht_baubar`.
 
-**Treiber vergleichen:** jeder 18-Zöller in 7 Volumen und 18 Abstimmungen, lauteste zuerst.
+**Passende Treiber finden:** welcher 12-Zöller spielt in höchstens 80 Litern Bassreflex am tiefsten und schafft noch 112 dB? `treiber-finden` passt die Maße an jeden Treiber einzeln an und rechnet hunderte Varianten je Treiber. Der beste Entwurf liegt danach unter dem Namen `fund`.
+
+```sh
+ohd treiber-finden --typ br --ziel tief --volumen-max 80 --spl-min 112 --zoll 12 --name fund
+```
+
+`--ziel` ist `tief`, `laut` oder `glatt`. Ohne `--spl-min` gewinnen bei `tief` oft kleine, leise Treiber. Mit `--entwurf sub18` statt `--typ` beginnt die Suche bei den Maßen und der Endstufe dieses Entwurfs. Filter und Weiche rechnen nicht mit.
+
+**Treiber mit festen Maßen vergleichen:** jeder 18-Zöller in 7 Volumen und 18 Abstimmungen, lauteste zuerst.
 
 ```sh
 ohd varianten sub18 --zoll 18 --raster br.vb=100:250:25 --raster br.fb=28:45:1 --regeln "welligkeit_db<=4" --sortieren=-max_spl_db
@@ -54,7 +62,7 @@ ohd treiberauswahl --aus car instrumente
 ohd treiberauswahl --zuruecksetzen
 ```
 
-Ohne Angaben zeigt `treiberauswahl` den Stand. Mit `--bereich alle` sucht ein Befehl auch in abgeschalteten Treibern. Treiber, die du bei `varianten` mit `--treiber` nennst, rechnet er immer.
+Ohne Angaben zeigt `treiberauswahl` den Stand. Mit `--bereich alle` sucht ein Befehl auch in abgeschalteten Treibern. Treiber, die du bei `varianten` oder `treiber-finden` mit `--treiber` nennst, rechnet er immer.
 
 **Exportieren:** Pegel für VituixCAD oder REW und eine Hornresp-Datei.
 
@@ -113,6 +121,7 @@ Andere Programme, die lokale MCP-Server können, brauchen dieselben zwei Angaben
 | `entwurf-neu`, `entwurf-aendern`, `entwuerfe` | Entwürfe anlegen, ändern, auflisten |
 | `rechnen` | einen Entwurf rechnen |
 | `vergleichen` | 2 bis 6 Entwürfe nebeneinander |
+| `treiber-finden` | passende Treiber für Bauform und Ziel, mit angepassten Maßen |
 | `varianten` | viele Varianten auf einmal, bis 1.000.000 |
 | `auslegen` | Startmaße aus Lehrbuchformeln |
 | `groesse-aendern` | die ganze Box größer oder kleiner machen |

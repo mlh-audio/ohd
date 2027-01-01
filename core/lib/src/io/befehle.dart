@@ -3,6 +3,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math' as m;
 import 'dart:typed_data';
 
@@ -13,10 +14,12 @@ import '../entwurf.dart';
 import '../hornresp.dart' as hr;
 import '../kennzahlen.dart';
 import '../loeser.dart';
+import '../regler.dart';
 import '../tabellen.dart';
 import '../text.dart';
 import '../treiber.dart';
 import '../treiberauswahl.dart';
+import '../treibersuche.dart';
 import 'ablage.dart';
 import 'befehlstabelle.dart';
 import 'bild.dart';
@@ -284,6 +287,51 @@ Future<Json> _varianten(Map a) async {
   return r;
 }
 
+Future<Json> _treiberFinden(Map a) async {
+  final uhr = Stopwatch()..start();
+  if (a['typ'] == null && a['entwurf'] == null) throw const Fehler('treiber_finden: typ oder entwurf angeben');
+  for (final k in const ['volumen_max', 'f3_max', 'umax']) if (a[k] != null && !(a[k] > 0)) throw Fehler('treiber_finden: $k muss groesser als 0 sein');
+  final tr = [for (final r in a['treiberregeln'] ?? const []) _regel(r, _treiberfelder)];
+  var ts = [for (final x in a['treiber'] ?? const []) treiberdb.finde(x)], aus = 0;
+  if (ts.isEmpty) {
+    (an: ts, :aus) = _sucheTreiber(a, regeln: tr);
+    if (ts.isEmpty) throw Fehler('Kein rechenbarer Treiber passt auf den Filter${aus > 0 ? '. ${_abgeschaltet(aus)}' : ''}');
+  } else if (a['zoll'] != null || (a['hersteller'] ?? '') != '' || a['bereich'] != null || tr.isNotEmpty) {
+    throw const Fehler('treiber_finden: entweder treiber nennen oder mit zoll, hersteller, bereich und treiberregeln filtern');
+  }
+  final xmax = ts.length > 1 ? 'vergleich' : 'katalog', drvs = [for (final t in ts) t.drv(xmax)];
+  final vorlage = a['entwurf'] == null ? null : ladeEntwurf(a['entwurf']), typ = (a['typ'] ?? vorlage!['type']) as String;
+  // Andere Bauform als im Entwurf: Standardmasse, aber seine Umgebung und Treiberzahl
+  final d = vorlage != null && vorlage['type'] == typ ? kopie(vorlage) as Json : neu('${vorlage?['name'] ?? 'Treibersuche'}', typ, {...drvs.first, 'n': vorlage?['drv']['n'] ?? 1, 'wiring': vorlage?['drv']['wiring'] ?? 'parallel'}, vorlage?['env']);
+  if (a['umax'] != null) d['env']['umax'] = a['umax'];
+  if (a['treiber_je_box'] != null) d['drv']['n'] = a['treiber_je_box'];
+  if (a['schaltung'] != null) d['drv']['wiring'] = a['schaltung'];
+  double? w(String k) => (a[k] as num?)?.toDouble();
+  final basis = suchbasis(d), g = Vorgaben(volumen: w('volumen_max'), f3: w('f3_max'), pegel: w('spl_min'), impedanz: a['z_min'] > 0 ? w('z_min') : null);
+  final l = (await sucheTreiber(basis, drvs, Suchziel.values.byName(a['ziel']), g, rechne: _suchteil, kerne: m.min(Platform.numberOfProcessors, 16), anzahl: a['anzahl']))!;
+  if (l.isEmpty) throw const Fehler('Mit diesen Angaben liess sich kein Treiber rechnen');
+  final treffer = [for (final t in l) if (t.passt) t], beste = treffer.isEmpty ? l : treffer, erster = trefferEntwurf(basis, drvs[beste.first.treiber], beste.first.block);
+  erster['name'] = a['name'] ?? kuerze('${drvs[beste.first.treiber]['label']} $typ', 80);
+  final hin = {for (final t in beste) ...(drvs[t.treiber]['quelle']['hinweise'] as List).cast<String>()}.toList()..sort();
+  return {
+    'treiber_gerechnet': ts.length, if (aus > 0) 'treiber_abgeschaltet': aus, 'typ': typ, 'ziel': a['ziel'], 'vorgaben_erfuellt': treffer.isNotEmpty, //
+    if (treffer.isEmpty) 'hinweis': 'Kein Treiber schafft alle Vorgaben. Gezeigt werden die, die am naechsten dran sind.',
+    'xmax': xmax, 'bezug_hz': [standardBezug.$1, standardBezug.$2], 'art': art,
+    'beste': [
+      for (final (i, t) in beste.indexed)
+        {
+          'platz': i + 1, 'treiber': drvs[t.treiber]['label'], //
+          for (final s in regler[typ]!) s.id: rund(s.wert({'type': typ, typ: t.block})), if (t.block['np'] != null) '$typ.np': t.block['np'],
+          'kennzahlen': {for (final k in const ['f3_hz', 'max_spl_db', 'welligkeit_db', 'luftvolumen_l', 'z_min_ohm', 'v_max_ms', 'bezugspegel_db']) k: rund(t.z.toJson()[k])},
+        },
+    ],
+    if (hin.isNotEmpty) 'hinweise': hin,
+    'bester_entwurf': erster, if (a['name'] != null) 'datei': speichereEntwurf(erster, a['ueberschreiben']), 'dauer_s': rund(uhr.elapsedMicroseconds / 1e6, 2),
+  };
+}
+
+Future<List<Treffer>> _suchteil(Suchteil t) => Isolate.run(() => rechneSuchteil(t));
+
 bool Function(Map) _alsFilter(Regel r) => (t) => t[r.feld] is num && r.passt(t[r.feld]);
 
 String _lies(String p) {
@@ -479,6 +527,8 @@ Future<Json> ausfuehren(String name, Map? angaben) async {
       return _vergleichen(a);
     case 'varianten':
       return _varianten(a);
+    case 'treiber_finden':
+      return _treiberFinden(a);
     case 'hornresp_lesen':
       final p = a['datei'] as String, x = hr.leseHornresp(_lies(p), name: a['name'], dateiname: p.split(RegExp(r'[/\\]')).last.replaceFirst(RegExp(r'\.[^.]*$'), ''), rohr: a['rueckkammer'] == 'rohr', endstufe: a['endstufe']);
       return _gespeichert(x.entwurf, a, {'hinweise': x.hinweise});

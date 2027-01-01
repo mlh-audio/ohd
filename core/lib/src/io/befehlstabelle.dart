@@ -32,7 +32,7 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
     'nur_rechenbare': P({"type": "boolean"}, "Nur Treiber mit vollstaendigen Werten", standard: true),
     'anzahl': P({"type": "integer"}, "Hoechstens so viele zeigen", standard: 30),
   }, false),
-  'treiberauswahl': ("Einstellen, welche Treiber treiber_suchen und varianten nehmen. Gilt dauerhaft, auch fuer die Treiberseite der App. Ohne Angaben nur zeigen.", {
+  'treiberauswahl': ("Einstellen, welche Treiber treiber_suchen, treiber_finden und varianten nehmen. Gilt dauerhaft, auch fuer die Treiberseite der App. Ohne Angaben nur zeigen.", {
     'bereich': P({"type": "string", "enum": ["hifi", "pa", "car", "instrumente", "alle"]}, "Nur diesen Bereich nehmen, alle = jeden"),
     'aus': P({"type": "array", "items": {"type": "string"}}, "Abschalten: hifi, pa, car, instrumente, Hersteller oder einzelne Treiber. Ein Treiber mit mehreren Bereichen bleibt dabei, solange einer an ist"),
     'an': P({"type": "array", "items": {"type": "string"}}, "Einschalten: hifi, pa, car, instrumente, Hersteller oder einzelne Treiber. Ein einzelner Treiber geht vor Hersteller und Bereich"),
@@ -96,6 +96,26 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
     'punkte': P({"type": "integer"}, "Anzahl Frequenzen", standard: 170),
     'bezug': P({"type": "array", "items": {"type": "number"}}, "Band in Hz, dessen Mittelwert Bezug fuer f3/f6/f10 ist. Standard 60 und 150 (Bass); fuer Tops hoeher legen"),
     'speichern': P({"type": "boolean"}, "Alle Varianten als CSV ablegen", standard: true),
+  }, true),
+  'treiber_finden': ("Passende Treiber fuer eine Bauform finden: passt die Masse an jeden Treiber einzeln an, rechnet hunderte Varianten je Treiber und zeigt die besten. Fuer feste Masse oder ein eigenes Raster: varianten.", {
+    'typ': P({"type": "string", "enum": ["closed", "br", "bp", "tl", "horn", "od", "th", "pf", "ph", "pm", "ch", "bp6s", "bp6p", "bp8s", "bp8p", "bpa", "bpb", "bpc", "dbr", "abc"]}, "Gehaeusetyp. Pflicht ohne entwurf"),
+    'entwurf': P({"anyOf": [{"type": "string", "description": "Name eines gespeicherten Entwurfs"}, {"type": "object", "description": "Entwurf als JSON"}]}, "Startmasse, Umgebung und Treiberzahl aus diesem Entwurf. Filter und Weiche zaehlen nicht mit"),
+    'ziel': P({"type": "string", "enum": ["tief", "laut", "glatt"]}, "tief = tiefste untere Grenze, laut = hoechster Maximalpegel, glatt = gleichmaessigster Pegel", standard: "tief"),
+    'volumen_max': P({"type": "number"}, "Luftvolumen hoechstens in Litern"),
+    'f3_max': P({"type": "number"}, "Untere Grenze (-3 dB) hoechstens in Hz"),
+    'spl_min': P({"type": "number"}, "Maximalpegel von 45 bis 120 Hz mindestens in dB. Ohne Angabe gewinnen bei tief oft kleine, leise Treiber"),
+    'z_min': P({"type": "number"}, "Impedanz mindestens in Ohm, 0 = egal", standard: 3),
+    'umax': P({"type": "number"}, "Endstufe hoechstens in V (effektiv), Standard: wie im Entwurf, sonst 60"),
+    'treiber_je_box': P({"type": "integer"}, "Treiber je Box, Standard: wie im Entwurf, sonst 1"),
+    'schaltung': P({"type": "string", "enum": ["parallel", "seriell"]}, "Mehrere Treiber parallel oder in Reihe, Standard: wie im Entwurf, sonst parallel"),
+    'treiber': P({"type": "array", "items": {"type": "string"}}, "Nur diese Treiber, auch wenn sie abgeschaltet sind"),
+    'zoll': P({"type": "number"}, "Nur Treiber dieser Groesse"),
+    'hersteller': P({"type": "string"}, "Nur Treiber dieses Herstellers"),
+    'bereich': P({"type": "string", "enum": ["hifi", "pa", "car", "instrumente", "alle"]}, "Nur Treiber fuer HiFi, PA, Car-HiFi oder Instrumente, alle = auch abgeschaltete. Standard: was in treiberauswahl an ist"),
+    'treiberregeln': P({"type": "array", "items": {"type": "string"}}, "Treiberfilter wie \"aes_w>=500\""),
+    'anzahl': P({"type": "integer"}, "So viele beste zeigen", standard: 10),
+    'name': P({"type": "string"}, "Den besten Entwurf unter diesem Namen speichern"),
+    'ueberschreiben': P({"type": "boolean"}, "Vorhandenen Entwurf gleichen Namens ersetzen", standard: false),
   }, true),
   'hornresp_lesen': ("Hornresp-Exportdatei (.txt) als Entwurf uebernehmen.", {
     'datei': P({"type": "string"}, "Pfad zur Datei", pflicht: true),
@@ -165,9 +185,9 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
 const anleitung = '''
 Der Open Horn Designer simuliert Lautsprechergehaeuse und Bass-Hoerner in 1D (geprueft gegen Hornresp).
 Ablauf: treiber_suchen -> entwurf_neu -> rechnen, dann entwurf_aendern oder varianten. Felder eines Typs zeigt typen.
-"Welcher 12er spielt in 80 Litern am tiefsten?": entwurf_neu (br, br.vb 80), dann varianten mit zoll 12 und raster br.fb; dazu eine Regel fuer
-max_spl_db, welligkeit_db oder v_max_ms, sonst gewinnt eine unbrauchbare Abstimmung.
-Soll es HiFi, PA, Car-HiFi oder ein Instrumentenverstaerker werden, bei treiber_suchen und varianten bereich angeben. Dauerhaft abschalten (Bereich, Hersteller, einzelne Treiber): treiberauswahl.
+"Welcher 12er spielt in 80 Litern am tiefsten?": treiber_finden (br, ziel tief, volumen_max 80, zoll 12, spl_min nach Bedarf) passt die Masse an jeden Treiber an.
+Feste Masse oder ein eigenes Raster: entwurf_neu, dann varianten; dazu eine Regel fuer max_spl_db, welligkeit_db oder v_max_ms, sonst gewinnt eine unbrauchbare Abstimmung.
+Soll es HiFi, PA, Car-HiFi oder ein Instrumentenverstaerker werden, bei treiber_suchen, treiber_finden und varianten bereich angeben. Dauerhaft abschalten (Bereich, Hersteller, einzelne Treiber): treiberauswahl.
 Ergebnisse immer als SIMULIERT nennen, nie als gemessen; Treiberwerte sind Datenblattwerte. Hinweise im Ergebnis weitergeben.
 Projektdatei einer Box: projekt_laden, aendern, dann projekt_eintragen erst ohne schreiben und die Aenderungen zeigen.
 1D ist Vorauswahl: Abstrahlverhalten und gefaltete Hoerner im Detail braucht 3D.
