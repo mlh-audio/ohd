@@ -7,7 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version für den Release-Entwurf. Feld leeren heißt nur bauen.
+        description: Version für den Release-Entwurf. Ein Minuszeichen (-) heißt nur bauen.
+        # Ein leeres Feld reicht nicht: GitHub setzt dann die Vorgabe ein.
         # Nach jeder Veröffentlichung auf die nächste Version setzen.
         default: '0.1.0'
   pull_request:
@@ -177,7 +178,7 @@ jobs:
 
   release:
     name: Release-Entwurf
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.version != ''
+    if: startsWith(github.ref, 'refs/tags/v') || (inputs.version != '' && inputs.version != '-')
     needs: [windows, mac]
     runs-on: ubuntu-latest
     permissions:
