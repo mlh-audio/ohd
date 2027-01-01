@@ -209,4 +209,24 @@ void main() {
     expect(x.first, startsWith('Gross'));
     expect((await namen(liste, kerne, Suchziel.tief, const Pflichtenheft(von: 60, bis: 120, volumen: 15))).first, startsWith('Klein'));
   }, timeout: const Timeout(Duration(minutes: 2)));
+
+  test('Treibersuche mit festen Massen: nur der Treiber wechselt, 4 und 8 Ohm sind gleich gut', () async {
+    // Gleicher Motor, Spule fuer die doppelte Impedanz gewickelt
+    final doppelt = <String, dynamic>{...drv, 'label': 'Doppelt', 're': drv['re'] * 2, 'le': drv['le'] * 2, 'bl': drv['bl'] * m.sqrt2};
+    final liste = <Json>[drv, doppelt, {...drv, 'label': 'Schwach', 'bl': 14, 'xmax': 5, 'pe': 200}];
+    final b = basis('br'), h = const Pflichtenheft(von: 40, bis: 100, luft: null, impedanz: null);
+    for (final watt in [null, 200.0]) {
+      final t = (await sucheTreiber(b, liste, Suchziel.laut, h, rechne: rechne, kerne: kerne, fest: true, endstufe: watt))!;
+      expect(t, hasLength(3));
+      for (final x in t) {
+        expect(x.fund.entwurf['br'], b['br']);
+        expect(x.fund.leistung.volumen, closeTo(luftvolumen(pruefe(b)), 1e-6));
+      }
+      Fund von(int i) => t.firstWhere((x) => x.treiber == i).fund;
+      expect(von(1).leistung.pegel, closeTo(von(0).leistung.pegel, .1), reason: 'Endstufe $watt W');
+      expect(t.last.treiber, 2);
+    }
+    final u = mitTreiber(b, drv, 200)['env']['umax'];
+    expect(u * u / drv['re'], closeTo(200, 1));
+  });
 }

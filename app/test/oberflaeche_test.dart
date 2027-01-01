@@ -381,6 +381,60 @@ void main() {
     await t.pump(const Duration(seconds: 5));
   });
 
+  testWidgets('Passende Treiber finden mit festen Maßen', (t) async {
+    for (final g in const [Size(1280, 860), Size(840, 600)]) {
+      final a = await starte(t, g);
+      a.wechsleTyp('br');
+      a.setzeTreiber(db.firstWhere((x) => x.hersteller == 'Lavoce' && x.zoll == 12));
+      a.stelle(() => a.seite = 'drv');
+      a.waehleFuerSuche(Treiberauswahl(herstellerAus: {for (final x in db) if (x.hersteller != 'Lavoce') x.hersteller}));
+      await t.pump();
+      await druecke(t, find.text('Passende Treiber finden'));
+      await t.pump(const Duration(milliseconds: 300));
+      final s = a.suchstand!, haken = find.text('Maße festhalten, für fertige Pläne');
+      Finder feld(String n) => find.byWidgetPredicate((w) => w is Zahlkasten && w.name == n);
+      expect(feld('Einbautiefe höchstens'), findsNothing);
+      await druecke(t, haken);
+      expect(s.zoll, 12);
+      expect(feld('Luftvolumen höchstens'), findsNothing);
+      expect(find.text('Bauform'), findsNothing);
+      expect(s.felder['w'], isNotEmpty);
+      final alle = s.auswahl(a);
+      await t.ensureVisible(feld('Einbautiefe höchstens'));
+      await t.enterText(find.descendant(of: feld('Einbautiefe höchstens'), matching: find.byType(TextField)), '140');
+      await t.pump();
+      expect(s.auswahl(a), hasLength(lessThan(alle.length)));
+      expect(s.auswahl(a).every((x) => (x.tiefe ?? 0) <= 140), isTrue);
+      await druecke(t, find.text('Suchen'));
+      for (var i = 0; i < 600 && s.treffer == null; i++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await t.pump();
+      }
+      expect(t.takeException(), isNull);
+      expect(s.treffer, isNotEmpty);
+      expect(s.jetzt, isNotNull);
+      final vorher = kopie(a.entwurf['br']);
+      await druecke(t, find.text('Als neuen Entwurf anlegen'));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(a.entwurf['br'], vorher, reason: 'kein Maß darf sich ändern');
+      expect(a.entwurf['drv']['label'], s.treiber[s.treffer!.first.treiber].drv['label']);
+      a.meldungWeg();
+      await t.pump(const Duration(seconds: 5));
+      // Ausschalten bringt die normalen Vorgaben zurueck
+      a.stelle(() => a.seite = 'drv');
+      await t.pump();
+      await druecke(t, find.text('Passende Treiber finden'));
+      await t.pump(const Duration(milliseconds: 300));
+      await druecke(t, haken);
+      expect(s.felder['w'], '6');
+      expect(feld('Luftvolumen höchstens'), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await t.tap(find.text('Schließen').first);
+      await t.pump(const Duration(milliseconds: 300));
+      await t.pump(const Duration(milliseconds: 300));
+    }
+  });
+
   test('Zustand sichern und laden', () {
     final a = App(db)..wechsleTyp('br');
     a.setzeTreiber(db[5]);

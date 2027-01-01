@@ -30,7 +30,7 @@ import 'projekt.dart';
 import 'varianten.dart';
 
 const _terz = <num>[20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000];
-const _treiberfelder = ['inch', 'impedance_ohm', 'fs_hz', 'qts', 'vas_l', 'bl_tm', 'sd_cm2', 'xmax_mm', 'xmax_comparison_mm', 'aes_w'];
+const _treiberfelder = ['inch', 'impedance_ohm', 'fs_hz', 'qts', 'vas_l', 'bl_tm', 'sd_cm2', 'xmax_mm', 'xmax_comparison_mm', 'aes_w', 'cutout_mm', 'depth_mm'];
 
 /// Was den Pegel begrenzt, in der Reihenfolge von [grenzen].
 const _grenzwoerter = ['excursion', 'heat', 'amplifier'];
@@ -353,8 +353,11 @@ Future<Json> _optimieren(Map a) async {
 Future<Json> _treiberFinden(Map a) async {
   final uhr = Stopwatch()..start();
   if (a['type'] == null && a['design'] == null) throw Fehler(meldung('find_drivers: type oder design angeben'));
-  final g = _heft(a, a['volume_max'] == null || a['volume_max'] == 0 ? null : (a['volume_max'] as num).toDouble());
-  if (a['amplifier_v'] != null && !(a['amplifier_v'] > 0)) throw Fehler(meldung('{0} muss groesser als 0 sein', ['amplifier_v']));
+  final fest = a['keep_dimensions'] as bool;
+  if (fest && a['design'] == null) throw Fehler(meldung('keep_dimensions braucht ein design, dessen Masse bleiben'));
+  // Bei einer fertigen Box gilt nur, was ausdruecklich gefordert ist: Luft und Welligkeit lassen sich dort nicht mehr wegbauen
+  final g = _heft({...a, if (!fest) for (final (k, v) in const [('ripple_max', 6), ('air_max', 17), ('z_min', 3)]) if (a[k] == null) k: v}, a['volume_max'] == null || a['volume_max'] == 0 ? null : (a['volume_max'] as num).toDouble());
+  if (a['amplifier_w'] != null && !(a['amplifier_w'] > 0)) throw Fehler(meldung('{0} muss groesser als 0 sein', ['amplifier_w']));
   final tr = [for (final r in a['driver_rules'] ?? const []) _regel(r, _treiberfelder)];
   var ts = [for (final x in a['drivers'] ?? const []) treiberdb.finde(x)], aus = 0;
   if (ts.isEmpty) {
@@ -365,20 +368,20 @@ Future<Json> _treiberFinden(Map a) async {
   }
   final xmax = ts.length > 1 ? 'comparison' : 'catalog', drvs = [for (final t in ts) t.drv(xmaxwoerter[xmax]!)];
   final vorlage = a['design'] == null ? null : ladeEntwurf(a['design']), typ = (a['type'] ?? vorlage!['type']) as String;
+  if (fest && typ != vorlage!['type']) throw Fehler(meldung('Mit keep_dimensions muss type zum Entwurf passen'));
   // Andere Bauform als im Entwurf: Standardmasse, aber seine Umgebung und Treiberzahl
   final d = vorlage != null && vorlage['type'] == typ
       ? kopie(vorlage) as Json
       : neu('${vorlage?['name'] ?? 'find_drivers'}', typ, {...drvs.first, 'n': vorlage?['drv']['n'] ?? 1, 'wiring': vorlage?['drv']['wiring'] ?? 'parallel'}, vorlage?['env']);
-  if (a['amplifier_v'] != null) d['env']['umax'] = a['amplifier_v'];
   if (a['drivers_per_box'] != null) d['drv']['n'] = a['drivers_per_box'];
   if (a['wiring'] != null) d['drv']['wiring'] = a['wiring'] == 'series' ? 'seriell' : 'parallel';
-  final l = (await sucheTreiber(suchbasis(d), drvs, _zielwoerter[a['goal']]!, g, rechne: _suche, kerne: _kerne, anzahl: a['limit']))!;
+  final l = (await sucheTreiber(suchbasis(d), drvs, _zielwoerter[a['goal']]!, g, rechne: _suche, kerne: _kerne, anzahl: a['limit'], fest: fest, endstufe: (a['amplifier_w'] as num?)?.toDouble()))!;
   if (l.isEmpty) throw Fehler(meldung('Mit diesen Angaben ließ sich kein Treiber rechnen'));
   final treffer = [for (final t in l) if (t.fund.verstoss == 0) t], beste = treffer.isEmpty ? l : treffer, b0 = beste.first;
   final erster = pruefe({...b0.fund.entwurf, 'drv': {...drvs[b0.treiber], 'n': d['drv']['n'], 'wiring': d['drv']['wiring']}, 'name': a['name'] ?? kuerze('${drvs[b0.treiber]['label']} $typ', 80)});
   final hin = {for (final t in beste) ...(drvs[t.treiber]['quelle']['hinweise'] as List).cast<String>()}.toList()..sort();
   return {
-    'drivers_calculated': ts.length, if (aus > 0) 'drivers_turned_off': aus, 'type': typ, 'goal': a['goal'], 'requirements_met': treffer.isNotEmpty, 'requirements': _vorgaben(g), //
+    'drivers_calculated': ts.length, if (aus > 0) 'drivers_turned_off': aus, 'type': typ, 'goal': a['goal'], 'dimensions_kept': fest, 'amplifier_w_per_driver': a['amplifier_w'], 'requirements_met': treffer.isNotEmpty, 'requirements': _vorgaben(g), //
     if (treffer.isEmpty) 'note': meldung('Kein Treiber schafft alle Vorgaben. Gezeigt werden die, die am nächsten dran sind.'),
     'xmax': xmax, 'method': _art,
     'best': [

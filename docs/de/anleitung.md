@@ -132,6 +132,19 @@ Den Knopf findest du auf der Seite „Treiber“ und unter „Werkzeuge“.
 
 Die Suche beginnt bei den Maßen deines offenen Entwurfs und übernimmt Raumwinkel und Luftwerte. Filter und Weiche rechnen nicht mit. Damit Hersteller vergleichbar sind, zählt Xmax nach einer gemeinsamen Regel, sofern dieser Wert bekannt ist. Im fertigen Entwurf steht der Wert aus dem Datenblatt, der Pegel kann deshalb etwas abweichen.
 
+„Endstufe je Treiber höchstens“ gilt in Watt und für jede Impedanz gleich. So gewinnt kein 4-Ohm-Treiber nur, weil er aus derselben Spannung mehr Leistung zieht. Bleibt das Feld leer, begrenzt die Endstufe nicht.
+
+#### Treiber für einen fertigen Plan
+
+Du hast einen Plan oder eine Hornresp-Datei und suchst dafür einen Treiber:
+
+1. Plan als Entwurf anlegen: Maße eingeben oder Hornresp-Datei öffnen. Als Treiber den aus dem Plan wählen oder einen ähnlichen.
+2. In „Passende Treiber finden“ den Haken „Maße festhalten, für fertige Pläne“ setzen. Jetzt tauscht die App nur den Treiber.
+3. „Ausschnitt höchstens“ und „Einbautiefe höchstens“ eintragen, damit der Treiber hineinpasst. Fehlt ein Maß im Datenblatt, bleibt der Treiber in der Liste und zeigt dort einen Strich. Prüfe es dann selbst.
+4. Suchen. Die Zeile „Jetzt“ zeigt zum Vergleich deinen jetzigen Treiber.
+
+Die App kennt nur die akustischen Maße. Lochkreis, Platz für den Magneten und Schrauben prüfst du am Plan.
+
 ## Dateien
 
 - **Öffnen:** Entwürfe dieser App (`.json`) und Hornresp-Exportdateien (`.txt`).

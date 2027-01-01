@@ -52,6 +52,12 @@ Das Ergebnis enthält mehrere Vorschläge und unter `levers`, was eine lockerere
 ohd find-drivers --type br --inch 12 --goal low --from 45 --to 120 --volume-max 80 --spl-min 115
 ```
 
+**Den besten Treiber zu einem fertigen Plan:** Die Maße bleiben, nur der Treiber wechselt. `--amplifier-w` ist die Leistung je Treiber.
+
+```sh
+ohd find-drivers --design sub18 --keep-dimensions --inch 18 --driver-rules "depth_mm<=220" --amplifier-w 1000 --from 35 --to 100
+```
+
 **Eine Million Varianten probieren:** zufällige Werte für Volumen, Portdurchmesser und Abstimmung. Übrig bleiben nur Boxen mit höchstens 3 dB Welligkeit und 20 m/s im Port, die tiefste zuerst.
 
 ```sh

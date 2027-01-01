@@ -65,7 +65,7 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
       'enum': ['cone', 'coax', 'compression', 'tweeter', 'horn', 'all'],
     }, 'Produktart: Konus, Koax, Kompressionstreiber, Hochtöner, Hörner oder alle', standard: 'cone'),
     'use': P(_bereich, 'Nur Treiber für HiFi (auch Studio, Heimkino), PA (auch Beschallung), Car-HiFi oder Instrumente (Gitarre, Bass). Manche gehören zu mehreren. all = auch abgeschaltete Treiber. Standard: was in driver_selection an ist'),
-    'rules': P(_texte, 'Regeln wie "xmax_comparison_mm>=7". Felder: inch, impedance_ohm, fs_hz, qts, vas_l, bl_tm, sd_cm2, xmax_mm, xmax_comparison_mm, aes_w'),
+    'rules': P(_texte, 'Regeln wie "xmax_comparison_mm>=7". Felder: inch, impedance_ohm, fs_hz, qts, vas_l, bl_tm, sd_cm2, xmax_mm, xmax_comparison_mm, aes_w, cutout_mm, depth_mm'),
     'only_complete': P(_ja, 'Nur Treiber mit vollständigen Werten', standard: true),
     'limit': P(_ganz, 'Höchstens so viele zeigen', standard: 30),
   }, false),
@@ -144,18 +144,21 @@ const befehlstabelle = <String, (String, Map<String, P>, bool)>{
     'name': P(_text, 'Den ersten Vorschlag unter diesem Namen speichern'),
     'overwrite': _ersetzen,
   }, true),
-  'find_drivers': ('Passende Treiber für eine Bauform finden: passt die Maße an jeden Treiber einzeln an, rechnet hunderte Varianten je Treiber und zeigt die besten. Für feste Maße oder ein eigenes Raster: variants.', {
+  'find_drivers': ('Passende Treiber für eine Bauform finden: passt die Maße an jeden Treiber einzeln an, rechnet hunderte Varianten je Treiber und zeigt die besten. Mit keep_dimensions bleiben die Maße eines fertigen Plans, nur der Treiber wird getauscht.', {
     'type': P(_typ, 'Gehäusetyp. Pflicht ohne design'),
     'design': P(_entwurfSchema, 'Startmaße, Umgebung und Treiberzahl aus diesem Entwurf. Filter und Weiche zählen nicht mit'),
+    'keep_dimensions': P(_ja, 'Maße aus design festhalten und nur den Treiber tauschen, z. B. für einen fertigen Plan. Ob er hineinpasst, mit inch und driver_rules wie "depth_mm<=170" eingrenzen', standard: false),
     'goal': P({
       'type': 'string',
       'enum': ['low', 'loud', 'smooth', 'small', 'balanced'],
     }, 'low = spielt am tiefsten, loud = höchster Maximalpegel, smooth = gleichmäßigster Pegel, small = kleinste Box, balanced = ausgewogen. Bei low und small gewinnen ohne spl_min oft leise Treiber', standard: 'loud'),
     'from': _bandVon, 'to': _bandBis,
     'volume_max': P(_zahl, 'Luftvolumen höchstens in Litern'),
-    'spl_min': _splMin, 'ripple_max': _welligMax, 'air_max': _luftMax,
-    'z_min': P(_zahl, 'Impedanz mindestens in Ohm, 0 = egal', standard: 3),
-    'amplifier_v': P(_zahl, 'Endstufe höchstens in V (effektiv), Standard: wie im Entwurf, sonst 60'),
+    'spl_min': _splMin,
+    'ripple_max': P(_zahl, 'Welligkeit im Einsatzbereich höchstens in dB, 0 = egal. Standard: 6, mit keep_dimensions egal'),
+    'air_max': P(_zahl, 'Luft in Ports und Kanälen höchstens in m/s bei vollem Pegel, 0 = egal. 17 für PA, 10 für HiFi. Standard: 17, mit keep_dimensions egal'),
+    'z_min': P(_zahl, 'Impedanz mindestens in Ohm, 0 = egal. Standard: 3, mit keep_dimensions egal'),
+    'amplifier_w': P(_zahl, 'Leistung der Endstufe je Treiber in W, für alle Impedanzen gleich. Ohne Angabe begrenzt sie nicht'),
     'drivers_per_box': P(_ganz, 'Treiber je Box, Standard: wie im Entwurf, sonst 1'),
     'wiring': P({
       'type': 'string',
@@ -242,7 +245,8 @@ Der Open Horn Designer simuliert Lautsprechergehäuse und Basshörner in 1D (gep
 Ablauf: search_drivers -> new_design -> simulate, dann edit_design oder variants. Felder eines Typs zeigt types.
 "Welcher 12-Zöller spielt in 80 Litern am tiefsten?": find_drivers (type br, goal low, volume_max 80, inch 12, spl_min nach Bedarf) passt die Maße an jeden Treiber an. from und to sind der Einsatzbereich, für einen Sub z. B. 35 bis 100 Hz.
 "Mach aus diesem Treiber die beste Box": new_design, dann optimize. Zeig mehrere Vorschläge mit ihren Unterschieden, nenne levers, und bei requirements_met false die Auswege aus ways_out statt selbst Grenzen zu lockern.
-Feste Maße oder ein eigenes Raster: new_design, dann variants; dazu eine Regel für max_spl_db, ripple_db oder v_max_ms, sonst gewinnt eine unbrauchbare Abstimmung.
+Welcher Treiber passt in einen fertigen Plan: Box mit new_design oder import_hornresp anlegen, dann find_drivers mit keep_dimensions, inch und amplifier_w.
+Ein eigenes Raster: new_design, dann variants; dazu eine Regel für max_spl_db, ripple_db oder v_max_ms, sonst gewinnt eine unbrauchbare Abstimmung.
 Soll es HiFi, PA, Car-HiFi oder ein Instrumentenverstärker werden, bei search_drivers, find_drivers und variants use angeben. Dauerhaft abschalten (Bereich, Hersteller, einzelne Treiber): driver_selection.
 Ergebnisse immer als SIMULIERT nennen, nie als gemessen; Treiberwerte sind Datenblattwerte. Hinweise im Ergebnis (notes) weitergeben.
 Projektdatei einer Box: load_project, ändern, dann save_to_project erst ohne write und die Änderungen zeigen.

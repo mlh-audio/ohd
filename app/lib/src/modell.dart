@@ -188,6 +188,11 @@ final class TreiberEintrag {
   Json alsEigener(String neu) => {'name': neu, 'zoll': zoll, for (final k in const ['re', 'le', 'bl', 'mmd', 'cms', 'rms', 'sd', 'xmax', 'pe']) k: drv[k]};
   double w(String k) => zahl(drv, k);
 
+  /// Einbaumasse in mm, null = steht nicht im Datenblatt.
+  num? get ausschnitt => _mass('ausschnitt_mm');
+  num? get tiefe => _mass('tiefe_mm');
+  num? _mass(String k) => switch (_blatt?.einbau()[k]) { final num x when x > 0 => x, _ => null };
+
   /// Werte fuer die Treibersuche: Xmax nach der gemeinsamen Regel, damit Hersteller vergleichbar sind.
   Json get suchwerte => _blatt?.drv('vergleich') ?? drv;
 }
@@ -195,6 +200,9 @@ final class TreiberEintrag {
 /// Uebliche Groessen zum Filtern, 0 = alle. Ein Treiber gehoert zur naechsten.
 const zollgroessen = <double>[0, 8, 10, 12, 15, 18, 21];
 bool passtZoll(double zoll, double wahl) => wahl == 0 || (wahl == 8 ? zoll < 9 : zoll >= wahl - 1 && zoll < wahl + 1);
+
+/// Uebliche Groesse zu einer Membranflaeche in cm².
+double zollAusFlaeche(double sd) => sd < 250 ? 8 : sd < 430 ? 10 : sd < 680 ? 12 : sd < 1020 ? 15 : sd < 1400 ? 18 : 21;
 String zollText(double z) => z == 0 ? tr('Alle') : z == 8 ? tr('bis 8″') : '${fmt(z, 0)}″';
 
 List<TreiberEintrag> ausDatenbank(Treiberdb db) => [

@@ -44,7 +44,7 @@ Set<String> alleTexte() => {
       for (final l in werte.values) for (final w in l) w.name,
       for (final l in wertekarten.values) for (final (n, _) in l) n,
       for (final l in regler.values) for (final r in l) r.vorlage,
-      for (final x in [...vorgabefelder, feldEndstufe]) x.name,
+      for (final x in [...vorgabefelder, feldEndstufe, ...einbaufelder]) x.name,
       ...kurzziele.values,
       for (final (n, t) in suchziele.values) ...[n, t],
       for (final (n, _) in filterArten.values) deutscheMeldung(n),

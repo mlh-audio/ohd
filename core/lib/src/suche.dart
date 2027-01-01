@@ -359,9 +359,19 @@ Fund? _baufertig(Suchauftrag a, Json d0, Pruefer fein) {
   return b;
 }
 
-/// Rechnet einen Suchauftrag. Laeuft auch in einem eigenen Isolate. null: Der Treiber passt nicht in die Grenzen des Rechenkerns.
+/// Rechnet einen Suchauftrag. Laeuft auch in einem eigenen Isolate. Mit 0 Versuchen wird nur [Suchauftrag.basis] bewertet, die Masse bleiben fest.
+/// Der erste Startwert ist dann dieselbe Box mit ihrem bisherigen Treiber: Was schon bei ihm gegen die Bauregeln geht, zaehlt nicht. null: Der Treiber passt nicht in die Grenzen des Rechenkerns.
 Fund? rechneAuftrag(Suchauftrag a) {
   if (a.start.isEmpty) return null;
+  if (a.versuche == 0) {
+    final p = Pruefer(a.heft, a.ziel, fein: true);
+    p.nachsicht = (p.pruefe(a.start.first)?.regel ?? 0) + 1e-9;
+    final e = p.pruefe(a.basis);
+    if (e == null) return null;
+    // Wie tief sie spielt, liegt an der Box. Ein Zehntel Hertz soll hier keinen Treiber ausschliessen, der Pegel am unteren Ende zaehlt ohnehin
+    final v = e.verstoss - e.leistung.daneben(a.heft, Muss.von);
+    return (entwurf: a.basis, leistung: e.leistung, punkte: e.hart, verstoss: v < 1e-9 ? 0 : v);
+  }
   final L = _Lauf(a), typ = a.basis['type'] as String, mitPorts = const ['br', 'bp', 'pm'].contains(typ);
   final funde = <(double, Json, List<double>)>[]; // (Punkte, Vorlage mit Zahl der Ports, Lage)
   final proben = <(double, Json, List<double>)>[];
@@ -454,7 +464,7 @@ Future<List<Fund?>?> verteile(List<Suchauftrag> l, Ausfuehrer rechne, {int kerne
     while (i < l.length && !(abbruch?.call() ?? false)) {
       final a = i, teil = l.sublist(a, i = m.min(a + je, l.length));
       o.setAll(a, await rechne(teil));
-      if (!(abbruch?.call() ?? false)) fertig?.call(teil.fold(0, (n, x) => n + x.versuche));
+      if (!(abbruch?.call() ?? false)) fertig?.call(teil.fold(0, (n, x) => n + m.max(1, x.versuche)));
     }
   }
 

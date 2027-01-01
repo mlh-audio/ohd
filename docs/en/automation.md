@@ -47,6 +47,12 @@ The result contains several proposals, and under `levers` what a relaxed require
 ohd find-drivers --type br --inch 12 --goal low --from 45 --to 120 --volume-max 80 --spl-min 115
 ```
 
+**The best driver for a finished plan:** the dimensions stay, only the driver changes. `--amplifier-w` is the power per driver.
+
+```sh
+ohd find-drivers --design sub18 --keep-dimensions --inch 18 --driver-rules "depth_mm<=220" --amplifier-w 1000 --from 35 --to 100
+```
+
 **Try a million variants:** random values for volume, port diameter and tuning. Only boxes with at most 3 dB ripple and 20 m/s port velocity remain, the deepest first.
 
 ```sh

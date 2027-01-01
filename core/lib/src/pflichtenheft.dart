@@ -184,7 +184,8 @@ double regelverstoss(Json d) {
 }
 
 /// Ergebnis einer Bewertung. [glatt]: fliessende Punktzahl fuer die Suche. [hart]: Punkte des Ziels ohne Abzuege. [verstoss]: 0 = alles eingehalten.
-typedef Bewertung = ({double glatt, double hart, double verstoss, Leistung leistung});
+/// [regel]: Abweichung von den Bauregeln, steckt schon in [verstoss].
+typedef Bewertung = ({double glatt, double hart, double verstoss, double regel, Leistung leistung});
 
 /// Bewertet Entwuerfe nach einem Pflichtenheft. Zwischenspeicher werden wiederverwendet, deshalb je Isolate ein eigener Pruefer.
 final class Pruefer {
@@ -195,6 +196,9 @@ final class Pruefer {
 
   /// Wie eng die fliessenden Ersatzwerte am echten Minimum und Maximum liegen. 1 zum Suchen, mehr fuer den Schluss.
   double schaerfe = 1;
+
+  /// So viel Abweichung von den Bauregeln zaehlt nicht. Eine fertige Box ist schon gebaut, nur was ein Treiber verschlechtert, spricht gegen ihn.
+  double nachsicht = 0;
   late final Float64List _rand = Float64List(_n), _luft = Float64List(_n), _anteil = Float64List(_n);
 
   Pruefer._(this.heft, this.ziel, List<double> f, this._a, this._e, this._k) : _r = Rechner(f), _n = f.length;
@@ -268,7 +272,9 @@ final class Pruefer {
 
     // Wie Bauregeln zaehlen: ein droehnender Buckel unter dem Bereich, eine ueberforderte Passivmembran und eine Box, die ihre Treiber nur abwuergt.
     // Die ist zwar gleichmaessig, aber im Mittel mehr als 12 dB leiser als die Treiber ohne Gehaeuse
-    final xmax = zahl(d['drv'], 'xmax'), regel = regelverstoss(d) + _zuViel(grundpegel(d) - mittel, 12) + _zuViel(buckel, m.max(3, (g.welligkeit ?? 6) / 2 + 1)) + (typ == 'pm' ? _zuViel(pm, 2 * xmax) : 0);
+    final xmax = zahl(d['drv'], 'xmax'), roh = regelverstoss(d) + _zuViel(grundpegel(d) - mittel, 12) + _zuViel(buckel, m.max(3, (g.welligkeit ?? 6) / 2 + 1)) + (typ == 'pm' ? _zuViel(pm, 2 * xmax) : 0);
+
+    final regel = m.max(0.0, roh - nachsicht);
 
     // Fliessende Ersatzwerte: kein Knick, wenn die schwaechste Stelle den Ort wechselt
     var sp = 0.0, sl = 0.0, sh = 0.0, sv = 0.0;
@@ -304,6 +310,6 @@ final class Pruefer {
     var verstoss = regel < 1e-6 ? 0.0 : 20 * regel;
     for (final x in Muss.values) verstoss += L.daneben(g, x);
     final okt = m.max(0.0, m.log(g.von / m.max(20, tiefste)) / m.ln2);
-    return (glatt: punkte(pegelG, welligG, oktaven) - ab, hart: punkte(pegel, hi - lo, okt), verstoss: verstoss, leistung: L);
+    return (glatt: punkte(pegelG, welligG, oktaven) - ab, hart: punkte(pegel, hi - lo, okt), verstoss: verstoss, regel: regel, leistung: L);
   }
 }

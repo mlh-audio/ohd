@@ -70,6 +70,19 @@ void main() {
     expect(e['metrics']['air_volume_l'], r['best'][0]['metrics']['air_volume_l']);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
+  test('find_drivers mit festen Massen', () async {
+    final d = neu('x', 'br', drv);
+    await expectLater(ausfuehren('find_drivers', {'type': 'br', 'keep_dimensions': true}), fehler('keep_dimensions'));
+    await expectLater(ausfuehren('find_drivers', {'design': d, 'type': 'bp', 'keep_dimensions': true}), fehler('type'));
+    await expectLater(ausfuehren('find_drivers', {'design': d, 'amplifier_w': 0}), fehler('amplifier_w'));
+    final r = await ausfuehren('find_drivers', {'design': d, 'keep_dimensions': true, 'inch': 15, 'driver_rules': ['depth_mm<=190'], 'amplifier_w': 500, 'limit': 5});
+    expect(r['dimensions_kept'], isTrue);
+    expect(r['amplifier_w_per_driver'], 500);
+    expect(r['best'], hasLength(5));
+    expect(r['best_design']['br'], pruefe(d)['br']);
+    expect({for (final x in r['best']) x['metrics']['air_volume_l']}, hasLength(1));
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
   test('Zufallsplan: in jedem Fach genau ein Wert', () {
     final p = zufallsplan({'br.vb': [0, 100], 'br.np': [1, 4]}, 50, 3);
     expect({for (final x in p['br.vb']!) (x as num) ~/ 2}, hasLength(50));

@@ -132,6 +132,19 @@ The button is on the “Drivers” page and under “Tools”.
 
 The search starts from the dimensions of your open design and keeps its radiation angle and air values. Filters and crossover are not included. To make manufacturers comparable, Xmax follows one common rule where that value is known. The finished design uses the datasheet value, so its level can differ slightly.
 
+“Amplifier per driver at most” is in watts and the same for every impedance. That way a 4-ohm driver does not win just because it draws more power from the same voltage. If you leave the field empty, the amplifier sets no limit.
+
+#### A driver for a finished plan
+
+You have a plan or a Hornresp file and need a driver for it:
+
+1. Create the plan as a design: enter the dimensions or open the Hornresp file. Choose the driver from the plan, or a similar one.
+2. In “Find matching drivers”, check “Keep dimensions, for finished plans”. The app now only swaps the driver.
+3. Enter “Cutout at most” and “Mounting depth at most” so that the driver fits. If a datasheet lacks a dimension, the driver stays in the list and shows a dash there. Check it yourself in that case.
+4. Search. The “Now” row shows your current driver for comparison.
+
+The app only knows the acoustic dimensions. Check the bolt circle, space for the magnet and screws against the plan.
+
 ## Files
 
 - **Open:** designs from this app (`.json`) and Hornresp export files (`.txt`).

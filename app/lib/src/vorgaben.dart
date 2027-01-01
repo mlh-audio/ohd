@@ -37,7 +37,13 @@ const vorgabefelder = <Vorgabefeld>[
   (k: 'l', name: 'Luftgeschwindigkeit höchstens', einheit: 'm/s', min: 1, max: 100, leer: true),
   (k: 'z', name: 'Impedanz mindestens', einheit: 'Ω', min: .1, max: 100, leer: true),
 ];
-const feldEndstufe = (k: 'u', name: 'Endstufe höchstens', einheit: 'V', min: 1.0, max: 400.0, leer: false);
+const feldEndstufe = (k: 'u', name: 'Endstufe je Treiber höchstens', einheit: 'W', min: 1.0, max: 20000.0, leer: true);
+
+/// Nur bei festen Massen: Was in die Box hineinpasst.
+const einbaufelder = <Vorgabefeld>[
+  (k: 'a', name: 'Ausschnitt höchstens', einheit: 'mm', min: 50, max: 700, leer: true),
+  (k: 't', name: 'Einbautiefe höchstens', einheit: 'mm', min: 20, max: 600, leer: true),
+];
 
 /// Uebliche Vorgaben, fuer einen Entwurf aus dem, was er heute kann.
 Map<String, String> uebliche(App a) {
