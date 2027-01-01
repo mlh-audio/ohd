@@ -15,7 +15,7 @@ const projektort = 'mlh-audio/open-horn-designer';
 final neuestesRelease = Uri.parse('https://api.github.com/repos/$projektort/releases/latest');
 
 /// So heissen die Pakete in .github/workflows/bauen.yml.
-const paketnamen = {TargetPlatform.windows: 'open-horn-designer-setup.exe', TargetPlatform.macOS: 'open-horn-designer.dmg'};
+const paketnamen = {TargetPlatform.windows: 'open-horn-designer-setup.exe', TargetPlatform.macOS: 'open-horn-designer.dmg', TargetPlatform.linux: 'open-horn-designer-x86_64.AppImage'};
 
 enum Zeilenart { titel, punkt, text }
 

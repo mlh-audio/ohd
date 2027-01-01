@@ -23,7 +23,7 @@ String antwort(String marke, {String text = '**Search**\n\n- Faster `ohd`, see [
       'tag_name': marke,
       'html_url': '$projekt/releases/tag/$marke',
       'body': text.replaceAll('\n', '\r\n'),
-      'assets': [for (final n in ['SHA256SUMS.txt', 'open-horn-designer-setup.exe', 'open-horn-designer.dmg', 'ohd-mac.zip']) {'name': n, 'browser_download_url': '$projekt/releases/download/$marke/$n'}],
+      'assets': [for (final n in ['SHA256SUMS.txt', 'open-horn-designer-setup.exe', 'open-horn-designer.dmg', 'open-horn-designer-x86_64.AppImage', 'ohd-mac.zip']) {'name': n, 'browser_download_url': '$projekt/releases/download/$marke/$n'}],
     });
 
 void main() {
@@ -60,7 +60,8 @@ void main() {
     final r = neueresRelease(antwort('v0.2.0'), '0.1.0')!;
     expect('${r.download(TargetPlatform.windows)}', '$_projekt/releases/download/v0.2.0/open-horn-designer-setup.exe');
     expect('${r.download(TargetPlatform.macOS)}', '$_projekt/releases/download/v0.2.0/open-horn-designer.dmg');
-    expect('${r.download(TargetPlatform.linux)}', '$_projekt/releases/tag/v0.2.0');
+    expect('${r.download(TargetPlatform.linux)}', '$_projekt/releases/download/v0.2.0/open-horn-designer-x86_64.AppImage');
+    expect('${r.download(TargetPlatform.android)}', '$_projekt/releases/tag/v0.2.0');
   });
 
   test('Dateinamen für den Download entstehen so auch beim Bauen', () {
