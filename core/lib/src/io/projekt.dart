@@ -15,6 +15,11 @@ import 'ablage.dart';
 /// Liegt neben der Projektdatei.
 const _ordner = 'gehaeuse_1d';
 
+/// Die Projektdatei lesen auch andere Programme, dort behalten die Kennzahlen ihre Namen.
+const _projektnamen = {
+  'reference_level_db': 'bezugspegel_db', 'ripple_db': 'welligkeit_db', 'max_spl_at_hz': 'max_spl_bei_hz', 'z_min_at_hz': 'z_min_bei_hz', 'air_volume_l': 'luftvolumen_l', 'v_max_at_hz': 'v_max_bei_hz', //
+};
+
 /// Wert mit oder ohne Herkunft ({"wert", "art", "quelle"}).
 dynamic wertVon(dynamic v) => v is Map && v.containsKey('wert') ? v['wert'] : v;
 bool _an(dynamic x) => !(x == null || x == false || x == 0 || x == '' || x is Map && x.isEmpty || x is List && x.isEmpty);
@@ -31,16 +36,16 @@ final class Projekt {
     try {
       x = jsonDecode(File(p).readAsStringSync());
     } on FileSystemException catch (e) {
-      throw Fehler('$p nicht lesbar: ${e.osError?.message ?? e.message}');
+      throw Fehler(meldung('{0} nicht lesbar: {1}', [p, e.osError?.message ?? e.message]));
     } on FormatException {
-      throw Fehler('$p nicht lesbar: kein gueltiges JSON');
+      throw Fehler(meldung('{0} nicht lesbar: {1}', [p, meldung('kein gültiges JSON')]));
     } on ArgumentError {
-      throw Fehler('$p nicht lesbar: ungueltiger Pfad');
+      throw Fehler(meldung('{0} nicht lesbar: {1}', [p, meldung('ungültiger Pfad')]));
     }
-    if (x is! Map || !x.containsKey('projekt')) throw Fehler('$p ist keine Projektdatei (das Feld projekt fehlt)');
-    if (x['format'] != 1) throw Fehler('$p: Projektdatei im Format ${pyStr(x['format'])} kann dieses Programm nicht lesen, erwartet 1');
+    if (x is! Map || !x.containsKey('projekt')) throw Fehler(meldung('{0} ist keine Projektdatei (das Feld projekt fehlt)', [p]));
+    if (x['format'] != 1) throw Fehler(meldung('{0}: Projektdatei im Format {1} kann dieses Programm nicht lesen, erwartet 1', [p, pyStr(x['format'])]));
     final r = Projekt._(File(p).absolute.uri.normalizePath().toFilePath(), x as Json);
-    if (!r.hat('tt')) throw Fehler('$p: treiber.tt fehlt, ohne Tieftoener gibt es nichts zu rechnen');
+    if (!r.hat('tt')) throw Fehler(meldung('{0}: treiber.tt fehlt, ohne Tieftöner gibt es nichts zu rechnen', [p]));
     return r;
   }
 
@@ -107,18 +112,18 @@ final class Projekt {
 
   Json drv() {
     final t = treiber('tt'), e = t.eintrag;
-    if (t.blatt case final b? when b.blatt != 'Konus' && b.blatt != 'Koax') throw Fehler('${b.id} ist kein Konustreiber (${b.blatt}) und laesst sich hier nicht rechnen');
-    final D = drvAus(t.blatt?.id ?? e['db'] as String, t.lem, t.blatt == null ? 'Projektdatei' : '${t.blatt!.d['Quelle'] ?? ''}'), n = e['anzahl'] ?? 1;
+    if (t.blatt case final b? when b.blatt != 'Konus' && b.blatt != 'Koax') throw Fehler(meldung('{0} ist kein Konustreiber ({1}) und laesst sich hier nicht rechnen', [b.id, b.blatt]));
+    final D = drvAus(t.blatt?.id ?? e['db'] as String, t.lem, t.blatt == null ? meldung('Projektdatei') : '${t.blatt!.d['Quelle'] ?? ''}'), n = e['anzahl'] ?? 1;
     D
       ..['n'] = n
       ..['wiring'] = e['schaltung'] ?? 'parallel';
     final hin = D['quelle']['hinweise'] as List;
-    if (n > 1 && !e.containsKey('schaltung')) hin.add('$n Tieftoener: parallel angenommen. Sonst treiber.tt.schaltung auf seriell setzen.');
+    if (n > 1 && !e.containsKey('schaltung')) hin.add(meldung('{0} Tieftöner: parallel angenommen. Sonst treiber.tt.schaltung auf seriell setzen.', [n]));
     for (final MapEntry(key: k, value: v) in ((e['werte'] ?? const {}) as Map).entries) {
       if (pflichtwerte.contains(k) || const ['Le', 'Xmax', 'AES'].contains(k)) {
-        D['quelle']['abgeleitet'][k] = 'Projektdatei, ${v is Map && _an(v['art']) ? v['art'] : 'ohne Herkunft'}: ${v is Map ? v['quelle'] ?? '' : ''}';
+        D['quelle']['abgeleitet'][k] = '${meldung('Projektdatei')}, ${v is Map && _an(v['art']) ? v['art'] : meldung('ohne Herkunft')}: ${v is Map ? v['quelle'] ?? '' : ''}';
       } else if (const ['Mms', 'fs', 'Qts'].contains(k)) {
-        hin.add('treiber.tt.werte.$k wird hier nicht benutzt, gerechnet wird mit Mmd, Cms und Rms.');
+        hin.add(meldung('treiber.tt.werte.{0} wird hier nicht benutzt, gerechnet wird mit Mmd, Cms und Rms.', [k]));
       }
     }
     return D;
@@ -130,41 +135,39 @@ final class Projekt {
 /// Geschlossen oder Bassreflex aus Nettovolumen und Port, mit Herkunft jedes Werts.
 (Json, List<Json>) _ausMassen(Projekt p, String name) {
   if (p.mitWaveguide) {
-    throw const Fehler('In dieser Projektdatei steht ein Waveguide (horn). Sein Luftvolumen rechnet dieses Programm noch nicht, das Nettovolumen ist deshalb unbekannt. '
-        'Lege den Entwurf mit entwurf_neu an und trage ihn mit projekt_eintragen ein.');
+    throw Fehler(meldung('In dieser Projektdatei steht ein Waveguide (horn). Sein Luftvolumen rechnet dieses Programm noch nicht, das Nettovolumen ist deshalb unbekannt. Lege den Entwurf mit new_design an und trage ihn mit save_to_project ein.'));
   }
   final vb = p.abgeleitet.netto;
   if (vb == null) {
-    throw const Fehler('In der Projektdatei stehen weder ein 1D-Entwurf (gehaeuse_1d) noch Kastenmaße (kasten.aussen_mm, wand_mm). '
-        'Lege den Entwurf mit entwurf_neu an und trage ihn mit projekt_eintragen ein.');
+    throw Fehler(meldung('In der Projektdatei stehen weder ein 1D-Entwurf (gehaeuse_1d) noch Kastenmaße (kasten.aussen_mm, wand_mm). Lege den Entwurf mit new_design an und trage ihn mit save_to_project ein.'));
   }
-  if (vb <= 0) throw Fehler('Das Nettovolumen aus der Projektdatei ist ${vb.toStringAsFixed(1)} L. Kastenmasse und Abzuege pruefen.');
+  if (vb <= 0) throw Fehler(meldung('Das Nettovolumen aus der Projektdatei ist {0} L. Kastenmaße und Abzüge prüfen.', [vb.toStringAsFixed(1)]));
   final drv = p.drv(), port = p.port, typ = port == null ? 'closed' : 'br', ql = p.ql, umax = p.umax;
   Json q(String pf) {
     final v = p.get(pf), mit = v is Map && v.containsKey('wert');
-    return {'art': mit ? v['art'] : null, 'quelle': mit ? v['quelle'] : null};
+    return {'kind': mit ? v['art'] : null, 'source': mit ? v['quelle'] : null};
   }
 
   final werte = <String, dynamic>{'$typ.vb': vb};
   final her = <Json>[
-    {'feld': 'drv', 'wert': drv['label'], 'art': drv['quelle']['art'], 'quelle': drv['quelle']['text']},
-    {'feld': '$typ.vb', 'wert': rund(vb), 'art': 'geschaetzt', 'quelle': 'Innenmass minus Port, Treiber und Streben'},
+    {'field': 'drv', 'value': drv['label'], 'kind': drv['quelle']['art'], 'source': drv['quelle']['text']},
+    {'field': '$typ.vb', 'value': rund(vb), 'kind': 'geschaetzt', 'source': meldung('Innenmaß minus Port, Treiber und Streben')},
   ];
   if (port != null) {
     final dm = m.sqrt(4 * port.s / m.pi);
     werte.addAll({'br.np': 1, 'br.d': dm, 'br.lp': port.l});
     her.addAll([
-      {'feld': 'br.d', 'wert': rund(dm), 'art': null, 'quelle': 'kasten.port: ${g6(port.s)} cm² als flaechengleiches Rohr'},
-      {'feld': 'br.lp', 'wert': port.l, ...q('kasten.port.laenge_mm')},
+      {'field': 'br.d', 'value': rund(dm), 'kind': null, 'source': meldung('kasten.port: {0} cm² als flächengleiches Rohr', [g6(port.s)])},
+      {'field': 'br.lp', 'value': port.l, ...q('kasten.port.laenge_mm')},
     ]);
     if (ql != null) {
       werte['br.ql'] = ql;
-      her.add({'feld': 'br.ql', 'wert': ql, ...q('pegel.ql')});
+      her.add({'field': 'br.ql', 'value': ql, ...q('pegel.ql')});
     }
   }
   if (umax != null) {
     werte['env.umax'] = umax;
-    her.add({'feld': 'env.umax', 'wert': umax, ...q('pegel.verstaerker_spitze_v')});
+    her.add({'field': 'env.umax', 'value': umax, ...q('pegel.verstaerker_spitze_v')});
   }
   return (pruefe(setze(neu(name, typ, drv), werte)), her);
 }
@@ -181,21 +184,21 @@ List<String> _treiberAnders(Json d, Projekt p) {
 
 List<Json> _abweichungen(Projekt p, Json d) {
   final out = <Json>[], typ = d['type'] as String, b = d[typ] as Map;
-  void dazu(String was, Object? e, Object? pr) => out.add({'was': was, 'entwurf': e, 'projekt': pr});
+  void dazu(String was, Object? e, Object? pr) => out.add({'what': was, 'design': e, 'project': pr});
   final k = _treiberAnders(d, p);
-  if (k.isNotEmpty) dazu('Treiber', '${d['drv']['label'] ?? 'eigener Treiber'} (anders: ${k.join(', ')})', p.get('treiber.tt.db'));
+  if (k.isNotEmpty) dazu(meldung('Treiber'), meldung('{0} (anders: {1})', [d['drv']['label'] ?? meldung('eigener Treiber'), k.join(', ')]), p.get('treiber.tt.db'));
   if (typ == 'br' || typ == 'closed') {
     final netto = p.abgeleitet.netto, port = p.port;
-    if (netto != null && _anders(b['vb'], netto)) dazu('Nettovolumen (L)', rund(zahl(b, 'vb'), 2), rund(netto, 2));
+    if (netto != null && _anders(b['vb'], netto)) dazu(meldung('Nettovolumen (L)'), rund(zahl(b, 'vb'), 2), rund(netto, 2));
     if (typ == 'br' && port != null) {
-      if (_anders(_portS(b), port.s)) dazu('Portfläche (cm²)', rund(_portS(b), 1), rund(port.s, 1));
-      if (_anders(b['lp'], port.l)) dazu('Portlänge (mm)', rund(zahl(b, 'lp') * 10, 1), rund(port.l * 10, 1));
+      if (_anders(_portS(b), port.s)) dazu(meldung('Portfläche (cm²)'), rund(_portS(b), 1), rund(port.s, 1));
+      if (_anders(b['lp'], port.l)) dazu(meldung('Portlänge (mm)'), rund(zahl(b, 'lp') * 10, 1), rund(port.l * 10, 1));
     } else if (p.hat('kasten') && (typ == 'br') != (port != null)) {
-      dazu('Port', typ == 'br' ? 'ja' : 'keiner', port != null ? 'ja' : 'keiner');
+      dazu('Port', typ == 'br', port != null);
     }
   }
-  if (typ == 'br' && p.ql != null && _anders(b['ql'], p.ql!)) dazu('Undichtigkeit QL', b['ql'], p.ql);
-  if (p.umax != null && _anders(d['env']['umax'], p.umax!)) dazu('Endstufe (V effektiv)', rund(zahl(d['env'], 'umax'), 2), rund(p.umax, 2));
+  if (typ == 'br' && p.ql != null && _anders(b['ql'], p.ql!)) dazu(meldung('Undichtigkeit QL'), b['ql'], p.ql);
+  if (p.umax != null && _anders(d['env']['umax'], p.umax!)) dazu(meldung('Endstufe (V effektiv)'), rund(zahl(d['env'], 'umax'), 2), rund(p.umax, 2));
   return out;
 }
 
@@ -207,19 +210,19 @@ Json projektLaden(Projekt p, {String? name, bool ausMassen = false}) {
     try {
       d = pruefe(jsonDecode(p.neben(eins['datei'] as String).readAsStringSync()));
     } catch (e) {
-      final warum = switch (e) { FileSystemException() => e.osError?.message ?? e.message, Fehler() => e.text, _ => 'kein gueltiges JSON' };
-      throw Fehler('Der 1D-Entwurf ${eins is Map ? eins['datei'] : eins} aus der Projektdatei ist nicht lesbar: $warum');
+      final warum = switch (e) { FileSystemException() => e.osError?.message ?? e.message, Fehler() => e.text, _ => meldung('kein gültiges JSON') };
+      throw Fehler(meldung('Der 1D-Entwurf {0} aus der Projektdatei ist nicht lesbar: {1}', [eins is Map ? eins['datei'] : eins, warum]));
     }
     if (name != null) d['name'] = name;
   } else {
     (d, her) = _ausMassen(p, name ?? '${p.d['projekt']}');
   }
-  if (p.mitWaveguide) hin.add('Der Waveguide der Projektdatei ist hier nicht eingerechnet, Nettovolumen und Abstimmung des Projekts bleiben offen.');
+  if (p.mitWaveguide) hin.add(meldung('Der Waveguide der Projektdatei ist hier nicht eingerechnet, Nettovolumen und Abstimmung des Projekts bleiben offen.'));
   hin.addAll((d['drv']['quelle']?['hinweise'] ?? const []) as List);
   return {
-    'projekt': p.datei, 'entwurf': d, 'quelle': her.isEmpty ? 'gehaeuse_1d' : 'kasten', 'herkunft': her, 'abweichungen': _abweichungen(p, d), //
-    'ziele': {for (final e in ((p.d['lastenheft'] ?? const {}) as Map).entries) if (e.value != null) e.key as String: wertVon(e.value)},
-    'abstimmung_hz': {'projekt': rund(p.abgeleitet.fb, 2), 'entwurf': const ['br', 'bp'].contains(d['type']) ? rund(abstimmung(d), 2) : null}, 'hinweise': hin,
+    'project': p.datei, 'design': d, 'source': her.isEmpty ? 'gehaeuse_1d' : 'kasten', 'provenance': her, 'differences': _abweichungen(p, d), //
+    'targets': {for (final e in ((p.d['lastenheft'] ?? const {}) as Map).entries) if (e.value != null) e.key as String: wertVon(e.value)},
+    'tuning_hz': {'project': rund(p.abgeleitet.fb, 2), 'design': const ['br', 'bp'].contains(d['type']) ? rund(abstimmung(d), 2) : null}, 'notes': hin,
   };
 }
 
@@ -253,11 +256,11 @@ Json _eingaben(Projekt p, Json d) {
 void _portlaenge(Projekt p, Json d) {
   final port = p.port;
   if (d['type'] != 'br' || port == null) {
-    throw const Fehler('masse_uebernehmen uebertraegt nur die Portlänge: Entwurf und Projektdatei muessen beide einen Reflexport haben');
+    throw Fehler(meldung('apply_dimensions überträgt nur die Portlänge: Entwurf und Projektdatei müssen beide einen Reflexport haben'));
   }
   final b = d['br'] as Map;
   if (_anders(_portS(b), port.s)) {
-    throw const Fehler('Die Portfläche des Entwurfs passt nicht zum Projekt. Breite und Hoehe lassen sich daraus nicht ableiten: zuerst kasten.port in der Projektdatei aendern.');
+    throw Fehler(meldung('Die Portfläche des Entwurfs passt nicht zum Projekt. Breite und Höhe lassen sich daraus nicht ableiten: erst kasten.port in der Projektdatei ändern.'));
   }
   if (!_anders(b['lp'], port.l)) return;
   final po = p.d['kasten']['port'] as Json, l = rund(zahl(b, 'lp') * 10, 1)!, q = 'hornlab-Entwurf ${d['name']} (${DateTime.now().toIso8601String().substring(0, 10)})';
@@ -269,9 +272,9 @@ void _portlaenge(Projekt p, Json d) {
 }
 
 String _kurz(dynamic x) {
-  if (x == null) return 'nichts';
-  if (x is Map && x.containsKey('wert')) return '${_kurz(x['wert'])} (${_an(x['art']) ? x['art'] : 'ohne Herkunft'})';
-  if (x is Map && x.containsKey('kennzahlen')) return '${x['art']}, ${x['datei']}, ${(x['eingaben'] as Map).length} Eingaben, Kennzahlen';
+  if (x == null) return meldung('nichts');
+  if (x is Map && x.containsKey('wert')) return '${_kurz(x['wert'])} (${_an(x['art']) ? x['art'] : meldung('ohne Herkunft')})';
+  if (x is Map && x.containsKey('kennzahlen')) return meldung('{0}, {1}, {2} Eingaben, Kennzahlen', [x['art'], x['datei'], (x['eingaben'] as Map).length]);
   final s = x is String ? x : x is num ? g6(x, 12) : jsonEncode(x);
   return s.length <= 120 ? s : '${s.substring(0, 117)}...';
 }
@@ -282,7 +285,7 @@ List<Json> _unterschiede(dynamic alt, dynamic neu, [String wo = '']) {
   if (!blatt(alt) && !blatt(neu)) {
     return [for (final k in {...(alt as Map).keys, ...(neu as Map).keys}) ..._unterschiede(alt[k], neu[k], wo.isEmpty ? '$k' : '$wo.$k')];
   }
-  return gleich(alt, neu) ? [] : [{'wo': wo, 'alt': _kurz(alt), 'neu': _kurz(neu)}];
+  return gleich(alt, neu) ? [] : [{'where': wo, 'old': _kurz(alt), 'new': _kurz(neu)}];
 }
 
 /// [dateien]: {json|csv|frd|zma: Text}. Ohne [schreiben] nur Vorschau. Erst die Dateien, die Projektdatei zuletzt.
@@ -290,30 +293,30 @@ Json projektEintragen(Projekt p, Json d, String ergebnis, Map<String, String> da
     {bool masse = false, bool schreiben = false, bool ueberschreiben = false}) {
   final vorher = kopie(p.d), erg = (p.d['ergebnisse'] ??= <String, dynamic>{}) as Json, von = '${(erg[ergebnis] as Map?)?['werkzeug'] ?? ''}';
   if (erg.containsKey(ergebnis) && !von.startsWith('hornlab') && !von.startsWith('open-horn-designer')) {
-    throw Fehler('Das Ergebnis "$ergebnis" in der Projektdatei ist nicht von diesem Programm und bleibt stehen. Mit ergebnis einen anderen Namen angeben.');
+    throw Fehler(meldung('Das Ergebnis "{0}" in der Projektdatei ist nicht von diesem Programm und bleibt stehen. Mit result einen anderen Namen angeben.', [ergebnis]));
   }
   if (masse) _portlaenge(p, d);
   final rel = {for (final k in dateien.keys) k: '$_ordner/$ergebnis.$k'};
   final stand = [
     for (final e in rel.entries)
-      <String, dynamic>{'datei': e.value, 'stand': !p.neben(e.value).existsSync() ? 'neu' : gleich(p.neben(e.value).readAsBytesSync(), utf8.encode(dateien[e.key]!)) ? 'gleich' : 'ersetzt'},
+      <String, dynamic>{'file': e.value, 'status': !p.neben(e.value).existsSync() ? 'new' : gleich(p.neben(e.value).readAsBytesSync(), utf8.encode(dateien[e.key]!)) ? 'same' : 'replaced'},
   ];
   final aktiv = p.d['gehaeuse_1d']?['ergebnis'];
   erg[ergebnis] = <String, dynamic>{
     'art': 'simuliert', 'datei': rel['csv'], 'eingaben': {..._eingaben(p, d), 'gehaeuse_1d.datei#': fingerabdruck(utf8.encode(dateien['json']!), 12)}, //
-    'dateien': {for (final k in ['json', 'frd', 'zma']) k: rel[k]}, 'kennzahlen': kennzahlen, 'werkzeug': werkzeug,
+    'dateien': {for (final k in ['json', 'frd', 'zma']) k: rel[k]}, 'kennzahlen': {for (final e in kennzahlen.entries) _projektnamen[e.key] ?? e.key: e.value}, 'werkzeug': werkzeug,
   };
   if (aktiv != null && aktiv != ergebnis && erg.containsKey(aktiv)) erg[aktiv]['ersetzt_durch'] = ergebnis;
   p.d['gehaeuse_1d'] = <String, dynamic>{'datei': rel['json'], 'ergebnis': ergebnis};
-  final ersetzt = stand.any((x) => x['stand'] == 'ersetzt'), aend = _unterschiede(vorher, p.d);
+  final ersetzt = stand.any((x) => x['status'] == 'replaced'), aend = _unterschiede(vorher, p.d);
   if (schreiben) {
-    if (ersetzt && !ueberschreiben) throw Fehler('"$ergebnis" steht schon mit anderem Inhalt im Projekt. Anderen Namen nehmen oder ueberschreiben setzen.');
-    for (final (i, k) in rel.keys.indexed) if (stand[i]['stand'] != 'gleich') schreibe(p.neben(rel[k]!).path, dateien[k]!);
+    if (ersetzt && !ueberschreiben) throw Fehler(meldung('"{0}" steht schon mit anderem Inhalt im Projekt. Anderen Namen nehmen oder overwrite setzen.', [ergebnis]));
+    for (final (i, k) in rel.keys.indexed) if (stand[i]['status'] != 'same') schreibe(p.neben(rel[k]!).path, dateien[k]!);
     if (aend.isNotEmpty) p.speichern();
   }
   return {
-    'projekt': p.datei, 'ergebnis': ergebnis, 'geschrieben': schreiben, 'aenderungen': aend, 'dateien': stand, 'abweichungen': _abweichungen(p, d), //
+    'project': p.datei, 'result': ergebnis, 'written': schreiben, 'changes': aend, 'files': stand, 'differences': _abweichungen(p, d), //
     if (!schreiben)
-      'naechster_schritt': 'Nur Vorschau, nichts geschrieben. Zum Eintragen schreiben setzen${ersetzt ? ' und ueberschreiben, weil Dateien ersetzt werden.' : '.'}',
+      'next_step': ersetzt ? meldung('Nur Vorschau, nichts geschrieben. Zum Eintragen write setzen und overwrite, weil Dateien ersetzt werden.') : meldung('Nur Vorschau, nichts geschrieben. Zum Eintragen write setzen.'),
   };
 }

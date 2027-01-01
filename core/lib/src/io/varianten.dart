@@ -11,10 +11,11 @@ import '../kennzahlen.dart';
 import '../loeser.dart';
 import '../netzbau.dart';
 import '../text.dart';
+import 'ausgabesprache.dart';
 
 /// Kennzahlen einer Variante, in dieser Reihenfolge. Nach den ersten [kzRegeln] laesst sich filtern und sortieren.
 const kzRegeln = 10;
-const kzFelder = ['f3_hz', 'f6_hz', 'f10_hz', 'bezugspegel_db', 'welligkeit_db', 'max_spl_db', 'z_min_ohm', 'fb_hz', 'luftvolumen_l', 'v_max_ms', 'max_spl_bei_hz', 'z_min_bei_hz', 'v_max_bei_hz'];
+const kzFelder = ['f3_hz', 'f6_hz', 'f10_hz', 'reference_level_db', 'ripple_db', 'max_spl_db', 'z_min_ohm', 'fb_hz', 'air_volume_l', 'v_max_ms', 'max_spl_at_hz', 'z_min_at_hz', 'v_max_at_hz'];
 
 /// Was zu rechnen ist: je Treiber alle Kombinationen der [achsen], oder zeilenweise die [spalten] eines Zufallsplans.
 final class Auftrag {
@@ -87,7 +88,14 @@ Future<Ergebnis> rechneVarianten(Auftrag a, {int? kerne}) async {
   return (kz: kz, gebaut: gebaut, nichtBaubar: n - gebaut.fold<int>(0, (x, y) => x + y), grund: schlecht.firstOrNull?.grund);
 }
 
-Future<_Teil> _start(Auftrag a, int i, int p, int block) => Isolate.run(() => _rechneTeil(a, i, p, block));
+/// Ein neuer Isolate faengt ohne Uebersetzung an, die Meldungen brauchen sie.
+Future<_Teil> _start(Auftrag a, int i, int p, int block) {
+  final s = ausgabesprache;
+  return Isolate.run(() {
+    setzeAusgabesprache(s);
+    return _rechneTeil(a, i, p, block);
+  });
+}
 
 /// Zufallszahlen in [0, 1), auf jedem Rechner gleich (Mulberry32).
 double Function() zufallszahlen(int saat) {

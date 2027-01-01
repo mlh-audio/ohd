@@ -19,8 +19,8 @@ final class Kennzahlen {
   const Kennzahlen({this.f3, this.f6, this.f10, this.fb, required this.bezug, required this.welligkeit, required this.maxSpl, required this.maxSplF, required this.zMin,
       required this.zMinF, required this.volumen, required this.vMax, required this.vMaxF});
   Map<String, double?> toJson() => {
-        'f3_hz': f3, 'f6_hz': f6, 'f10_hz': f10, 'bezugspegel_db': bezug, 'welligkeit_db': welligkeit, 'max_spl_db': maxSpl, 'max_spl_bei_hz': maxSplF, //
-        'z_min_ohm': zMin, 'z_min_bei_hz': zMinF, 'fb_hz': fb, 'luftvolumen_l': volumen, 'v_max_ms': vMax, 'v_max_bei_hz': vMaxF,
+        'f3_hz': f3, 'f6_hz': f6, 'f10_hz': f10, 'reference_level_db': bezug, 'ripple_db': welligkeit, 'max_spl_db': maxSpl, 'max_spl_at_hz': maxSplF, //
+        'z_min_ohm': zMin, 'z_min_at_hz': zMinF, 'fb_hz': fb, 'air_volume_l': volumen, 'v_max_ms': vMax, 'v_max_at_hz': vMaxF,
       };
 }
 
@@ -66,32 +66,32 @@ List<String> hinweise(Json d, Kurven k, Kennzahlen z) {
   final h = <String>[], typ = d['type'] as String, b = d[typ] as Map, f = k.f;
   String n0(double x) => x.toStringAsFixed(0);
   for (final (li, i, cm) in zuKurzeTraktrix(d)) {
-    h.add('$typ.$li.${i - 1}: Die Traktrix ist zu kurz. Zwischen diesen Flaechen braucht sie mindestens ${n0(cm)} cm. Gerechnet wird eine gestauchte Form.');
+    h.add(meldung('{0}: Die Traktrix ist zu kurz. Zwischen diesen Flächen braucht sie mindestens {1} cm. Gerechnet wird eine gestauchte Form.', ['$typ.$li.${i - 1}', n0(cm)]));
   }
-  if (z.zMin < 3) h.add('Impedanz faellt auf ${z.zMin.toStringAsFixed(1)} Ohm bei ${n0(z.zMinF)} Hz. Pruefen, ob die Endstufe das aushaelt.');
+  if (z.zMin < 3) h.add(meldung('Impedanz fällt auf {0} Ohm bei {1} Hz. Prüfen, ob die Endstufe das aushält.', [z.zMin.toStringAsFixed(1), n0(z.zMinF)]));
   var i = 0;
   while (i < f.length && f[i] < (z.f3 ?? 40)) i++;
-  if (i < f.length && k.grenze[i] == 0) h.add('Der Hub begrenzt schon bei ${n0(f[i])} Hz: dort hoechstens ${n0(k.uMax[i])} V. Ein Hochpass knapp darunter hilft.');
+  if (i < f.length && k.grenze[i] == 0) h.add(meldung('Der Hub begrenzt schon bei {0} Hz: dort höchstens {1} V. Ein Hochpass knapp darunter hilft.', [n0(f[i]), n0(k.uMax[i])]));
   if ((typ == 'br' || typ == 'bp' || familie.containsKey(typ)) && z.vMax > 17) {
-    h.add('Luft im Port wird bei vollem Pegel ${n0(z.vMax)} m/s schnell (${n0(z.vMaxF)} Hz). Ab etwa 17 m/s hoerbar, groesserer Port hilft.');
+    h.add(meldung('Luft im Port wird bei vollem Pegel {0} m/s schnell ({1} Hz). Ab etwa 17 m/s hörbar, größerer Port hilft.', [n0(z.vMax), n0(z.vMaxF)]));
   }
-  if (z.f3 == null) h.add('Keine untere Grenze (-3 dB) im berechneten Bereich gefunden.');
-  if (zahl(b, 'fill') > 0) h.add('Die Wirkung der Daemmung ist nur geschaetzt.');
+  if (z.f3 == null) h.add(meldung('Keine untere Grenze (-3 dB) im berechneten Bereich gefunden.'));
+  if (zahl(b, 'fill') > 0) h.add(meldung('Die Wirkung der Dämmung ist nur geschätzt.'));
   if (zahl(b, 'fr') > 0) {
     h.add(zahl(b, 'tal') > 0
-        ? 'Daemmstoff als Schicht an der Rueckwand: Stoffmodell nach Wilson. Hornresp rechnet das groeber, die Kurven weichen dort ab.'
+        ? meldung('Dämmstoff als Schicht an der Rückwand: Stoffmodell nach Wilson. Hornresp rechnet das gröber, die Kurven weichen dort ab.')
         : zahl(b, 'lrc') > 0
-        ? 'Kammer voll Daemmstoff: Stoffmodell nach Wilson im Rohr der Laenge lrc.'
-        : 'Kammer voll Daemmstoff: Stoffmodell nach Wilson, die Kammer ist als Wuerfel angenommen (geschaetzt, nicht gegen Hornresp geprueft).');
+        ? meldung('Kammer voll Dämmstoff: Stoffmodell nach Wilson im Rohr der Länge lrc.')
+        : meldung('Kammer voll Dämmstoff: Stoffmodell nach Wilson, die Kammer ist als Würfel angenommen (geschätzt, nicht gegen Hornresp geprüft).'));
   }
   if (zahl(b, 'zu') > 0 && zahl(b, 'vrc') > 0 && !(zahl(b, 'pa') > 0)) {
-    h.add('Die Rueckkammer ist ausser Betrieb: Bei geschlossener Muendung strahlt die Rueckseite frei, sonst kaeme kein Schall heraus. Mit einem Port (pa) wird sie mitgerechnet.');
+    h.add(meldung('Die Rückkammer ist außer Betrieb: Bei geschlossener Mündung strahlt die Rückseite frei, sonst käme kein Schall heraus. Mit einem Port (pa) wird sie mitgerechnet.'));
   }
   if (typ == 'pm') {
-    h.add('Die Passivmembran hubt bei vollem Pegel bis ${n0(k.hubPm.reduce(m.max))} mm (eine Richtung). Mit dem erlaubten Hub im Datenblatt vergleichen.');
+    h.add(meldung('Die Passivmembran bewegt sich bei vollem Pegel bis {0} mm (eine Richtung). Mit dem erlaubten Hub im Datenblatt vergleichen.', [n0(k.hubPm.reduce(m.max))]));
   }
   final e = d['env'] as Map;
-  if (zahl(e, 'raumf') > 0) h.add('Der Einfluss des Raums ist nur geschaetzt.');
+  if (zahl(e, 'raumf') > 0) h.add(meldung('Der Einfluss des Raums ist nur geschätzt.'));
   final q = d['drv']['quelle'];
   if (q is Map && q['hinweise'] is List) h.addAll([for (final x in q['hinweise'] as List) pyStr(x)]);
   return h;

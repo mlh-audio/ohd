@@ -4,25 +4,31 @@ import 'dart:io';
 
 import 'package:horn_kern/befehle.dart';
 import 'package:horn_kern/horn_kern.dart';
+import 'package:horn_kern/src/io/ausgabesprache.dart';
 import 'package:horn_kern/src/io/bild.dart';
+import 'package:horn_kern/src/io/sprachtexte.dart';
 import 'package:test/test.dart';
+
+import '../werkzeug/sprachen_erzeugen.dart' as sprachen;
 
 const drv = <String, dynamic>{'re': 5.5, 'le': 1.6, 'bl': 25.7, 'mmd': 159.9, 'cms': .08611, 'rms': 6.83, 'sd': 880, 'xmax': 14.5, 'pe': 1600};
 Matcher fehler(String t) => throwsA(isA<Fehler>().having((e) => e.text, 'text', contains(t)));
 
 void main() {
+  tearDown(() => setzeAusgabesprache(null));
+
   test('pruefen: alle Hornresp-Faelle bestehen', () async {
-    final r = await ausfuehren('pruefen', {});
-    expect(r['faelle'], hasLength(42));
-    expect([for (final x in r['faelle']) if (!x['bestanden']) x], isEmpty);
+    final r = await ausfuehren('verify', {});
+    expect(r['cases'], hasLength(42));
+    expect([for (final x in r['cases']) if (!x['passed']) x], isEmpty);
   });
 
   test('rechnen, vergleichen, auswerten fuer jeden Typ', () async {
     for (final t in typen.keys) {
-      final d = neu('x', t, drv), r = await ausfuehren('rechnen', {'entwurf': d, 'speichern': false});
-      expect(r['kennzahlen']['luftvolumen_l'], greaterThan(0), reason: t);
-      for (final w in ['kurven', 'oeffnungen', 'waerme', 'abstrahlung', 'impuls', 'nachschwingen', if (typen[t]!.segs != null) 'verlauf']) {
-        jsonEncode(await ausfuehren('auswerten', {'entwurf': d, 'was': w, 'punkte': 20, 'fein': w == 'kurven'}));
+      final d = neu('x', t, drv), r = await ausfuehren('simulate', {'design': d, 'save': false});
+      expect(r['metrics']['air_volume_l'], greaterThan(0), reason: t);
+      for (final w in ['curves', 'openings', 'heat', 'radiation', 'impulse', 'decay', if (typen[t]!.segs != null) 'profile']) {
+        jsonEncode(await ausfuehren('analyze', {'design': d, 'what': w, 'points': 20, 'fine': w == 'curves'}));
       }
     }
   });
@@ -33,12 +39,12 @@ void main() {
     final x = await rechneVarianten(a, kerne: 1), y = await rechneVarianten(a, kerne: 4);
     expect(x.kz, hasLength(360 * kzFelder.length));
     expect([for (final v in x.kz) '$v'], [for (final v in y.kz) '$v']);
-    final r = await ausfuehren('varianten', {'entwurf': d, 'raster': {'br.vb': [60, 100, 140], 'br.fb': {'von': 30, 'bis': 50, 'schritt': 10}}, 'speichern': false});
-    expect(r['gerechnet'] + r['nicht_baubar'], 9);
-    final einzeln = await ausfuehren('rechnen', {'entwurf': r['bester_entwurf'], 'speichern': false});
-    expect(einzeln['kennzahlen'], r['beste'][0]['kennzahlen']);
-    await expectLater(ausfuehren('varianten', {'entwurf': d, 'raster': {'br.vv': [1, 2]}}), fehler('br.vv'));
-    await expectLater(ausfuehren('varianten', {'entwurf': d, 'raster': {'br.vb': {'von': 1, 'bis': 3000, 'schritt': .001}}}), fehler('zu viele'));
+    final r = await ausfuehren('variants', {'design': d, 'grid': {'br.vb': [60, 100, 140], 'br.fb': {'from': 30, 'to': 50, 'step': 10}}, 'save': false});
+    expect(r['calculated'] + r['not_buildable'], 9);
+    final einzeln = await ausfuehren('simulate', {'design': r['best_design'], 'save': false});
+    expect(einzeln['metrics'], r['best'][0]['metrics']);
+    await expectLater(ausfuehren('variants', {'design': d, 'grid': {'br.vv': [1, 2]}}), fehler('br.vv'));
+    await expectLater(ausfuehren('variants', {'design': d, 'grid': {'br.vb': {'from': 1, 'to': 3000, 'step': .001}}}), fehler('zu viele'));
   });
 
   test('Zufallsplan: in jedem Fach genau ein Wert', () {
@@ -51,32 +57,86 @@ void main() {
   test('Eingaben werden streng geprueft', () async {
     final d = neu('x', 'br', drv);
     await expectLater(ausfuehren('gibtsnicht', {}), fehler('gibt es nicht'));
-    await expectLater(ausfuehren('rechnen', {}), fehler('entwurf fehlt'));
-    await expectLater(ausfuehren('rechnen', {'entwurf': d, 'qautsch': 1}), fehler('unbekannte'));
-    await expectLater(ausfuehren('rechnen', {'entwurf': d, 'punkte': 2.5}), fehler('punkte'));
-    await expectLater(ausfuehren('rechnen', {'entwurf': d, 'von': double.nan}), fehler('von'));
-    await expectLater(ausfuehren('hornresp_lesen', {'datei': '\x00'}), fehler('nicht lesbar'));
+    await expectLater(ausfuehren('simulate', {}), fehler('design fehlt'));
+    await expectLater(ausfuehren('simulate', {'design': d, 'qautsch': 1}), fehler('unbekannte'));
+    await expectLater(ausfuehren('simulate', {'design': d, 'points': 2.5}), fehler('points'));
+    await expectLater(ausfuehren('simulate', {'design': d, 'from': double.nan}), fehler('from'));
+    await expectLater(ausfuehren('import_hornresp', {'file': '\x00'}), fehler('nicht lesbar'));
   });
 
   test('varianten: eine Million geht, eine mehr nicht', () async {
     // wenige Frequenzen, damit der Test kurz bleibt
-    Future viele(int n) => ausfuehren('varianten', {'entwurf': neu('x', 'closed', drv), 'raster': {'closed.vb': [20, 200]}, 'zufall': n, 'punkte': 10, 'speichern': false});
-    expect((await viele(1000000))['gerechnet'], 1000000);
-    await expectLater(viele(1000001), fehler('hoechstens 1000000'));
+    Future viele(int n) => ausfuehren('variants', {'design': neu('x', 'closed', drv), 'grid': {'closed.vb': [20, 200]}, 'random': n, 'points': 10, 'save': false});
+    expect((await viele(1000000))['calculated'], 1000000);
+    await expectLater(viele(1000001), fehler('höchstens 1000000'));
   }, timeout: const Timeout(Duration(minutes: 3)));
 
   test('Kommandozeile', () async {
     final o = StringBuffer(), e = StringBuffer(), d = jsonEncode(neu('x', 'br', drv));
-    expect(await kommandozeile(['rechnen', d, '--bei', '40', '100', '--no-speichern', '--json'], aus: o, err: e), 0);
-    expect((jsonDecode('$o')['tabelle'] as List).map((x) => x['f_hz']), [40, 100]);
-    expect(await kommandozeile(['rechnen', d, '--punkte', 'x', '--json'], aus: o, err: e), 2);
-    expect(jsonDecode('$e')['fehler'], contains('keine ganze Zahl'));
+    expect(await kommandozeile(['simulate', d, '--at', '40', '100', '--no-save', '--json'], aus: o, err: e), 0);
+    expect((jsonDecode('$o')['table'] as List).map((x) => x['f_hz']), [40, 100]);
+    expect(await kommandozeile(['simulate', d, '--points', 'x', '--json'], aus: o, err: e), 2);
+    expect(jsonDecode('$e')['error'], contains('is not a whole number'));
+  });
+
+  test('Sprache: Englisch als Standard, Deutsch mit --lang, Namen immer gleich', () async {
+    Future<(int, String, String)> ohd(List<String> a) async {
+      final o = StringBuffer(), e = StringBuffer();
+      return (await kommandozeile(a, aus: o, err: e), '$o', '$e');
+    }
+
+    final en = await ohd(['simulate', '--help', '--lang', 'en']), de = await ohd(['simulate', '--help', '--lang=de']);
+    expect(en.$2, allOf(startsWith('Usage: ohd simulate DESIGN'), contains('Lower frequency in Hz')));
+    expect(de.$2, allOf(startsWith('Aufruf: ohd simulate DESIGN'), contains('Untere Frequenz in Hz')));
+    final namen = RegExp(r'--[a-z][a-z-]*');
+    expect([for (final x in namen.allMatches(en.$2)) x[0]], [for (final x in namen.allMatches(de.$2)) x[0]]);
+    expect((await ohd(['--lang', 'xx', 'types'])).$3, contains('Language "xx" does not exist'));
+    expect((await ohd(['simulate', 'x', '--lang'])).$1, 2);
+    expect(nimmSprache(['types'], umgebung: {'OHD_LANG': 'de'}), ['types']);
+    expect(ausgabesprache, 'de');
+    nimmSprache(['--lang', 'en', 'types'], umgebung: {'OHD_LANG': 'de'});
+    expect(ausgabesprache, 'en');
+  });
+
+  test('Ausgabe ist ganz englisch, auch aus mehreren Kernen', () async {
+    setzeAusgabesprache('en');
+    final d = neu('v', 'br', drv), umlaut = RegExp('[äöüÄÖÜß]');
+    final r = await ausfuehren('variants', {'design': d, 'grid': {'br.vb': [for (var i = 1; i <= 150; i++) i], 'br.fb': [30, 90]}, 'save': false});
+    expect(r['not_buildable_example'], contains('outside'));
+    for (final t in typen.keys) expect(jsonEncode(await ausfuehren('types', {'type': t})), isNot(contains(umlaut)), reason: t);
+    for (final b in ['commands', 'design_format']) expect(jsonEncode(await ausfuehren(b, {})), isNot(contains(umlaut)), reason: b);
+  });
+
+  test('Projektdatei behaelt ihre Feldnamen', () async {
+    final o = Directory.systemTemp.createTempSync('ohd_'), p = File('${o.path}/x.projekt.json')
+      ..writeAsStringSync(jsonEncode({'projekt': 'x', 'format': 1, 'treiber': {'tt': {'db': 'B&C 12NDL88', 'anzahl': 1}}}));
+    setzeAusgabesprache('en');
+    final a = {'project': p.path, 'design': neu('x', 'br', drv)};
+    final v = await ausfuehren('save_to_project', a);
+    expect(v['written'], isFalse);
+    expect(v['metrics'], contains('air_volume_l'));
+    await ausfuehren('save_to_project', {...a, 'write': true});
+    final e = jsonDecode(p.readAsStringSync())['ergebnisse']['x'] as Map;
+    expect(e['kennzahlen'], allOf(contains('luftvolumen_l'), contains('bezugspegel_db'), isNot(contains('air_volume_l'))));
+    expect(File('${o.path}/${e['datei']}').readAsLinesSync().first, startsWith('Frequenz_Hz,Pegel_dB_1m'));
+    expect((await ausfuehren('load_project', {'project': p.path, 'save': false}))['design']['type'], 'br');
+    o.deleteSync(recursive: true);
+  });
+
+  test('Sprachtexte sind aktuell und vollstaendig', () {
+    final soll = sprachen.erzeuge(), ist = File(sprachen.ziel).readAsStringSync().replaceAll('\r\n', '\n');
+    expect(ist == soll, isTrue, reason: 'In core ausfuehren: dart run werkzeug/sprachen_erzeugen.dart');
+    expect([for (final t in sprachen.kerntexte()) if (!sprachtexte['en']!.containsKey(t)) t], isEmpty, reason: 'Fehlt in app/assets/sprachen/en.json');
+  });
+
+  test('Meldungen mit Umlauten, Namen bleiben', () {
+    expect(deutscheMeldung('Groesse nach aussen zuerst, aes_w und kasten.aussen_mm pruefen'), 'Größe nach außen zuerst, aes_w und kasten.aussen_mm prüfen');
   });
 
   test('MCP: Anmelden, Liste, Aufruf, Fehler', () async {
     final ein = StreamController<List<int>>(), datei = File('${Directory.systemTemp.createTempSync('ohd_').path}/aus.txt'), aus = datei.openWrite();
     final fertig = mcpServer(ein.stream, aus);
-    for (final (i, (n, p)) in [('initialize', {'protocolVersion': '2025-06-18'}), ('tools/list', {}), ('tools/call', {'name': 'rechnen', 'arguments': {}}), ('nix', {})].indexed) {
+    for (final (i, (n, p)) in [('initialize', {'protocolVersion': '2025-06-18'}), ('tools/list', {}), ('tools/call', {'name': 'simulate', 'arguments': {}}), ('nix', {})].indexed) {
       ein.add(utf8.encode('${jsonEncode({'jsonrpc': '2.0', 'id': i, 'method': n, 'params': p})}\n'));
     }
     ein.add(utf8.encode('{"jsonrpc":"2.0","method":"notifications/initialized"}\nkaputt\n'));

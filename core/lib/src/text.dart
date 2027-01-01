@@ -29,10 +29,11 @@ String meldung(String vorlage, [List<Object?> werte = const []]) => uebersetzer?
 
 String fuelle(String vorlage, List<Object?> werte) => werte.isEmpty ? vorlage : vorlage.replaceAllMapped(RegExp(r'\{(\d+)\}'), (t) => '${werte[int.parse(t[1]!)]}');
 
-/// Die Meldungen des Kerns sind ohne Umlaute geschrieben, hier mit.
-String deutscheMeldung(String s) => s
+/// Viele Meldungen des Kerns sind ohne Umlaute geschrieben, hier mit. Namen mit Unterstrich wie aes_w bleiben.
+String deutscheMeldung(String s) => s.splitMapJoin(RegExp(r'\S*_\S*'), onNonMatch: _mitUmlauten);
+String _mitUmlauten(String s) => s
     .replaceAll('Ae', 'Ä').replaceAll('Oe', 'Ö').replaceAll('Ue', 'Ü').replaceAll('ae', 'ä').replaceAll('oe', 'ö')
-    .replaceAllMapped(RegExp(r'(?<![aeqAEQ])ue(?!ll)'), (_) => 'ü')
-    .replaceAllMapped(RegExp('([Aa])usser'), (t) => '${t[1]}ußer')
-    .replaceAllMapped(RegExp('([Gg])rösser'), (t) => '${t[1]}rößer')
-    .replaceAll('grossen', 'großen').replaceAll('heisst', 'heißt').replaceAll('fuell', 'füll').replaceAll('Fuell', 'Füll');
+    .replaceAllMapped(RegExp(r'(?<![aeqAEQ]|[Zz])ue(?!ll)'), (_) => 'ü')
+    .replaceAllMapped(RegExp('([Aa])usse'), (t) => '${t[1]}uße')
+    .replaceAllMapped(RegExp('([Gg])rösse'), (t) => '${t[1]}röße')
+    .replaceAll('gross', 'groß').replaceAll('heisst', 'heißt').replaceAll('fuell', 'füll').replaceAll('Fuell', 'Füll');
