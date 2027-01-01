@@ -79,7 +79,7 @@ DE = {
         ('frage', 'Ich brauche einen PA-Subwoofer: 40 bis 100 Hz, höchstens 150 Liter, 1000 Watt. Bassreflex oder Tapped Horn, und mit welchem Treiber?'),
         ('rufe', (('find_drivers', 'Tapped Horn, 1154 PA-Treiber, 11 s'), ('find_drivers', 'Bassreflex, 1154 PA-Treiber, 6 s'))),
         ('antwort', 'In 150 Litern werden beide etwa gleich laut. Die besten Tapped Horns haben einen 15-Zöller, die besten Reflexboxen einen 18-Zöller:', ('Treiber', 'Box', 'Maximum', 'Welligkeit'),
-            (('PRV Audio 15SW2000', 'Tapped Horn', '125,9 dB', '1,4 dB'), ('B&C 15DS100ND', 'Tapped Horn', '125,8 dB', '1,8 dB'), ('18 Sound 18NLW9400, 4 Ω', 'Bassreflex', '125,3 dB', '1,9 dB'), ('PD.1845-1N', 'Bassreflex', '125,3 dB', '0,7 dB')), ''),
+            (('PRV Audio 15SW2000', 'Tapped Horn', '125,9 dB', '1,4 dB'), ('B&C 15DS100ND', 'Tapped Horn', '125,8 dB', '1,8 dB'), ('18 Sound 18NLW9400, 4 Ω', 'Bass\u00adreflex', '125,3 dB', '1,9 dB'), ('PD.1845-1N', 'Bass\u00adreflex', '125,3 dB', '0,7 dB')), ''),
         ('frage', 'Den B&C 15DS100ND habe ich schon. Schafft er 125 dB ab 35 Hz in 120 Litern?'),
         ('rufe', (('optimize', '35 bis 100 Hz, 120 Liter, 125 dB'),)),
         ('antwort', 'Alles zusammen geht nicht. Mit einer dieser Änderungen klappt es:', ('Änderung', 'Maximum', 'Volumen'),

@@ -118,5 +118,11 @@ footer p { max-width: 75ch; margin: 0; }
   .gespraech { height: 34rem; padding: 1rem; }
   table { font-size: .9rem; }
   th, td { padding-left: .5rem; }
+  .antwort { padding: 1rem 1rem .5rem; }
+  .gespraech { font-size: 1rem; }
+  .gespraech table { font-size: .8rem; }
+  .gespraech th, .gespraech td { padding-left: .35rem; }
+  .gespraech th:first-child, .gespraech td:first-child { padding-left: 0; }
+  .gespraech th:nth-child(2):nth-last-child(3), .gespraech td:nth-child(2):nth-last-child(3) { white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
