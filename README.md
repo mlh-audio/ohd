@@ -1,6 +1,8 @@
 <div align="center">
 
-### [Website: mlh-audio.github.io/open-horn-designer](https://mlh-audio.github.io/open-horn-designer/)
+<a href="https://mlh-audio.github.io/open-horn-designer/"><img src="docs/images/en/website.webp" alt="The website of Open Horn Designer: start page, demos of the search and a chat with an AI"></a>
+
+### [See all demos on the website](https://mlh-audio.github.io/open-horn-designer/)
 
 <img src="docs/images/logo.svg" width="96" alt="">
 
@@ -19,7 +21,7 @@ Bass horns, tapped horns, Paraflex and subwoofers. A free Hornresp alternative f
 [![Download for Mac](https://img.shields.io/badge/Download%20for%20Mac-.dmg-5A93E0?style=for-the-badge)](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer.dmg)
 [![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-.exe-5A93E0?style=for-the-badge)](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/open-horn-designer-setup.exe)
 
-[Download](#download) · [Search](#find-the-right-box) · [Ask an AI](#ask-an-ai) · [Features](#what-else-it-does) · [Manual](docs/en/manual.md) · [Command line and AI](docs/en/automation.md) · [Contributing](CONTRIBUTING.md)
+[Download](#download) · [Search](#find-the-right-box) · [Ask an AI](#ask-an-ai) · [Features](#what-else-it-does) · [Feedback](#feedback) · [Manual](docs/en/manual.md) · [Command line and AI](docs/en/automation.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -33,7 +35,7 @@ Bass horns, tapped horns, Paraflex and subwoofers. A free Hornresp alternative f
 - **Works with AI:** a built-in MCP server lets Claude and other assistants search, optimize and compare boxes for you, [see it in action](#ask-an-ai)
 - Free, open source, runs offline, in English and German
 
-> **Preview, version 0.1.** Something is missing or wrong? The “Feedback” button in the app or an [issue](https://github.com/mlh-audio/open-horn-designer/issues) reaches us.
+> **Preview, version 0.1:** the app is still a work in progress, and [your feedback](#feedback) is very welcome.
 >
 > Do you like the project? A ⭐ at the top right of this page helps others find it.
 
@@ -116,11 +118,18 @@ Maximum SPL in the answers is the level the box reaches everywhere from 40 to 10
 
 </details>
 
-The server runs on your computer and opens no network port. In Claude Code, one line sets it up:
+The server runs on your computer and opens no network port.
 
-```sh
-claude mcp add ohd -- /path/to/ohd mcp
-```
+### How to set it up
+
+1. **Download:** unpack [ohd-mac.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-mac.zip) or [ohd-windows.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-windows.zip) and drag the folder `ohd` into your user folder. On a Mac you have to [allow the program](docs/en/automation.md#installing) once.
+2. **Connect:** in Claude Code, one command in the terminal is enough. For Claude Desktop, enter the path once [in the settings](docs/en/automation.md#setting-it-up-in-claude).
+
+   ```sh
+   claude mcp add --scope user ohd -- ~/ohd/ohd mcp                   # Mac
+   claude mcp add --scope user ohd -- "$HOME\ohd\ohd.exe" mcp         # Windows, in PowerShell
+   ```
+3. **Ask:** restart Claude and go ahead.
 
 More to ask:
 
@@ -130,7 +139,7 @@ More to ask:
 
 > I have the plan of a finished box. Which drivers could I use instead of the original?
 
-Setup for Claude Desktop and all tools: [Command line and AI](docs/en/automation.md).
+All tools and other AI programs: [Command line and AI](docs/en/automation.md).
 
 ## What else it does
 
@@ -261,6 +270,16 @@ Time for 1,000,000 random variants with 170 frequencies each, measured on a clou
 | Bass horn | about 25 s |
 
 The time depends on your computer and on the number of dimensions you vary.
+
+## Feedback
+
+Open Horn Designer is still a work in progress. Tell us what is wrong, what is missing and what you like: it decides what comes next.
+
+In the app, click “Feedback” at the bottom left, write your message and choose GitHub or email. The app version and your system are already filled in, and nothing is sent until you press send yourself.
+
+![Screen recording: open “Feedback” in the app, choose “Idea” and write a message](docs/images/en/feedback.gif)
+
+It also works without the app: [on GitHub](https://github.com/mlh-audio/open-horn-designer/issues/new/choose) or by email to openspeakertools@gmail.com.
 
 ## Contributing
 

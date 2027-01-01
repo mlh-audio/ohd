@@ -30,7 +30,11 @@ EN = {
     'formen': ('20 enclosure types', 'From a simple sealed box to Paraflex PH1 to PH4, structured as in Hornresp.'),
     'treiber': ('{treiber} drivers on board', 'From {hersteller}, with datasheet values and their source. Filter by size, pick one, calculate. You can add your own.'),
     'befehl': ('A million boxes in 17 seconds', 'The command line tool <code>ohd</code> uses the same engine as the app. It tries out dimensions and drivers and keeps what matches your rules. More in the <a href="{automatik}">guide</a>.', 'Measured with this search on 4 cores of a cloud computer. The wait is shortened here.'),
-    'mcp': ('Or simply ask', '<code>ohd</code> is also an MCP server with 25 tools. Claude and other AI assistants design with it: they search drivers, optimize dimensions, compare boxes and write Hornresp files, right on your computer.', 'Set it up in Claude Code:', 'Real run: every number comes from the MCP server. Answers and waiting times shortened. Maximum means the level the box reaches everywhere from 40 to 100 Hz, at 1 m, simulated.'),
+    'mcp': ('Or simply ask', '<code>ohd</code> is also an MCP server with 25 tools. Claude and other AI assistants design with it: they search drivers, optimize dimensions, compare boxes and write Hornresp files, right on your computer.', 'Real run: every number comes from the MCP server. Answers and waiting times shortened. Maximum means the level the box reaches everywhere from 40 to 100 Hz, at 1 m, simulated.'),
+    'einrichten': ('Set up in three steps', (
+        ('Download', '<a href="{ohd_mac}">ohd for Mac</a> or <a href="{ohd_windows}">ohd for Windows</a>: unpack it and drag the folder <code>ohd</code> into your user folder. On a Mac you have to <a href="{automatik}#installing">allow the program</a> once.'),
+        ('Connect', 'In Claude Code, one command in the terminal is enough. For Claude Desktop, enter the path once <a href="{automatik}#setting-it-up-in-claude">in the settings</a>.'),
+        ('Ask', 'Restart Claude and go ahead, for example: “Which 12-inch driver goes lowest in an 80 litre bass reflex box and still reaches 115&nbsp;dB?”'))),
     # Echter Ablauf ueber den MCP-Server, 01.01.2027: alle Aufrufe stehen in der README unter "Ask an AI"
     'gespraech': (
         ('frage', 'I need a PA subwoofer: 40 to 100 Hz, at most 150 litres, 1000 watts. Bass reflex or tapped horn, and with which driver?'),
@@ -49,6 +53,7 @@ EN = {
     'gleich': ('And the curves match', '<p>We validated our calculations against Hornresp. The results are the same except for small differences:</p>', ('Enclosure', 'Largest difference'),
         (('Paraflex PH1 to PH4', '0.001 dB'), ('Horns, sealed, bass reflex, passive radiator', '0.05 dB'), ('Most bandpasses, horns with damping', '0.1 dB'), ('6th order series and 8th order parallel bandpass', '0.35 dB')),
         '<p class="klein">Like Hornresp, the app simulates in 1D. None of the boxes has been measured yet, so measure yours before you run it at full power. What has not been compared with Hornresp is listed <a href="{repo}#how-accurate-is-it">in the README</a>.</p>'),
+    'feedback': ('Work in progress. Your feedback is very welcome.', 'Open Horn Designer is still young. Tell us what is wrong, what is missing and what you like: it decides what comes next.', 'In the app, click “Feedback” at the bottom left, write your message and choose GitHub or email. Nothing is sent until you press send yourself.', 'Feedback on GitHub', 'By email'),
     'laden': 'Get the app',
     'mac': 'Download for Mac', 'windows': 'Download for Windows', 'stern': 'Star on GitHub',
     'laden_da': '<p>Version {version}, free and without registration. For Mac from macOS 12 (Intel and Apple chips, .dmg) and Windows with 64 bit (.exe). The app is not registered with Microsoft or Apple yet, so both systems show a warning at the first start. The <a href="{anleitung}#installing">manual</a> shows what to click.</p>',
@@ -87,7 +92,11 @@ DE = {
     'formen': ('20 Bauformen', 'Von der einfachen geschlossenen Box bis zu Paraflex PH1 bis PH4, aufgebaut wie in Hornresp.'),
     'treiber': ('{treiber} Treiber an Bord', 'Von {hersteller}, mit Datenblattwerten und Quelle. Nach Größe filtern, auswählen, rechnen. Eigene Treiber kannst du ergänzen.'),
     'befehl': ('Eine Million Boxen in 17 Sekunden', 'Die Befehlszeile <code>ohd</code> benutzt denselben Rechenkern wie die App. Sie probiert Maße und Treiber durch und behält, was zu deinen Regeln passt. Mehr steht in der <a href="{automatik}">Anleitung</a>.', 'Gemessen mit dieser Suche auf 4 Kernen eines Cloud-Rechners. Die Wartezeit ist hier gekürzt.'),
-    'mcp': ('Oder einfach fragen', '<code>ohd</code> ist auch ein MCP-Server mit 25 Werkzeugen. Claude und andere KI-Assistenten entwerfen damit: Sie suchen Treiber, optimieren Maße, vergleichen Boxen und schreiben Hornresp-Dateien, direkt auf deinem Rechner.', 'So richtest du ihn in Claude Code ein:', 'Echter Ablauf: Jede Zahl kommt vom MCP-Server. Antworten und Wartezeiten gekürzt. Maximum heißt: So laut wird die Box überall von 40 bis 100 Hz, in 1 m, simuliert.'),
+    'mcp': ('Oder einfach fragen', '<code>ohd</code> ist auch ein MCP-Server mit 25 Werkzeugen. Claude und andere KI-Assistenten entwerfen damit: Sie suchen Treiber, optimieren Maße, vergleichen Boxen und schreiben Hornresp-Dateien, direkt auf deinem Rechner.', 'Echter Ablauf: Jede Zahl kommt vom MCP-Server. Antworten und Wartezeiten gekürzt. Maximum heißt: So laut wird die Box überall von 40 bis 100 Hz, in 1 m, simuliert.'),
+    'einrichten': ('In drei Schritten eingerichtet', (
+        ('Laden', '<a href="{ohd_mac}">ohd für Mac</a> oder <a href="{ohd_windows}">ohd für Windows</a> auspacken und den Ordner <code>ohd</code> in deinen Benutzerordner ziehen. Auf dem Mac musst du das Programm einmal <a href="{automatik}#installieren">erlauben</a>.'),
+        ('Verbinden', 'In Claude Code reicht ein Befehl im Terminal. Für Claude Desktop trägst du den Pfad einmal <a href="{automatik}#in-claude-einrichten">in die Einstellungen</a> ein.'),
+        ('Fragen', 'Claude neu starten und loslegen, zum Beispiel: „Welcher 12-Zöller spielt in 80 Litern Bassreflex am tiefsten und schafft noch 115&nbsp;dB?“'))),
     'gespraech': (
         ('frage', 'Ich brauche einen PA-Subwoofer: 40 bis 100 Hz, höchstens 150 Liter, 1000 Watt. Bassreflex oder Tapped Horn, und mit welchem Treiber?'),
         ('rufe', (('find_drivers', 'Tapped Horn, 1154 PA-Treiber, 11 s'), ('find_drivers', 'Bassreflex, 1154 PA-Treiber, 6 s'))),
@@ -105,6 +114,7 @@ DE = {
     'gleich': ('Und die Kurven stimmen überein', '<p>Wir haben unsere Berechnungen gegen Hornresp validiert. Bis auf kleine Abweichungen kommt dasselbe heraus:</p>', ('Bauform', 'Größte Abweichung'),
         (('Paraflex PH1 bis PH4', '0,001 dB'), ('Hörner, geschlossen, Bassreflex, Passivmembran', '0,05 dB'), ('Die meisten Bandpässe, Hörner mit Dämmung', '0,1 dB'), ('Bandpass 6. Ordnung in Reihe und 8. Ordnung parallel', '0,35 dB')),
         '<p class="klein">Wie Hornresp simuliert die App in 1D. Gemessen ist noch keine der Boxen, also miss deine, bevor du sie voll aussteuerst. Was noch nicht mit Hornresp verglichen ist, steht <a href="{repo}/blob/main/README.de.md#wie-genau-ist-das">in der README</a>.</p>'),
+    'feedback': ('Noch in Arbeit. Dein Feedback ist sehr willkommen.', 'Open Horn Designer ist noch jung. Schreib uns, was nicht stimmt, was fehlt und was dir gefällt: Davon hängt ab, was als Nächstes kommt.', 'In der App klickst du unten links auf „Feedback“, schreibst deine Nachricht und wählst GitHub oder E-Mail. Abgeschickt wird erst, wenn du selbst auf Senden klickst.', 'Feedback auf GitHub', 'Per E-Mail'),
     'laden': 'App laden',
     'mac': 'Für Mac laden', 'windows': 'Für Windows laden', 'stern': 'Stern auf GitHub geben',
     'laden_da': '<p>Version {version}, kostenlos und ohne Anmeldung. Für Mac ab macOS 12 (Intel und Apple-Chips, .dmg) und Windows mit 64 Bit (.exe). Die App ist noch nicht bei Microsoft oder Apple angemeldet, darum warnen beide Systeme beim ersten Start. Die <a href="{anleitung}#installieren">Anleitung</a> zeigt, was du anklickst.</p>',

@@ -69,7 +69,7 @@ section { padding-top: clamp(4.5rem, 10vw, 9rem); }
 .lebt .buehne, .lebt .tief { background: none; }
 .lebt .buehne::before { display: none; }
 .lebt .text p, .lebt .spalten p { color: #c6c6cc; }
-.lebt .held, .lebt .text, .lebt .spalten, .lebt .formen, .lebt footer { text-shadow: 0 0 10px var(--tief), 0 0 3px var(--tief); }
+.lebt .held, .lebt .text, .lebt .einrichten, .lebt .spalten, .lebt .formen, .lebt footer { text-shadow: 0 0 10px var(--tief), 0 0 3px var(--tief); }
 .lebt .knopf { text-shadow: none; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -118,6 +118,19 @@ th { border: 0; color: var(--t2); font-weight: 400; }
 th:first-child, td:first-child { padding-left: 0; text-align: left; }
 td:not(:first-child) { white-space: nowrap; }
 
+/* Claude einrichten: drei Schritte, darunter die Befehle */
+.einrichten { padding-top: clamp(3rem, 6vw, 5rem); }
+.lebt .einrichten p { color: #c6c6cc; }
+.einrichten h3 { font-size: clamp(1.4rem, 2.2vw, 1.8rem); letter-spacing: -.015em; margin-bottom: 1.6rem; }
+.einrichten ol { list-style: none; counter-reset: schritt; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.8rem clamp(2rem, 4vw, 3.5rem); margin: 0; padding: 0; }
+.einrichten li { counter-increment: schritt; padding-top: 1rem; border-top: 1px solid var(--linie); }
+.einrichten li b { font-size: 1.2rem; }
+.einrichten li b::before { content: counter(schritt) ' '; margin-right: .45rem; color: var(--link); }
+.einrichten li p { margin: .5rem 0 0; }
+.befehle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; margin-top: 2rem; }
+.befehle span { display: block; margin-bottom: .5rem; color: var(--t1); }
+#feedback .film { margin: 0; }
+
 .spalten { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3.5rem clamp(2rem, 7vw, 6rem); }
 .spalten table + p { margin-top: 1.2rem; }
 .laden { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem clamp(2rem, 7vw, 6rem); align-items: end; padding-bottom: clamp(4.5rem, 10vw, 8rem); }
@@ -129,6 +142,7 @@ footer p { max-width: 75ch; margin: 0; }
 @media (max-width: 960px) {
   .paar, .links, .tief .paar, .tief .links, .spalten, .quer, .laden, .bahn article { grid-template-columns: minmax(0, 1fr); }
   .links > .text { order: 0; }
+  .einrichten ol, .befehle { grid-template-columns: minmax(0, 1fr); }
   .bahn article { align-content: start; }
   .formen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

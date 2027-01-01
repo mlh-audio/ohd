@@ -11,6 +11,7 @@ HIER = Path(__file__).resolve().parent
 WURZEL = HIER.parent
 REPO = 'https://github.com/mlh-audio/open-horn-designer'
 ADRESSE = 'https://mlh-audio.github.io/open-horn-designer/'
+POST = 'openspeakertools@gmail.com'
 ziel = Path(sys.argv[1])
 marke = sys.argv[2] if len(sys.argv) > 2 else ''
 
@@ -54,6 +55,10 @@ best:
     max_spl_db: 122.003
     v_max_ms: 19.977
 <em>duration_s: 17.05</em>'''
+
+
+# --scope user: sonst gilt der Server nur in dem Ordner, in dem man den Befehl eingibt
+VERBINDEN = '<div class="befehle"><div><span>Claude Code, Mac</span><pre tabindex="0">claude mcp add --scope user ohd -- ~/ohd/ohd mcp</pre></div><div><span>Claude Code, Windows (PowerShell)</span><pre tabindex="0">claude mcp add --scope user ohd -- "$HOME\\ohd\\ohd.exe" mcp</pre></div></div>'
 
 
 def bild(name, s, w, breite, hoehe, alt, zuerst=False):
@@ -108,6 +113,7 @@ for s, T in SPRACHEN.items():
     w = '../' * T['ordner'].count('/')
     zahl, hersteller = treiber(s)
     werte = {'repo': REPO, 'anleitung': T['anleitung'], 'automatik': T['automatik'], 'release': f'{REPO}/releases/tag/{marke}', 'version': marke.lstrip('v'), 'treiber': zahl, 'hersteller': hersteller}
+    werte |= {f'ohd_{x}': f'{REPO}/releases/download/{marke}/ohd-{x}.zip' if marke else f'{REPO}/releases' for x in ('mac', 'windows')}
     f = lambda text: fuelle(text, werte)
     kopf = lambda k: f'<h2>{f(T[k][0])}</h2><p>{f(T[k][1])}</p>'
     spiel = f'<button class="spiel" type="button" hidden>{T["spiel"]}</button>'
@@ -116,6 +122,7 @@ for s, T in SPRACHEN.items():
     stern = f'<a class="knopf leer" href="{REPO}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>{T["stern"]}</a>'
     laden = f'<a class="knopf" href="{datei("open-horn-designer.dmg")}">{T["mac"]}</a><a class="knopf" href="{datei("open-horn-designer-setup.exe")}">{T["windows"]}</a>' if da else f'<a class="knopf" href="{REPO}">{T["knopf_fehlt"]}</a>'
     karten = lambda k, klein='': f(karussell(T[k], s, w, T, spiel, klein))
+    schritte = ''.join(f'<li><b>{a}</b><p>{f(b)}</p></li>' for a, b in T['einrichten'][1])
     app = {
         '@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Open Horn Designer', 'url': ADRESSE + T['ordner'], 'description': T['text'],
         'applicationCategory': 'DesignApplication', 'operatingSystem': 'macOS, Windows', 'inLanguage': list(SPRACHEN), 'isAccessibleForFree': True,
@@ -158,10 +165,12 @@ for s, T in SPRACHEN.items():
 <section class="breit"><div class="text">{kopf('suche')}</div>{karten('suchen', T['spiel_klein'])}</section>
 <div class="tief">
 <section class="breit paar"><div class="text">{kopf('befehl')}<p class="klein">{T['befehl'][2]}</p></div><div class="vorfuehrung"><pre class="terminal" tabindex="0" data-spiel="terminal">{terminal()}</pre><p class="klein">{spiel}</p></div></section>
-<section class="breit paar links"><div class="text">{kopf('mcp')}<p>{T['mcp'][2]}</p><pre tabindex="0">claude mcp add ohd -- {'/path/to' if s == 'en' else '/pfad/zu'}/ohd mcp</pre></div>
-<div class="vorfuehrung"><div class="gespraech" tabindex="0" data-spiel="gespraech">{gespraech(T['gespraech'])}</div><p class="klein">{spiel}{T['mcp'][3]}</p></div></section>
+<section class="breit paar links"><div class="text">{kopf('mcp')}</div>
+<div class="vorfuehrung"><div class="gespraech" tabindex="0" data-spiel="gespraech">{gespraech(T['gespraech'])}</div><p class="klein">{spiel}{T['mcp'][2]}</p></div></section>
+<section class="breit einrichten"><h3>{T['einrichten'][0]}</h3><ol>{schritte}</ol>{VERBINDEN}</section>
 </div>
 <section class="breit spalten"><div><h2>{T['hornresp'][0]}</h2>{f(T['hornresp'][1])}</div><div><h2>{T['gleich'][0]}</h2>{T['gleich'][1]}{tabelle(T['gleich'][2], T['gleich'][3])}{f(T['gleich'][4])}</div></section>
+<section class="breit paar" id="feedback"><div class="text">{kopf('feedback')}<p>{T['feedback'][2]}</p><div class="tun"><a class="knopf" href="{REPO}/issues/new/choose">{T['feedback'][3]}</a><a class="knopf leer" href="mailto:{POST}?subject=Open%20Horn%20Designer">{T['feedback'][4]}</a></div></div><div class="vorfuehrung">{film('feedback', s, w, T['aufnahme'] + 'Feedback')}<p class="klein">{spiel}</p></div></section>
 <section class="breit laden" id="download"><div class="text"><h2>{T['laden']}</h2>{f(T['laden_da' if da else 'laden_fehlt'])}<div class="tun">{laden}</div></div><div class="text"><p>{T['stern_text']}</p>{stern}</div></section>
 </main>
 <footer><div class="breit"><ul>{links(T['fuss_links'])}</ul><p>{T['fuss']}</p></div></footer>

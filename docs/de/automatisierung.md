@@ -13,11 +13,21 @@ setx OHD_LANG de                            # Windows, danach ein neues Fenster 
 
 ## Installieren
 
-`ohd-windows.zip` oder `ohd-mac.zip` unter [Releases](https://github.com/mlh-audio/open-horn-designer/releases) laden und auspacken. Die Treiberdatenbank `treiberdatenbank.json` muss neben dem Programm liegen bleiben.
+**Mac:**
+
+1. [ohd-mac.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-mac.zip) laden und mit Doppelklick auspacken. Den Ordner `ohd` in deinen Benutzerordner ziehen, im Finder der mit dem Haus.
+2. Das Terminal öffnen und `~/ohd/ohd types` eingeben. Beim ersten Mal blockiert macOS das Programm. Schließ die Meldung, aber nicht mit „In den Papierkorb legen“.
+3. Systemeinstellungen öffnen, „Datenschutz & Sicherheit“ wählen, nach unten scrollen und „Dennoch öffnen“ klicken.
+4. Den Befehl noch einmal eingeben und bestätigen. Erscheint die Liste der Bauformen, ist alles bereit.
+
+**Windows:**
+
+1. [ohd-windows.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-windows.zip) laden und mit Rechtsklick „Alle extrahieren“. Den Ordner `ohd`, in dem `ohd.exe` liegt, in deinen Benutzerordner ziehen, also nach `C:\Users\DEINNAME`.
+2. PowerShell öffnen und `& "$HOME\ohd\ohd.exe" types` eingeben. Erscheint die Liste der Bauformen, ist alles bereit.
+
+Die Treiberdatenbank `treiberdatenbank.json` muss neben dem Programm liegen bleiben. Ein anderer Ordner geht auch, dann passt du die Pfade unten an.
 
 Das Mac-Paket von `ohd` ist für Intel gebaut. Auf einem Mac mit Apple-Chip braucht es Rosetta 2 von Apple. Meldet das Terminal „Bad CPU type in executable“, fehlt es noch: `softwareupdate --install-rosetta` richtet es ein. Ohne Rosetta läuft `ohd`, wenn du es selbst baust. Die App läuft auf beiden Arten direkt.
-
-Windows und macOS warnen beim ersten Start wie bei der App. Was dann zu tun ist, steht in der [Anleitung](anleitung.md#installieren).
 
 Selbst bauen geht auch, siehe [core/README.md](../../core/README.md).
 
@@ -103,31 +113,38 @@ Mit `--json` gibt jeder Befehl das Ergebnis für Skripte lesbar aus. `ohd COMMAN
 
 `ohd mcp` startet einen Server für das [Model Context Protocol](https://modelcontextprotocol.io) (MCP). Er läuft nur auf deinem Rechner und öffnet keinen Netzwerkanschluss. Der KI-Assistent selbst kann deine Fragen und die Ergebnisse an seinen Anbieter schicken.
 
-**Claude Code:**
+Zuerst `ohd` [installieren](#installieren) und einmal starten.
+
+**Claude Code:** Diesen Befehl im Terminal eingeben, nicht in einem laufenden Gespräch.
 
 ```sh
-claude mcp add ohd -- /pfad/zu/ohd mcp
+claude mcp add --scope user ohd -- ~/ohd/ohd mcp                   # Mac
+claude mcp add --scope user ohd -- "$HOME\ohd\ohd.exe" mcp         # Windows, in PowerShell
 ```
+
+`--scope user` sorgt dafür, dass `ohd` in jedem Ordner da ist und nicht nur in dem, in dem du den Befehl eingibst. Starte danach Claude Code neu. Mit `/mcp` siehst du, ob `ohd` verbunden ist.
 
 **Claude Desktop:**
 
 1. In den Einstellungen „Developer“ (Entwickler) öffnen und auf „Edit Config“ (Konfiguration bearbeiten) klicken.
-2. Den Server mit dem vollen Pfad zum Programm eintragen:
+2. Die Datei `claude_desktop_config.json` in einem Texteditor öffnen und das hier eintragen, mit deinem Benutzernamen statt `DEINNAME`:
 
 ```json
 {
   "mcpServers": {
     "ohd": {
-      "command": "/pfad/zu/ohd",
+      "command": "/Users/DEINNAME/ohd/ohd",
       "args": ["mcp"]
     }
   }
 }
 ```
 
-Unter Windows sieht der Pfad so aus: `"C:\\Tools\\ohd\\ohd.exe"`, mit doppelten Schrägstrichen. Stehen in der Datei schon Einträge, ergänze nur den Teil `ohd`.
+Unter Windows heißt der Pfad `"C:\\Users\\DEINNAME\\ohd\\ohd.exe"`, mit doppelten Schrägstrichen. Stehen in der Datei schon Einträge, ergänze nur den Teil `ohd`.
 
-3. Claude Desktop ganz beenden und neu öffnen.
+3. Claude Desktop ganz beenden und neu öffnen. Beim ersten Mal fragt Claude, ob es die Werkzeuge von `ohd` benutzen darf.
+
+Klappt es nicht, prüf zuerst, ob `ohd` im Terminal startet. Wenn ja, stimmt meist der Pfad nicht.
 
 Andere Programme, die lokale MCP-Server können, brauchen dieselben zwei Angaben: den Pfad zu `ohd` und die Angabe `mcp`.
 

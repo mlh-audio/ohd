@@ -12,5 +12,6 @@ Source of https://mlh-audio.github.io/open-horn-designer/, in English and German
 - `bilder/`: screenshots of the app, `-klein` is the crop for phones. `kurven.svg`: calculated curves behind the headline. One screen recording (`.mp4`) and its still (`.webp`) per card, named as in `texte.py`.
 - The number of drivers comes from the README files, the enclosure icons and names from the app.
 - The chat shows a real run over the MCP server, all calls are in the main README under “Ask an AI”. If the engine or the drivers change, run them again and update `texte.py`, the README files and the GIFs in `docs/images`.
+- The moving preview at the top of the main README files is a recording of this site (`docs/images/{en,de}/website.webp`). Record it again when the look of the site changes.
 
 `.github/workflows/webseite.yml` publishes the site after every change on `main`. When a release is published, the site switches to the download buttons on its own. The buttons in the main README files always point to the latest release, so they only work once a release is published that is not a pre-release.

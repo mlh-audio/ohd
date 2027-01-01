@@ -8,11 +8,21 @@ Commands, options and the field names in the output are English everywhere, so s
 
 ## Installing
 
-Download `ohd-windows.zip` or `ohd-mac.zip` from the [Releases](https://github.com/mlh-audio/open-horn-designer/releases) page and unpack it. Keep `treiberdatenbank.json`, the driver database, next to the program.
+**Mac:**
+
+1. Download [ohd-mac.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-mac.zip) and double-click it to unpack. Drag the folder `ohd` into your home folder, the one with the house in Finder.
+2. Open the terminal and enter `~/ohd/ohd types`. The first time, macOS blocks the program. Close the message, but do not choose “Move to Trash”.
+3. Open System Settings, choose “Privacy & Security”, scroll down and click “Open Anyway”.
+4. Enter the command again and confirm. Once the list of enclosure types appears, everything is ready.
+
+**Windows:**
+
+1. Download [ohd-windows.zip](https://github.com/mlh-audio/open-horn-designer/releases/latest/download/ohd-windows.zip), right-click it and choose “Extract All”. Drag the folder `ohd` that contains `ohd.exe` into your user folder, `C:\Users\YOURNAME`.
+2. Open PowerShell and enter `& "$HOME\ohd\ohd.exe" types`. Once the list of enclosure types appears, everything is ready.
+
+Keep `treiberdatenbank.json`, the driver database, next to the program. Another folder works too, just change the paths below.
 
 The Mac package of `ohd` is built for Intel. On a Mac with an Apple chip it needs Rosetta 2 from Apple. If the terminal says “Bad CPU type in executable”, it is still missing: `softwareupdate --install-rosetta` sets it up. If you build `ohd` yourself, it runs without Rosetta. The app runs directly on both kinds of Mac.
-
-Windows and macOS warn at the first start, just like with the app. The [manual](manual.md#installing) shows what to do.
 
 You can also build it yourself, see [core/README.md](../../core/README.md).
 
@@ -98,31 +108,38 @@ Add `--json` to any command for output that scripts can read. `ohd COMMAND --hel
 
 `ohd mcp` starts a server for the [Model Context Protocol](https://modelcontextprotocol.io) (MCP). It runs only on your computer and opens no network port. The AI assistant itself may send your questions and the results to its provider.
 
-**Claude Code:**
+First [install](#installing) `ohd` and start it once.
+
+**Claude Code:** Enter this command in the terminal, not inside a running chat.
 
 ```sh
-claude mcp add ohd -- /path/to/ohd mcp
+claude mcp add --scope user ohd -- ~/ohd/ohd mcp                   # Mac
+claude mcp add --scope user ohd -- "$HOME\ohd\ohd.exe" mcp         # Windows, in PowerShell
 ```
+
+`--scope user` makes `ohd` available in every folder, not only in the one where you enter the command. Then restart Claude Code. `/mcp` shows whether `ohd` is connected.
 
 **Claude Desktop:**
 
 1. Open the settings, choose “Developer” and click “Edit Config”.
-2. Enter the server with the full path to the program:
+2. Open the file `claude_desktop_config.json` in a text editor and enter this, with your user name instead of `YOURNAME`:
 
 ```json
 {
   "mcpServers": {
     "ohd": {
-      "command": "/path/to/ohd",
+      "command": "/Users/YOURNAME/ohd/ohd",
       "args": ["mcp"]
     }
   }
 }
 ```
 
-On Windows the path looks like `"C:\\Tools\\ohd\\ohd.exe"`, with double backslashes. If the file already has entries, add only the `ohd` part.
+On Windows the path is `"C:\\Users\\YOURNAME\\ohd\\ohd.exe"`, with double backslashes. If the file already has entries, add only the `ohd` part.
 
-3. Quit Claude Desktop completely and open it again.
+3. Quit Claude Desktop completely and open it again. The first time, Claude asks whether it may use the tools of `ohd`.
+
+If it does not work, first check that `ohd` starts in the terminal. If it does, the path is usually wrong.
 
 Other programs that support local MCP servers need the same two details: the path to `ohd` and the argument `mcp`.
 
