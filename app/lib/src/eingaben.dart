@@ -120,7 +120,7 @@ Widget kennwertfelder(Json d) {
 
 /// Gibt es Favoriten, stehen sie gleich zur Wahl, darunter der Weg zur ganzen Liste.
 Widget _wechseln(App a) => Builder(
-      builder: (c) => Knopf(tr('Wechseln'), symbol: 'swap', klein: true, pfeil: a.favoriten.liste.isNotEmpty, name: tr('Treiber wechseln'), onTap: () {
+      builder: (c) => Knopf(tr('Wechseln'), symbol: schmal(c) ? null : 'swap', klein: true, pfeil: a.favoritenliste.isNotEmpty && !schmal(c), name: tr('Treiber wechseln'), onTap: () {
         final l = a.favoritenliste, jetzt = a.entwurf['drv']['label'];
         if (l.isEmpty) return oeffneTreiberseite(a);
         zeigeMenue(c, (zu) => [
@@ -139,7 +139,7 @@ Widget _wechseln(App a) => Builder(
     );
 /// Weitere Treiber im selben Gehaeuse ansehen. Die Stueckzahl in der Box steht bei "Alle Werte".
 Widget _vergleichen(App a) => Builder(
-      builder: (c) => Knopf(tr('Vergleichen'), symbol: 'plus', klein: true, name: tr('Treiber zum Vergleich hinzufügen'), tipp: tr('Treiber zum Vergleich hinzufügen'), onTap: () => zeigeMenue(c, (zu) => vergleichsmenue(a, zu, () => oeffneTreiberseite(a)), mindestens: 260)),
+      builder: (c) => Knopf(tr('Vergleichen'), symbol: schmal(c) ? null : 'plus', klein: true, name: tr('Treiber zum Vergleich hinzufügen'), tipp: tr('Treiber zum Vergleich hinzufügen'), onTap: () => zeigeMenue(c, (zu) => vergleichsmenue(a, zu, () => oeffneTreiberseite(a)), mindestens: 260)),
     );
 void oeffneTreiberseite(App a) => a.stelle(() {
       a.seite = 'drv';

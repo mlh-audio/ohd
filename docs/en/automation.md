@@ -78,6 +78,13 @@ ohd driver-selection --reset
 
 `driver-selection` without options shows the current state. With `--use all` a command also searches drivers that are turned off. Drivers you name with `--drivers` in `variants` are always calculated.
 
+**Only your favorites:** `favorite-drivers` shows and changes the same list as the stars in the app. With `--favorites`, `search-drivers`, `find-drivers` and `variants` search only this list, including drivers that are turned off and your custom drivers.
+
+```sh
+ohd favorite-drivers --add "B&C 12NDL88ND" "Lavoce WAF122.50"
+ohd find-drivers --type br --favorites --volume-max 80 --goal low --spl-min 110
+```
+
 **Export:** SPL for VituixCAD or REW, and a Hornresp file.
 
 ```sh
@@ -131,6 +138,7 @@ Other programs that support local MCP servers need the same two details: the pat
 |---|---|
 | `types` | enclosure types with all fields, units and limits |
 | `search-drivers`, `show-driver` | search the driver database, show one driver |
+| `favorite-drivers` | show, add and remove favorite drivers |
 | `driver-selection` | turn uses (hi-fi, PA, car audio, instruments), manufacturers or single drivers on and off for searches |
 | `new-design`, `edit-design`, `list-designs` | create, change and list designs |
 | `simulate` | calculate one design |

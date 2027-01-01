@@ -34,7 +34,7 @@ List<Widget> vergleichsmenue(App a, VoidCallback zu, VoidCallback zurListe) {
   return [
     Menuetext(voll ? tr('Höchstens {0} Treiber auf einmal', [hoechstensVergleich]) : tr('Ein Treiber zum Vergleich, im selben Gehäuse. Der Entwurf bleibt, wie er ist.')),
     for (final t in l) punkt(treiberzeile(t), voll ? null : () => a.zumVergleich([t]), symbol: 'stern', farbe: F.gelb),
-    if (l.length > 1 && dabei.length + l.length <= hoechstensVergleich) punkt(tr('Alle {0} Favoriten', [l.length]), () => a.zumVergleich(l), symbol: 'plus'),
+    if (l.length > 1 && dabei.length + l.length <= hoechstensVergleich) punkt(tr('Alle {0} dazunehmen', [l.length]), () => a.zumVergleich(l), symbol: 'plus'),
     if (l.isNotEmpty) const Divider(height: 9, color: F.linie),
     punkt(tr('Aus allen Treibern wählen'), zurListe, symbol: 'drv'),
   ];

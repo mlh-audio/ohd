@@ -531,7 +531,7 @@ void main() {
       await druecke(t, find.textContaining('${zwoelf[0].name}, '));
       expect(a.treibervergleich, [zwoelf[0].id]);
       await druecke(t, dazu);
-      await druecke(t, find.text(tr('Alle {0} Favoriten', [5])));
+      await druecke(t, find.text(tr('Alle {0} dazunehmen', [5])));
       expect(a.treibervergleich, hasLength(6));
       for (final v in ansichten.keys) {
         a.stelle(() => a.ansicht = v);
@@ -552,7 +552,7 @@ void main() {
         await druecke(t, find.descendant(of: find.byType(TreibervergleichDialog), matching: find.text(ansichten[v]!.name)).first);
         expect(a.treiberansicht, v);
       }
-      await druecke(t, find.byWidgetPredicate((w) => w is Taste && w.name == tr('{0} aus dem Vergleich nehmen', [zwoelf[0].name])));
+      await druecke(t, find.byWidgetPredicate((w) => w is Taste && w.name == tr('{0} aus dem Vergleich nehmen', [zwoelf[0].name])).last);
       expect(a.treibervergleich, hasLength(5));
       await druecke(t, find.text(tr('Treiber dazunehmen')));
       await druecke(t, find.textContaining('${zwoelf[0].name}, '));

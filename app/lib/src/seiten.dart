@@ -747,7 +747,8 @@ class _DiagrammkarteState extends State<_Diagrammkarte> {
     } else {
       return [
         _eintrag(F.blau, tr('Aktuell')),
-        for (final x in vergleichsproben(a)) if (x.d != null) _eintrag(x.farbe, x.t.name),
+        // In niedrigen Fenstern zaehlt jede Zeile fuers Diagramm, die Farben stehen auch links beim Treiber
+        if (MediaQuery.sizeOf(context).height >= 760) for (final x in vergleichsproben(a)) if (x.d != null) _eintrag(x.farbe, x.t.name),
         if (v != 'komp' && a.vergleichstreiber.isEmpty && _fruehere().isNotEmpty) _eintrag(F.blau, tr('Frühere Stände'), deckung: .45),
         if (a.festgehalten != null) _eintrag(F.gelb, tr('{0} (festgehalten)', [a.festgehalten!['name']])),
         if (me != null) ...[

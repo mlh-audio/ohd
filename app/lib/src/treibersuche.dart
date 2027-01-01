@@ -210,10 +210,12 @@ class _TreibersucheDialogState extends State<TreibersucheDialog> {
         fehler: _fehler,
         kinder: [
           const SizedBox(height: 12),
-          if (!a.leer) ...[
-            Align(alignment: Alignment.centerLeft, child: Hakenfeld(tr('Maße festhalten, für fertige Pläne'), s.fest, _halteFest)),
-            const SizedBox(height: 10),
-          ],
+          Wrap(spacing: 14, children: [
+            Hakenfeld(tr('Nur Favoriten ({0})', [a.favoritenliste.length]), s.nurFavoriten, () => _aendere(() => s.nurFavoriten = !s.nurFavoriten)),
+            if (a.eigeneTreiber.isNotEmpty && !s.nurFavoriten) Hakenfeld(tr('Eigene Treiber mitsuchen'), s.eigene, () => _aendere(() => s.eigene = !s.eigene)),
+            if (!a.leer) Hakenfeld(tr('Maße festhalten, für fertige Pläne'), s.fest, _halteFest),
+          ]),
+          const SizedBox(height: 10),
           Raster([
             if (!fest) Beschriftet(tr('Bauform'), Auswahl<String>(s.typ, [for (final k in bauformen.keys) (k, formName(k))], (k, _) => _aendere(() => s.typ = k), name: tr('Bauform'))),
             Beschriftet(tr('Treibergröße'), Auswahl<double>(s.zoll, [for (final z in zollgroessen) (z, z == 0 ? tr('Alle Größen') : zollText(z))], (z, _) => _aendere(() => s.zoll = z), name: tr('Treibergröße'))),
@@ -224,11 +226,6 @@ class _TreibersucheDialogState extends State<TreibersucheDialog> {
             if (!fest || z != Suchziel.klein) Padding(padding: const EdgeInsets.only(top: 6), child: Wahlfeld(tr(name), tr(text), gewaehlt: z == s.ziel, onTap: () => _aendere(() => s.ziel = z))),
           const SizedBox(height: 12),
           Raster([for (final x in _felder(fest)) Beschriftet(tr(x.name), Zahlkasten(_f[x.k]!, x.einheit, name: tr(x.name), onChanged: (t) => _aendere(() => s.felder[x.k] = t), onFertig: laeuft ? null : _los))], mindestens: 200),
-          const SizedBox(height: 8),
-          Wrap(spacing: 14, children: [
-            Hakenfeld(tr('Nur Favoriten ({0})', [a.favoritenliste.length]), s.nurFavoriten, () => _aendere(() => s.nurFavoriten = !s.nurFavoriten)),
-            if (a.eigeneTreiber.isNotEmpty && !s.nurFavoriten) Hakenfeld(tr('Eigene Treiber mitsuchen'), s.eigene, () => _aendere(() => s.eigene = !s.eigene)),
-          ]),
           Hinweis(s.nurFavoriten ? tr('{0} Favoriten rechnen mit, auch abgeschaltete und eigene.', [n]) : tr('{0} Treiber rechnen mit. Welche das sind, stellst du auf der Seite „Treiber“ ein.', [n]), rand: const EdgeInsets.only(top: 10)),
           if (fest) Hinweis(tr('Welligkeit und Impedanz sind so vorbelegt, dass der jetzige Treiber sie einhält. Fehlt ein Einbaumaß im Datenblatt, rechnet der Treiber trotzdem mit.'), rand: const EdgeInsets.only(top: 4)),
           if (laeuft) ...[

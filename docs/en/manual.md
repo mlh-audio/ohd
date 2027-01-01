@@ -119,7 +119,19 @@ The database contains datasheet values with their source. With “Custom driver�
 
 Every driver shows what its manufacturer offers it for: hi-fi, PA, car audio or instruments (guitar, bass). Some belong to more than one, for example a PA woofer that is also meant for bass cabinets. The buttons above the list show just one use.
 
+**Favorites:** click the star to remember a driver, for example everything you already own. This works for custom drivers too. The “Favorites” button shows only these. In a design you find them right under “Change”. With “Favorites only”, “Find matching drivers” tries only them, including drivers that are turned off. `ohd` and AI assistants use the same list.
+
 **Automatic search:** the check marks decide which drivers “Find matching drivers” and searches with [`ohd` and AI assistants](automation.md) try. Turn off whole uses, a manufacturer, or single drivers. A driver with more than one use stays in as long as one of them is on. A driver you set individually takes priority. You can still pick any driver by hand. “Optimize” only changes the dimensions, not the driver.
+
+### Compare drivers
+
+Try up to six more drivers in the same enclosure. All dimensions stay the same, and so does the number of drivers in the box.
+
+1. In the design, click “Compare” next to the driver and pick a favorite. “Choose from all drivers” takes you to the full list, where “Add to comparison” adds a driver.
+2. The curves now show in the chart, even while you change dimensions.
+3. “Compare figures” lists all drivers in a table. “Use” puts one of them into the design.
+
+The app does not check here whether a driver fits the cutout. Maximum SPL uses Xmax from the datasheet, which manufacturers measure differently.
 
 ### Find matching drivers
 
